@@ -40,7 +40,8 @@ const envSchema = z.object({
 
   // Security Secrets (Must be 32+ characters in production)
   SESSION_SECRET: z.string().min(32).default('dev_session_secret_min_32_characters_long_for_fitness_hub'),
-  CSRF_SECRET: z.string().min(32).default('dev_csrf_secret_min_32_characters_long_for_fitness_hub')
+  CSRF_SECRET: z.string().min(32).default('dev_csrf_secret_min_32_characters_long_for_fitness_hub'),
+  ENCRYPTION_MASTER_KEY: z.string().min(32).default('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef')
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -60,5 +61,12 @@ if (config.NODE_ENV === 'production') {
   }
   if (config.CSRF_SECRET.includes('dev_') || config.CSRF_SECRET.includes('default')) {
     throw new Error('FATAL: Default or dev CSRF_SECRET detected in production environment.');
+  }
+  if (
+    config.ENCRYPTION_MASTER_KEY.includes('dev_') ||
+    config.ENCRYPTION_MASTER_KEY.includes('default') ||
+    config.ENCRYPTION_MASTER_KEY.startsWith('0123456789abcdef')
+  ) {
+    throw new Error('FATAL: Default or dev ENCRYPTION_MASTER_KEY detected in production environment.');
   }
 }
