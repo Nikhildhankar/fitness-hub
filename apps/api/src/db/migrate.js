@@ -34,22 +34,44 @@ export async function migrate() {
       ['001_initial_schema']
     );
 
-    if (rows.length > 0) {
+    if (rows.length === 0) {
+      // Run schema.sql inside a single transaction
+      await client.query('BEGIN');
+      await client.query(schemaSql);
+      await client.query(
+        'INSERT INTO schema_migrations (version) VALUES ($1)',
+        ['001_initial_schema']
+      );
+      await client.query('COMMIT');
+      logger.info('Migration 001_initial_schema executed and committed successfully.');
+    } else {
       logger.info('Migration 001_initial_schema already applied. Skipping.');
-      return { applied: false, version: '001_initial_schema' };
     }
 
-    // Run schema.sql inside a single transaction
-    await client.query('BEGIN');
-    await client.query(schemaSql);
-    await client.query(
-      'INSERT INTO schema_migrations (version) VALUES ($1)',
-      ['001_initial_schema']
+    // Migration 002: pg_trgm extension and exercise search indexes
+    const mig002 = await client.query(
+      'SELECT version FROM schema_migrations WHERE version = $1',
+      ['002_exercise_trgm_indexes']
     );
-    await client.query('COMMIT');
 
-    logger.info('Migration 001_initial_schema executed and committed successfully.');
-    return { applied: true, version: '001_initial_schema' };
+    if (mig002.rows.length === 0) {
+      logger.info('Applying migration 002_exercise_trgm_indexes...');
+      await client.query('BEGIN');
+      await client.query(`
+        CREATE EXTENSION IF NOT EXISTS pg_trgm;
+        CREATE INDEX IF NOT EXISTS exercises_name_trgm_idx ON exercises USING gin (name gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS exercise_alias_trgm_idx ON exercise_alias USING gin (alias gin_trgm_ops);
+      `);
+      await client.query(
+        'INSERT INTO schema_migrations (version) VALUES ($1)',
+        ['002_exercise_trgm_indexes']
+      );
+      await client.query('COMMIT');
+      logger.info('Migration 002_exercise_trgm_indexes applied successfully.');
+      return { applied: true, version: '002_exercise_trgm_indexes' };
+    }
+
+    return { applied: false, version: '002_exercise_trgm_indexes' };
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
     logger.error({ err }, 'Database migration failed');

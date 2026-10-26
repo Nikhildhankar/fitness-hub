@@ -1,0 +1,56 @@
+slug: romanian-deadlift
+name: Romanian Deadlift
+difficulty: 3
+equipment:
+  - barbell
+places:
+  - home
+  - gym
+movement_pattern: hinge
+primary_muscles:
+  - hamstrings
+  - glutes
+secondary_muscles:
+  - lower_back
+  - core
+  - forearms
+steps:
+  - Stand tall holding the barbell with an overhand grip, hands just outside thighs.
+  - Soften your knees slightly and maintain this knee bend throughout the entire movement.
+  - Push your hips backward as if touching a wall behind you, sliding the bar close down thighs.
+  - Lower the bar until you feel a deep, controlled stretch in the hamstrings (around mid-shin).
+  - Reverse the movement by driving hips forward to return to standing, squeezing glutes at the top.
+mistakes:
+  - Turning the hinge into a squat by bending the knees excessively.
+  - Letting the bar drift away from the legs, shifting excessive shear force onto lumbar spine.
+  - Rounding the upper or lower spine instead of pivoting strictly at the acetabulum (hip joint).
+cues:
+  - Shaving the legs with the barbell.
+  - Push hips straight back towards the wall.
+  - Chest tall, lats squeezed tight into your armpits.
+tempo: "3-0-1-0"
+default_prescription:
+  sets: 3
+  reps: 10
+  rest_s: 120
+is_loaded: true
+status: published
+reviewer:
+  name: Dr. Marcus Vance
+  credential: PT, DPT, OCS
+  registration_no: PT-90421
+reviewed_on: "2026-01-15"
+aliases:
+  - RDL
+  - Stiff-Leg Deadlift Variant
+body_regions:
+  - region: hip_l
+    region_role: primary
+  - region: hip_r
+    region_role: primary
+  - region: lower_back
+    region_role: primary
+stress_tags:
+  - hip_hinge
+  - axial_load
+  - heavy_grip

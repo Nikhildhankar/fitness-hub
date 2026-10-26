@@ -1,0 +1,61 @@
+slug: pull-up
+name: Pull-Up
+difficulty: 4
+equipment:
+  - pull_up_bar
+places:
+  - home
+  - gym
+  - outdoor
+movement_pattern: pull
+primary_muscles:
+  - latissimus_dorsi
+  - biceps
+secondary_muscles:
+  - upper_back
+  - core
+  - forearms
+steps:
+  - Grip pull-up bar with an overhand (pronated) grip slightly wider than shoulder-width.
+  - Hang at full arm extension with feet off the floor (dead hang), bracing abs.
+  - Initiate the pull by depressing and retracting shoulder blades downward (active hang).
+  - Pull your chest upward toward the bar, driving elbows down and back toward your ribs.
+  - Continue until chin clears the bar cleanly with no kicking or swinging.
+  - Lower with full control back to the dead hang position over 2-3 seconds.
+mistakes:
+  - Kicking legs or using kipping momentum to heave body upward.
+  - Failing to achieve full extension at the bottom, performing half-reps.
+  - Shrugging shoulders up toward ears at the top of the pull.
+cues:
+  - Drive elbows down toward back pockets.
+  - Lead with the collarbones toward the bar.
+  - Keep hollow body core tension throughout.
+tempo: "2-0-1-1"
+default_prescription:
+  sets: 3
+  reps: 6
+  rest_s: 120
+is_loaded: false
+status: published
+reviewer:
+  name: Dr. Marcus Vance
+  credential: PT, DPT, OCS
+  registration_no: PT-90421
+reviewed_on: "2026-01-15"
+aliases:
+  - Overhand Pullup
+  - Strict Pull-Up
+body_regions:
+  - region: upper_back
+    region_role: primary
+  - region: shoulder_l
+    region_role: primary
+  - region: shoulder_r
+    region_role: primary
+  - region: elbow_l
+    region_role: secondary
+  - region: elbow_r
+    region_role: secondary
+stress_tags:
+  - hanging
+  - heavy_grip

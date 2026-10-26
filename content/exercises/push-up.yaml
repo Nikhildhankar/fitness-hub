@@ -1,0 +1,57 @@
+slug: push-up
+name: Push-Up
+difficulty: 1
+equipment:
+  - bodyweight
+places:
+  - home
+  - gym
+  - office
+  - outdoor
+movement_pattern: push
+primary_muscles:
+  - chest
+  - anterior_deltoid
+secondary_muscles:
+  - triceps
+  - core
+steps:
+  - Assume a high plank position with hands slightly wider than shoulder-width, fingers spread.
+  - Squeeze glutes and brace abdominals so your head, hips, and heels form a rigid straight line.
+  - Lower body in one solid piece by bending elbows back at roughly 45 degrees relative to ribs.
+  - Descend until your chest gently touches the floor or hovers one inch above it.
+  - Press powerfully away from the ground back to full lockout, spreading shoulder blades at the top.
+mistakes:
+  - Sagging the lower back and hips, losing abdominal core engagement.
+  - Flaring elbows out perpendicularly in a T-shape, irritating the shoulders.
+  - Craning the neck forward to reach for the floor instead of lowering the chest.
+cues:
+  - Body like a wooden plank.
+  - Screw your palms into the floor.
+  - Push the floor away at the top.
+tempo: "2-0-1-0"
+default_prescription:
+  sets: 3
+  reps: 15
+  rest_s: 60
+is_loaded: false
+status: published
+reviewer:
+  name: Dr. Marcus Vance
+  credential: PT, DPT, OCS
+  registration_no: PT-90421
+reviewed_on: "2026-01-15"
+aliases:
+  - Standard Pushup
+  - Press-Up
+body_regions:
+  - region: chest
+    region_role: primary
+  - region: shoulder_l
+    region_role: secondary
+  - region: shoulder_r
+    region_role: secondary
+  - region: core
+    region_role: secondary
+stress_tags:
+  - isometric_hold

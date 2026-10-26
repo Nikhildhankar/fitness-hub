@@ -1,0 +1,28 @@
+slug: incomplete-exercise
+name: Incomplete Exercise Draft
+difficulty: 2
+equipment:
+  - bodyweight
+places:
+  - home
+movement_pattern: mobility
+primary_muscles:
+  - shoulders
+secondary_muscles: []
+steps:
+  - Stand with arms at sides and rotate shoulders.
+mistakes:
+  - Moving too fast. # ONLY 1 mistake! PRD W2 requires at least 3!
+cues:
+  - Relax.
+tempo: null
+default_prescription: null
+is_loaded: false
+status: published # Requesting published, but missing requirements!
+reviewer: null
+reviewed_on: null
+aliases: []
+body_regions:
+  - region: shoulder_l
+    region_role: primary
+stress_tags: [] # EMPTY stress tags! PRD I2 requires at least 1!

@@ -1,0 +1,54 @@
+slug: plank
+name: Forearm Plank
+difficulty: 1
+equipment:
+  - bodyweight
+places:
+  - home
+  - gym
+  - office
+  - outdoor
+movement_pattern: core
+primary_muscles:
+  - rectus_abdominis
+  - transverse_abdominis
+secondary_muscles:
+  - glutes
+  - shoulders
+steps:
+  - Place forearms on the floor with elbows directly under shoulders, forearms parallel.
+  - Extend legs behind you with balls of feet on floor, hip-width apart.
+  - Tuck pelvis slightly under (posterior pelvic tilt), squeeze glutes and pull navel toward spine.
+  - Hold this rigid alignment with steady breathing, keeping neck neutral looking at hands.
+mistakes:
+  - Letting the lower back arch and hips sag down toward the floor.
+  - Piking hips high into the air to reduce abdominal load.
+  - Holding breath instead of maintaining rhythmic diaphragmatic breaths.
+cues:
+  - Pull elbows and toes toward each other isometrically to maximize tension.
+  - Squeeze glutes like holding a coin between cheeks.
+  - Long spine from crown of head to heels.
+tempo: null
+default_prescription:
+  sets: 3
+  hold_s: 45
+  rest_s: 60
+is_loaded: false
+status: published
+reviewer:
+  name: Dr. Marcus Vance
+  credential: PT, DPT, OCS
+  registration_no: PT-90421
+reviewed_on: "2026-01-15"
+aliases:
+  - Front Plank
+  - Low Plank
+body_regions:
+  - region: core
+    region_role: primary
+  - region: shoulder_l
+    region_role: secondary
+  - region: shoulder_r
+    region_role: secondary
+stress_tags:
+  - isometric_hold

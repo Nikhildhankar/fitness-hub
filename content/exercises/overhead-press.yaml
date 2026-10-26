@@ -1,0 +1,59 @@
+slug: overhead-press
+name: Overhead Press
+difficulty: 3
+equipment:
+  - barbell
+places:
+  - home
+  - gym
+movement_pattern: push
+primary_muscles:
+  - shoulders
+  - triceps
+secondary_muscles:
+  - upper_back
+  - core
+steps:
+  - Set the barbell in rack at collarbone height. Grip bar just outside shoulders with forearms vertical.
+  - Unrack the bar and take two steps back; squeeze glutes, brace abs, and pull chin slightly back.
+  - Press bar vertically upwards in a straight line, passing close in front of your nose.
+  - Once the bar clears your forehead, press your head gently forward through the window to lock out overhead.
+  - Lower under control back to the starting rack position across upper chest.
+mistakes:
+  - Hyperextending the lumbar spine (excessive backward lean) to recruit chest fibers.
+  - Flaring elbows out excessively wide, causing anterior shoulder pinch.
+  - Pressing the bar in a forward arc instead of a direct vertical bar path.
+cues:
+  - Squeeze glutes hard to protect lower back.
+  - Punch ceiling and shrug gently at lockout.
+  - Head through the window at the top.
+tempo: "2-0-1-1"
+default_prescription:
+  sets: 3
+  reps: 6
+  rest_s: 150
+is_loaded: true
+status: published
+reviewer:
+  name: Dr. Marcus Vance
+  credential: PT, DPT, OCS
+  registration_no: PT-90421
+reviewed_on: "2026-01-15"
+aliases:
+  - Military Press
+  - OHP
+  - Strict Press
+body_regions:
+  - region: shoulder_l
+    region_role: primary
+  - region: shoulder_r
+    region_role: primary
+  - region: elbow_l
+    region_role: secondary
+  - region: elbow_r
+    region_role: secondary
+  - region: lower_back
+    region_role: secondary
+stress_tags:
+  - overhead
+  - axial_load

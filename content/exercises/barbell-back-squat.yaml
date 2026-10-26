@@ -1,0 +1,61 @@
+slug: barbell-back-squat
+name: Barbell Back Squat
+difficulty: 3
+equipment:
+  - barbell
+  - squat_rack
+places:
+  - gym
+movement_pattern: squat
+primary_muscles:
+  - quadriceps
+  - glutes
+secondary_muscles:
+  - hamstrings
+  - core
+  - lower_back
+steps:
+  - Set the barbell in a squat rack at mid-chest height.
+  - Step under the bar, placing it firmly across the upper traps (high bar) or rear delts (low bar).
+  - Unrack the bar with a stable, symmetrical stance and take 2-3 controlled steps backward.
+  - Inhale deeply into your belly to brace your core, keeping chest proud and feet shoulder-width apart.
+  - Break simultaneously at hips and knees, sitting down into the squat until hip crease descends below top of knees.
+  - Drive powerfully through mid-foot to stand back up, exhaling near the top.
+mistakes:
+  - Letting the knees cave inward (valgus collapse) during ascent.
+  - Rising onto toes due to forward bar drift and weight shifting off the mid-foot.
+  - Rounding the lower back (butt wink) at maximum depth under heavy load.
+cues:
+  - Screw your feet into the floor to activate the hips.
+  - Big breath into the belly, brace like taking a punch.
+  - Drive the floor away on the way up.
+tempo: "3-1-1-0"
+default_prescription:
+  sets: 3
+  reps: 8
+  rest_s: 180
+is_loaded: true
+status: published
+reviewer:
+  name: Dr. Marcus Vance
+  credential: PT, DPT, OCS
+  registration_no: PT-90421
+reviewed_on: "2026-01-15"
+aliases:
+  - Back Squat
+  - Barbell Squat
+body_regions:
+  - region: knee_l
+    region_role: primary
+  - region: knee_r
+    region_role: primary
+  - region: hip_l
+    region_role: primary
+  - region: hip_r
+    region_role: primary
+  - region: lower_back
+    region_role: secondary
+stress_tags:
+  - axial_load
+  - deep_knee_flexion
+  - knee_valgus_risk

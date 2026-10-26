@@ -9,6 +9,9 @@ import { authRouter } from './routes/auth.js';
 import { sessionRouter } from './routes/session.js';
 import { totpRouter } from './routes/totp.js';
 import { consentsRouter } from './routes/consents.js';
+import exercisesRouter from './routes/exercises.js';
+import mediaRouter from './routes/media.js';
+import customExercisesRouter from './routes/custom-exercises.js';
 import { authenticate } from './middleware/auth.js';
 import { csrfProtection } from './middleware/csrf.js';
 
@@ -57,6 +60,9 @@ app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/session', sessionRouter);
 app.use('/api/v1/totp', totpRouter);
 app.use('/api/v1/consents', consentsRouter);
+app.use('/api/v1/exercises', exercisesRouter);
+app.use('/api/v1/media', mediaRouter);
+app.use('/api/v1/custom-exercises', customExercisesRouter);
 
 // 404 handler returning standard error format
 app.use((_req, res) => {
