@@ -1,0 +1,63 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import { config } from './config/env.js';
+import { httpLogger } from './logger/logger.js';
+import healthRouter from './routes/health.js';
+
+export const app = express();
+
+// Security headers (SECURITY S-33)
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:', config.S3_ENDPOINT],
+        connectSrc: ["'self'", config.WEB_ORIGIN]
+      }
+    },
+    crossOriginEmbedderPolicy: false
+  })
+);
+
+// CORS configuration
+app.use(
+  cors({
+    origin: config.WEB_ORIGIN,
+    credentials: true
+  })
+);
+
+// JSON body parser with 1MB ceiling (SECURITY S-33)
+app.use(express.json({ limit: '1mb' }));
+app.use(cookieParser());
+
+// Request logging
+app.use(httpLogger);
+
+// Health check routes
+app.use(healthRouter);
+
+// 404 handler returning standard error format
+app.use((_req, res) => {
+  res.status(404).json({
+    code: 'NOT_FOUND',
+    message: 'The requested resource was not found'
+  });
+});
+
+// Centralized error handler returning standard format (never leaks stack traces in production)
+app.use((err, _req, res, _next) => {
+  const isProd = config.NODE_ENV === 'production';
+  const status = err.status || 500;
+
+  res.status(status).json({
+    code: err.code || 'INTERNAL_ERROR',
+    message: isProd && status === 500 ? 'An unexpected internal error occurred' : err.message,
+    ...(isProd ? {} : { details: err.details || err.stack })
+  });
+});
