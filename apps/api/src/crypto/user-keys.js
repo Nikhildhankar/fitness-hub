@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { sql } from 'kysely';
 import { config } from '../config/env.js';
+import { db } from '../db/db.js';
 import {
   generateDataKey,
   wrapDataKey,
@@ -15,6 +16,13 @@ export class KeyNotFoundError extends Error {
   }
 }
 
+function resolveExecutor(executor) {
+  if (executor && typeof executor.getExecutor === 'function') {
+    return executor;
+  }
+  return db;
+}
+
 /**
  * Creates and stores a new wrapped Data Encryption Key (DEK) for a user.
  *
@@ -24,6 +32,7 @@ export class KeyNotFoundError extends Error {
  * @returns {Promise<{ keyId: string, dek: Buffer }>}
  */
 export async function createUserKey(executor, userId, options = {}) {
+  const exec = resolveExecutor(executor);
   const opts = typeof options === 'string' ? { masterKey: options } : options;
   const masterKey = opts.masterKey || config.ENCRYPTION_MASTER_KEY;
   const dek = opts.dek || generateDataKey();
@@ -33,7 +42,7 @@ export async function createUserKey(executor, userId, options = {}) {
   await sql`
     INSERT INTO user_data_keys (user_id, key_id, wrapped_key)
     VALUES (${userId}, ${keyId}, ${wrappedKey})
-  `.execute(executor);
+  `.execute(exec);
 
   return { keyId, dek };
 }
@@ -47,11 +56,12 @@ export async function createUserKey(executor, userId, options = {}) {
  * @returns {Promise<{ keyId: string, dek: Buffer }>}
  */
 export async function getUserKey(executor, userId, masterKey = config.ENCRYPTION_MASTER_KEY) {
+  const exec = resolveExecutor(executor);
   const result = await sql`
     SELECT key_id, wrapped_key
     FROM user_data_keys
     WHERE user_id = ${userId}
-  `.execute(executor);
+  `.execute(exec);
 
   if (result.rows.length === 0) {
     throw new KeyNotFoundError(userId);
@@ -73,11 +83,12 @@ export async function getUserKey(executor, userId, masterKey = config.ENCRYPTION
  * @returns {Promise<boolean>}
  */
 export async function cryptoShredUser(executor, userId) {
+  const exec = resolveExecutor(executor);
   const res = await sql`
     DELETE FROM user_data_keys
     WHERE user_id = ${userId}
     RETURNING user_id
-  `.execute(executor);
+  `.execute(exec);
 
   return res.rows.length > 0;
 }
@@ -91,10 +102,11 @@ export async function cryptoShredUser(executor, userId) {
  * @returns {Promise<number>} Number of keys re-wrapped
  */
 export async function rotateMasterKey(executor, oldMasterKey, newMasterKey) {
+  const exec = resolveExecutor(executor);
   const rows = await sql`
     SELECT user_id, key_id, wrapped_key
     FROM user_data_keys
-  `.execute(executor);
+  `.execute(exec);
 
   let updatedCount = 0;
 

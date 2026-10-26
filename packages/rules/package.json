@@ -7,6 +7,9 @@
   "scripts": {
     "test": "vitest run"
   },
+  "dependencies": {
+    "@fitness-hub/shared": "workspace:*"
+  },
   "devDependencies": {
     "fast-check": "^3.19.0",
     "vitest": "^1.6.0"
