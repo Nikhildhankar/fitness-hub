@@ -5,6 +5,12 @@ import cookieParser from 'cookie-parser';
 import { config } from './config/env.js';
 import { httpLogger } from './logger/logger.js';
 import healthRouter from './routes/health.js';
+import { authRouter } from './routes/auth.js';
+import { sessionRouter } from './routes/session.js';
+import { totpRouter } from './routes/totp.js';
+import { consentsRouter } from './routes/consents.js';
+import { authenticate } from './middleware/auth.js';
+import { csrfProtection } from './middleware/csrf.js';
 
 export const app = express();
 
@@ -39,8 +45,18 @@ app.use(cookieParser());
 // Request logging
 app.use(httpLogger);
 
+// Authentication resolution & CSRF protection (SECURITY S-12, S-17)
+app.use(authenticate);
+app.use(csrfProtection);
+
 // Health check routes
 app.use(healthRouter);
+
+// Authentication & Session routes
+app.use('/api/v1/auth', authRouter);
+app.use('/api/v1/session', sessionRouter);
+app.use('/api/v1/totp', totpRouter);
+app.use('/api/v1/consents', consentsRouter);
 
 // 404 handler returning standard error format
 app.use((_req, res) => {

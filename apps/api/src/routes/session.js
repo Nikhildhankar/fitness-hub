@@ -1,0 +1,169 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { db, sql } from '../db/db.js';
+import { verifyPassword, dummyHash } from '../auth/password.js';
+import {
+  createSession,
+  revokeSession
+} from '../auth/sessions.js';
+import {
+  requireAuth,
+  setSessionCookie,
+  clearSessionCookie
+} from '../middleware/auth.js';
+
+export const sessionRouter = Router();
+
+const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(1)
+});
+
+// POST /api/v1/session/login
+sessionRouter.post('/login', async (req, res, next) => {
+  try {
+    const parsed = loginSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid login credentials'
+      });
+    }
+
+    const { email, password } = parsed.data;
+
+    const result = await sql`
+      SELECT id, email, password_hash, display_name, role, email_verified_at, totp_enabled
+      FROM users
+      WHERE email = ${email} AND deleted_at IS NULL
+    `.execute(db);
+
+    if (result.rows.length === 0) {
+      await dummyHash();
+      return res.status(401).json({
+        code: 'INVALID_CREDENTIALS',
+        message: 'Invalid email or password'
+      });
+    }
+
+    const user = result.rows[0];
+    const isPasswordValid = await verifyPassword(user.password_hash, password);
+
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        code: 'INVALID_CREDENTIALS',
+        message: 'Invalid email or password'
+      });
+    }
+
+    // Require email verification (SECURITY S-14)
+    if (!user.email_verified_at) {
+      return res.status(403).json({
+        code: 'EMAIL_UNVERIFIED',
+        message: 'Please verify your email address before logging in.'
+      });
+    }
+
+    // If TOTP is enabled, issue challenge response
+    if (user.totp_enabled) {
+      return res.status(200).json({
+        code: 'TOTP_REQUIRED',
+        message: 'Two-factor authentication code required',
+        userId: user.id
+      });
+    }
+
+    // Create session (SECURITY S-12)
+    const { sessionToken, csrfToken } = await createSession(db, user.id, req);
+    setSessionCookie(res, sessionToken);
+
+    return res.status(200).json({
+      code: 'AUTHENTICATED',
+      user: {
+        id: user.id,
+        email: user.email,
+        displayName: user.display_name,
+        role: user.role
+      },
+      csrfToken
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/v1/session/logout
+sessionRouter.post('/logout', async (req, res, next) => {
+  try {
+    if (req.session) {
+      await revokeSession(db, req.session.id, req.user.id);
+    }
+    clearSessionCookie(res);
+
+    return res.status(200).json({
+      code: 'LOGGED_OUT',
+      message: 'Logged out successfully'
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/v1/session/me
+sessionRouter.get('/me', requireAuth, (req, res) => {
+  return res.status(200).json({
+    user: req.user
+  });
+});
+
+// GET /api/v1/session/sessions
+sessionRouter.get('/sessions', requireAuth, async (req, res, next) => {
+  try {
+    const result = await sql`
+      SELECT 
+        id,
+        user_agent,
+        created_at,
+        last_seen_at,
+        expires_at,
+        (id = ${req.session.id}) AS is_current
+      FROM auth_sessions
+      WHERE user_id = ${req.user.id}
+        AND revoked_at IS NULL
+        AND expires_at > now()
+      ORDER BY last_seen_at DESC
+    `.execute(db);
+
+    return res.status(200).json({
+      sessions: result.rows
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// DELETE /api/v1/session/sessions/:id
+sessionRouter.delete('/sessions/:id', requireAuth, async (req, res, next) => {
+  try {
+    const targetSessionId = req.params.id;
+    const revoked = await revokeSession(db, targetSessionId, req.user.id);
+
+    if (!revoked) {
+      return res.status(404).json({
+        code: 'NOT_FOUND',
+        message: 'Session not found or already revoked'
+      });
+    }
+
+    if (targetSessionId === req.session.id) {
+      clearSessionCookie(res);
+    }
+
+    return res.status(200).json({
+      code: 'SESSION_REVOKED',
+      message: 'Session revoked successfully'
+    });
+  } catch (err) {
+    next(err);
+  }
+});

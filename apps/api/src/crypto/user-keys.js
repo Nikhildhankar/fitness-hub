@@ -23,9 +23,11 @@ export class KeyNotFoundError extends Error {
  * @param {string} [masterKey] - Optional master key override
  * @returns {Promise<{ keyId: string, dek: Buffer }>}
  */
-export async function createUserKey(executor, userId, masterKey = config.ENCRYPTION_MASTER_KEY) {
-  const dek = generateDataKey();
-  const keyId = crypto.randomUUID();
+export async function createUserKey(executor, userId, options = {}) {
+  const opts = typeof options === 'string' ? { masterKey: options } : options;
+  const masterKey = opts.masterKey || config.ENCRYPTION_MASTER_KEY;
+  const dek = opts.dek || generateDataKey();
+  const keyId = opts.keyId || crypto.randomUUID();
   const wrappedKey = wrapDataKey(dek, masterKey);
 
   await sql`
