@@ -1,0 +1,60 @@
+slug: upper-lower-split
+name: Upper / Lower Strength Split
+weeks: 6
+equipment:
+  - barbell
+  - dumbbell
+  - bodyweight
+level: intermediate
+description: A 6-week progressive upper/lower split focusing on progressive overload and joint longevity.
+status: published
+definition:
+  schedule:
+    - week: 1
+      days:
+        - day: 1
+          items:
+            - exerciseSlug: dumbbell-bench-press
+              section: main
+              prescription:
+                sets: 4
+                reps: 8
+                restSeconds: 120
+                rpe: 8
+              tempo: "3-0-1-0"
+              cues:
+                - Keep feet firmly planted
+                - Drive symmetrically off chest
+            - exerciseSlug: pull-up
+              section: main
+              prescription:
+                sets: 4
+                reps: 6
+                restSeconds: 120
+                rpe: 8
+              tempo: "2-1-1-0"
+              cues:
+                - Control full range of motion
+        - day: 2
+          items:
+            - exerciseSlug: barbell-back-squat
+              section: main
+              prescription:
+                sets: 4
+                reps: 6
+                restSeconds: 180
+                rpe: 8
+              tempo: "3-1-1-0"
+              cues:
+                - Brace deeply before descent
+                - Drive through midfoot
+            - exerciseSlug: romanian-deadlift
+              section: main
+              prescription:
+                sets: 3
+                reps: 10
+                restSeconds: 120
+                rpe: 7
+              tempo: "3-1-1-0"
+              cues:
+                - Feel tension in hamstrings

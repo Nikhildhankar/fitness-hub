@@ -14,6 +14,11 @@ import mediaRouter from './routes/media.js';
 import customExercisesRouter from './routes/custom-exercises.js';
 import injuriesRouter from './routes/injuries.js';
 import healthProfileRouter from './routes/health-profile.js';
+import plansRouter from './routes/plans.js';
+import programsRouter from './routes/programs.js';
+import userProgramsRouter from './routes/user-programs.js';
+import sessionsRouter from './routes/sessions.js';
+import recordsRouter from './routes/records.js';
 import { authenticate } from './middleware/auth.js';
 import { csrfProtection } from './middleware/csrf.js';
 
@@ -67,6 +72,11 @@ app.use('/api/v1/media', mediaRouter);
 app.use('/api/v1/custom-exercises', customExercisesRouter);
 app.use('/api/v1/injuries', injuriesRouter);
 app.use('/api/v1/health-profile', healthProfileRouter);
+app.use('/api/v1/plans', plansRouter);
+app.use('/api/v1/programs', programsRouter);
+app.use('/api/v1/user-programs', userProgramsRouter);
+app.use('/api/v1/sessions', sessionsRouter);
+app.use('/api/v1/records', recordsRouter);
 
 // 404 handler returning standard error format
 app.use((_req, res) => {

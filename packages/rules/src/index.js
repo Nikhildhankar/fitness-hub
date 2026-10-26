@@ -7,3 +7,6 @@ export * from './prng.js';
 export * from './substitutions.js';
 export * from './warmup.js';
 export * from './generator.js';
+export * from './records.js';
+export * from './plates.js';
+export * from './pain-triage.js';

@@ -1,0 +1,95 @@
+slug: full-body-foundation
+name: Full-Body Foundation
+weeks: 4
+equipment:
+  - barbell
+  - dumbbell
+  - bodyweight
+level: beginner
+description: A 4-week balanced full-body strength routine designed for steady progression with structured tempo and form cues.
+status: published
+definition:
+  schedule:
+    - week: 1
+      days:
+        - day: 1
+          items:
+            - exerciseSlug: barbell-back-squat
+              section: main
+              prescription:
+                sets: 3
+                reps: 8
+                restSeconds: 120
+                rpe: 7
+              tempo: "3-1-1-0"
+              cues:
+                - Screw your feet into the floor to activate hips
+                - Keep chest proud and brace belly
+            - exerciseSlug: dumbbell-bench-press
+              section: main
+              prescription:
+                sets: 3
+                reps: 10
+                restSeconds: 90
+                rpe: 7
+              tempo: "2-0-1-0"
+              cues:
+                - Retract shoulder blades
+                - Control the descent
+            - exerciseSlug: plank
+              section: cooldown
+              prescription:
+                sets: 3
+                durationSeconds: 45
+                restSeconds: 60
+              tempo: "isometric"
+              cues:
+                - Squeeze glutes and brace core
+        - day: 2
+          items:
+            - exerciseSlug: romanian-deadlift
+              section: main
+              prescription:
+                sets: 3
+                reps: 8
+                restSeconds: 120
+                rpe: 7
+              tempo: "3-1-1-0"
+              cues:
+                - Hinge at hips with soft knees
+                - Keep lats engaged and bar close
+            - exerciseSlug: overhead-press
+              section: main
+              prescription:
+                sets: 3
+                reps: 8
+                restSeconds: 90
+                rpe: 7
+              tempo: "2-1-1-0"
+              cues:
+                - Squeeze glutes and brace abs
+                - Press overhead into full lockout
+        - day: 3
+          items:
+            - exerciseSlug: pull-up
+              section: main
+              prescription:
+                sets: 3
+                reps: 6
+                restSeconds: 120
+                rpe: 8
+              tempo: "2-1-1-0"
+              cues:
+                - Depress scapulae before pulling
+                - Drive elbows down toward pockets
+            - exerciseSlug: push-up
+              section: main
+              prescription:
+                sets: 3
+                reps: 12
+                restSeconds: 60
+                rpe: 7
+              tempo: "2-0-1-0"
+              cues:
+                - Maintain straight plank alignment
+                - Lower chest to hover above floor

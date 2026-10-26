@@ -7,6 +7,7 @@
     "dev": "node src/server.js",
     "start": "node src/server.js",
     "seed:exercises": "node src/exercises/ingest.js",
+    "seed:programs": "node src/programs/ingest.js",
     "test": "vitest run"
   },
   "dependencies": {

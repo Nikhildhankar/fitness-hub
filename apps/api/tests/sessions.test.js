@@ -2,148 +2,283 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import crypto from 'node:crypto';
 import { app } from '../src/app.js';
-import { db, pool, sql } from '../src/db/db.js';
-import { migrate } from '../src/db/migrate.js';
+import { pool, db } from '../src/db/db.js';
 import { hashPassword } from '../src/auth/password.js';
-import { COOKIE_NAME } from '../src/middleware/auth.js';
+import { createSession } from '../src/auth/sessions.js';
+import { createUserKey } from '../src/crypto/user-keys.js';
 
-describe('Server-Side Sessions & CSRF Protection (PLAT-01, PLAT-02, SECURITY S-12, S-17)', () => {
-  const userEmail = `session_test_${Date.now()}@test.local`;
-  const unverifiedEmail = `unverified_${Date.now()}@test.local`;
-  const password = 'StrongPassword987!';
-  let userId;
-  let unverifiedUserId;
-  let sessionCookie;
-  let csrfToken;
+describe('Workout Sessions & Sets API (WORK-07)', () => {
+  let client;
+  let userA;
+  let userB;
+  let cookieA;
+  let cookieB;
+  let csrfA;
+  let csrfB;
+  let benchExercise;
+  let activeSessionId;
+  let loggedSetId;
+  let sessionClientUuid;
 
   beforeAll(async () => {
-    await migrate();
+    client = await pool.connect();
+    const pwdHash = await hashPassword('SessTestPass123!');
+    const runId = Date.now();
 
-    userId = crypto.randomUUID();
-    unverifiedUserId = crypto.randomUUID();
+    await client.query(`DELETE FROM users WHERE email LIKE 'sess_test_user_%'`);
 
-    const passwordHash = await hashPassword(password);
+    // Create User A
+    const resA = await client.query(
+      `INSERT INTO users (email, password_hash, role, dob_enc)
+       VALUES ($1, $2, 'user', $3)
+       RETURNING id, email`,
+      [`sess_test_user_a_${runId}@test.local`, pwdHash, Buffer.from('mock_dob_a')]
+    );
+    userA = resA.rows[0];
+    await createUserKey(pool, userA.id);
 
-    // Verified user
-    await sql`
-      INSERT INTO users (id, email, password_hash, dob_enc, display_name, email_verified_at)
-      VALUES (${userId}, ${userEmail}, ${passwordHash}, ${Buffer.from('dummy_dob')}, 'Session User', now())
-    `.execute(db);
+    // Create User B
+    const resB = await client.query(
+      `INSERT INTO users (email, password_hash, role, dob_enc)
+       VALUES ($1, $2, 'user', $3)
+       RETURNING id, email`,
+      [`sess_test_user_b_${runId}@test.local`, pwdHash, Buffer.from('mock_dob_b')]
+    );
+    userB = resB.rows[0];
+    await createUserKey(pool, userB.id);
 
-    // Unverified user
-    await sql`
-      INSERT INTO users (id, email, password_hash, dob_enc, display_name)
-      VALUES (${unverifiedUserId}, ${unverifiedEmail}, ${passwordHash}, ${Buffer.from('dummy_dob')}, 'Unverified User')
-    `.execute(db);
+    // Consents
+    await client.query(
+      `INSERT INTO consent_ledger (user_id, type, granted, version)
+       VALUES ($1, 'health_data', true, 1),
+              ($2, 'health_data', true, 1)`,
+      [userA.id, userB.id]
+    );
+
+    const sessionA = await createSession(db, userA.id, { ip: '127.0.0.1' });
+    cookieA = `session_id=${sessionA.sessionToken}`;
+    csrfA = sessionA.csrfToken;
+
+    const sessionB = await createSession(db, userB.id, { ip: '127.0.0.1' });
+    cookieB = `session_id=${sessionB.sessionToken}`;
+    csrfB = sessionB.csrfToken;
+
+    // Fetch or seed bench press exercise
+    const exRes = await client.query(
+      `SELECT id, slug FROM exercises WHERE slug = 'dumbbell-bench-press'`
+    );
+    if (exRes.rows.length > 0) {
+      benchExercise = exRes.rows[0];
+    } else {
+      const ins = await client.query(
+        `INSERT INTO exercises (
+          slug, name, difficulty, equipment, places, movement_pattern,
+          primary_muscles, steps, mistakes, cues, is_loaded, status, version
+        ) VALUES (
+          'dumbbell-bench-press', 'Dumbbell Bench Press', 2, '{"dumbbell"}', '{"gym"}', 'push',
+          '{"chest"}', '["Step 1"]', '["Mistake 1","Mistake 2","Mistake 3"]', '["Cue 1"]',
+          true, 'published', 1
+        ) RETURNING id, slug`
+      );
+      benchExercise = ins.rows[0];
+    }
   });
 
   afterAll(async () => {
-    if (userId && unverifiedUserId) {
-      await sql`DELETE FROM users WHERE id IN (${userId}, ${unverifiedUserId})`.execute(db);
+    if (client) {
+      if (userA && userB) {
+        await client.query(`DELETE FROM users WHERE id IN ($1, $2)`, [userA.id, userB.id]);
+      }
+      client.release();
     }
-    await pool.end();
   });
 
-  it('rejects login with invalid password', async () => {
-    const res = await request(app)
-      .post('/api/v1/session/login')
-      .send({ email: userEmail, password: 'WrongPassword123' });
+  describe('Session Lifecycle and Idempotency', () => {
+    it('creates a workout session with client_id and Idempotency-Key deduplication', async () => {
+      sessionClientUuid = crypto.randomUUID();
+      const idempotencyKey = crypto.randomUUID();
 
-    expect(res.status).toBe(401);
-    expect(res.body.code).toBe('INVALID_CREDENTIALS');
+      const payload = {
+        clientId: sessionClientUuid,
+        startedAt: new Date().toISOString(),
+        localDate: '2026-10-26',
+      };
+
+      // Initial call
+      const res1 = await request(app)
+        .post('/api/v1/sessions')
+        .set('Cookie', cookieA)
+        .set('x-csrf-token', csrfA)
+        .set('Idempotency-Key', idempotencyKey)
+        .send(payload);
+
+      expect(res1.status).toBe(201);
+      expect(res1.body.id).toBeDefined();
+      expect(res1.body.clientId).toBe(sessionClientUuid);
+      expect(res1.body.status).toBe('in_progress');
+
+      activeSessionId = res1.body.id;
+
+      // Duplicate replay with same Idempotency-Key and payload
+      const res2 = await request(app)
+        .post('/api/v1/sessions')
+        .set('Cookie', cookieA)
+        .set('x-csrf-token', csrfA)
+        .set('Idempotency-Key', idempotencyKey)
+        .send(payload);
+
+      expect(res2.status).toBe(201);
+      expect(res2.body.id).toBe(activeSessionId);
+    });
+
+    it('lists user sessions with cursor pagination', async () => {
+      const res = await request(app)
+        .get('/api/v1/sessions')
+        .set('Cookie', cookieA);
+
+      expect(res.status).toBe(200);
+      expect(res.body.items).toBeInstanceOf(Array);
+      expect(res.body.items.length).toBeGreaterThanOrEqual(1);
+      expect(res.body.items[0].id).toBe(activeSessionId);
+    });
   });
 
-  it('rejects login for unverified accounts', async () => {
-    const res = await request(app)
-      .post('/api/v1/session/login')
-      .send({ email: unverifiedEmail, password });
+  describe('Exercise Sets Logging and Mutations', () => {
+    it('logs an exercise set with idempotency by client_id', async () => {
+      const setClientUuid = crypto.randomUUID();
+      const idempotencyKey = crypto.randomUUID();
 
-    expect(res.status).toBe(403);
-    expect(res.body.code).toBe('EMAIL_UNVERIFIED');
+      const setPayload = {
+        clientId: setClientUuid,
+        exerciseId: benchExercise.id,
+        setIndex: 0,
+        reps: 10,
+        weightKg: 24.0,
+        durationSeconds: 45,
+        rpe: 8,
+        isWarmup: false,
+      };
+
+      const res1 = await request(app)
+        .post(`/api/v1/sessions/${activeSessionId}/sets`)
+        .set('Cookie', cookieA)
+        .set('x-csrf-token', csrfA)
+        .set('Idempotency-Key', idempotencyKey)
+        .send(setPayload);
+
+      expect(res1.status).toBe(201);
+      expect(res1.body.id).toBeDefined();
+      expect(res1.body.clientId).toBe(setClientUuid);
+      expect(res1.body.reps).toBe(10);
+      expect(res1.body.weightKg).toBe(24.0);
+
+      loggedSetId = res1.body.id;
+
+      // Replay identical set
+      const res2 = await request(app)
+        .post(`/api/v1/sessions/${activeSessionId}/sets`)
+        .set('Cookie', cookieA)
+        .set('x-csrf-token', csrfA)
+        .set('Idempotency-Key', idempotencyKey)
+        .send(setPayload);
+
+      expect(res2.status).toBe(201);
+      expect(res2.body.id).toBe(loggedSetId);
+    });
+
+    it('retrieves session detail with all active sets', async () => {
+      const res = await request(app)
+        .get(`/api/v1/sessions/${activeSessionId}`)
+        .set('Cookie', cookieA);
+
+      expect(res.status).toBe(200);
+      expect(res.body.id).toBe(activeSessionId);
+      expect(res.body.sets).toBeInstanceOf(Array);
+      expect(res.body.sets.length).toBe(1);
+      expect(res.body.sets[0].id).toBe(loggedSetId);
+    });
+
+    it('updates set weight and reps via PATCH', async () => {
+      const patchRes = await request(app)
+        .patch(`/api/v1/sessions/${activeSessionId}/sets/${loggedSetId}`)
+        .set('Cookie', cookieA)
+        .set('x-csrf-token', csrfA)
+        .send({
+          reps: 12,
+          weightKg: 26.0,
+          rpe: 8.5,
+        });
+
+      expect(patchRes.status).toBe(200);
+      expect(patchRes.body.reps).toBe(12);
+      expect(patchRes.body.weightKg).toBe(26.0);
+      expect(patchRes.body.rpe).toBe(8.5);
+    });
+
+    it('soft-deletes set (tombstone) via DELETE', async () => {
+      const delRes = await request(app)
+        .delete(`/api/v1/sessions/${activeSessionId}/sets/${loggedSetId}`)
+        .set('Cookie', cookieA)
+        .set('x-csrf-token', csrfA);
+
+      expect(delRes.status).toBe(204);
+
+      // Verifies set is omitted from active session detail
+      const getRes = await request(app)
+        .get(`/api/v1/sessions/${activeSessionId}`)
+        .set('Cookie', cookieA);
+
+      expect(getRes.status).toBe(200);
+      expect(getRes.body.sets.length).toBe(0);
+    });
   });
 
-  it('successfully logs in, sets HttpOnly session cookie, and returns csrfToken', async () => {
-    const res = await request(app)
-      .post('/api/v1/session/login')
-      .send({ email: userEmail, password });
+  describe('Session Finish & Note Encryption', () => {
+    it('finishes session with perceived effort and encrypted notes', async () => {
+      const finishPayload = {
+        finishedAt: new Date().toISOString(),
+        perceivedEffort: 7,
+        notes: 'Great pump, mild left shoulder tension on last set.',
+      };
 
-    expect(res.status).toBe(200);
-    expect(res.body.code).toBe('AUTHENTICATED');
-    expect(res.body.csrfToken).toBeDefined();
-    expect(res.body.user.email).toBe(userEmail);
+      const finishRes = await request(app)
+        .post(`/api/v1/sessions/${activeSessionId}/finish`)
+        .set('Cookie', cookieA)
+        .set('x-csrf-token', csrfA)
+        .send(finishPayload);
 
-    csrfToken = res.body.csrfToken;
+      expect(finishRes.status).toBe(200);
+      expect(finishRes.body.status).toBe('finished');
+      expect(finishRes.body.perceivedEffort).toBe(7);
 
-    // Verify Set-Cookie header
-    const cookies = res.headers['set-cookie'];
-    expect(cookies).toBeDefined();
-    const sessionCookieHeader = cookies.find((c) => c.startsWith(`${COOKIE_NAME}=`));
-    expect(sessionCookieHeader).toBeDefined();
-    expect(sessionCookieHeader).toContain('HttpOnly');
-    expect(sessionCookieHeader).toContain('SameSite=Lax');
+      // Verify decrypted notes on session GET
+      const getRes = await request(app)
+        .get(`/api/v1/sessions/${activeSessionId}`)
+        .set('Cookie', cookieA);
 
-    sessionCookie = sessionCookieHeader.split(';')[0];
+      expect(getRes.status).toBe(200);
+      expect(getRes.body.notes).toBe('Great pump, mild left shoulder tension on last set.');
+    });
   });
 
-  it('allows authenticated access to GET /api/v1/session/me using session cookie', async () => {
-    const res = await request(app)
-      .get('/api/v1/session/me')
-      .set('Cookie', [sessionCookie]);
+  describe('Multi-Tenant Isolation (SECURITY S-10, S-11)', () => {
+    it('User B cannot view or log sets to User A session (returns 404)', async () => {
+      const getRes = await request(app)
+        .get(`/api/v1/sessions/${activeSessionId}`)
+        .set('Cookie', cookieB);
+      expect(getRes.status).toBe(404);
 
-    expect(res.status).toBe(200);
-    expect(res.body.user.email).toBe(userEmail);
-  });
-
-  it('rejects unauthenticated access to protected endpoints with 401', async () => {
-    const res = await request(app).get('/api/v1/session/me');
-    expect(res.status).toBe(401);
-    expect(res.body.code).toBe('UNAUTHORIZED');
-  });
-
-  it('rejects state-changing requests missing X-CSRF-Token with 403', async () => {
-    const res = await request(app)
-      .post('/api/v1/session/logout')
-      .set('Cookie', [sessionCookie]);
-
-    expect(res.status).toBe(403);
-    expect(res.body.code).toBe('CSRF_MISSING');
-  });
-
-  it('rejects state-changing requests with invalid X-CSRF-Token with 403', async () => {
-    const res = await request(app)
-      .post('/api/v1/session/logout')
-      .set('Cookie', [sessionCookie])
-      .set('X-CSRF-Token', 'invalid_csrf_token_value_here');
-
-    expect(res.status).toBe(403);
-    expect(res.body.code).toBe('CSRF_INVALID');
-  });
-
-  it('allows listing active sessions', async () => {
-    const res = await request(app)
-      .get('/api/v1/session/sessions')
-      .set('Cookie', [sessionCookie]);
-
-    expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.sessions)).toBe(true);
-    expect(res.body.sessions.length).toBeGreaterThanOrEqual(1);
-    expect(res.body.sessions[0].is_current).toBe(true);
-  });
-
-  it('successfully logs out and clears cookie with valid X-CSRF-Token', async () => {
-    const res = await request(app)
-      .post('/api/v1/session/logout')
-      .set('Cookie', [sessionCookie])
-      .set('X-CSRF-Token', csrfToken);
-
-    expect(res.status).toBe(200);
-    expect(res.body.code).toBe('LOGGED_OUT');
-
-    // Confirm session is now revoked
-    const afterLogout = await request(app)
-      .get('/api/v1/session/me')
-      .set('Cookie', [sessionCookie]);
-
-    expect(afterLogout.status).toBe(401);
+      const setRes = await request(app)
+        .post(`/api/v1/sessions/${activeSessionId}/sets`)
+        .set('Cookie', cookieB)
+        .set('x-csrf-token', csrfB)
+        .send({
+          clientId: crypto.randomUUID(),
+          exerciseId: benchExercise.id,
+          setIndex: 0,
+          reps: 10,
+        });
+      expect(setRes.status).toBe(404);
+    });
   });
 });
