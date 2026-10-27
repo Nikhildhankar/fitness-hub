@@ -5,7 +5,8 @@ import { requireAuth } from '../middleware/auth.js';
 import { requireConsent } from '../middleware/consent.js';
 import { getUserKey, createUserKey } from '../crypto/user-keys.js';
 import { encryptEnvelope, decryptEnvelope } from '../crypto/envelope.js';
-import { evaluateGraduationCriteria, checkPainStepBack } from '@fitness-hub/rules';
+import { evaluateGraduationCriteria, checkPainStepBack, interceptSafetySignals, STATIC_EMERGENCY_TEXT } from '@fitness-hub/rules';
+import { recordSafetyEvent, getUnacknowledgedSafetyEvents } from '../ai/safety.js';
 
 const router = express.Router();
 
@@ -69,6 +70,33 @@ const advanceRequestSchema = z.object({
   strengthReport: z.boolean().optional(),
   rom_self_report: z.boolean().optional(),
   strength_test_self_report: z.boolean().optional(),
+});
+
+const flareUpInputSchema = z.object({
+  injuryId: z.string().uuid().optional(),
+  suspectedTriggers: z.array(z.enum(['exercise', 'load', 'sleep', 'stress', 'other'])).max(5).optional(),
+  triggerExerciseId: z.string().uuid().optional().nullable(),
+  note: z.string().max(500).optional().nullable(),
+  redFlagsReported: z.boolean().optional(),
+});
+
+const clinicianProtocolInputSchema = z.object({
+  injuryId: z.string().uuid(),
+  clinicianName: z.string().max(120).optional(),
+  protocolText: z.string().min(1).max(8000),
+  currentStage: z.string().max(200).optional(),
+});
+
+const returnStageInputSchema = z.object({
+  rehabPlanId: z.string().uuid().optional(),
+  position: z.number().int().min(1).default(1),
+  name: z.string().min(1).max(120),
+  criteria: z.array(z.object({
+    type: z.string().max(40).optional(),
+    value: z.number().optional(),
+    label: z.string().min(1).max(200),
+  })).min(1).max(10),
+  enteredBy: z.enum(['user', 'clinician_via_user']).default('user'),
 });
 
 /**
@@ -308,6 +336,12 @@ router.post('/plans', async (req, res, next) => {
       currentPhase,
       startedOn: formatDate(row.started_on),
       phaseStartedOn: formatDate(row.phase_started_on),
+      clinicianProtocol: row.source === 'clinician' ? {
+        clinicianName: body.clinicianProtocol?.clinicianName || null,
+        protocolText: body.clinicianProtocol?.protocolText || '',
+        currentStage: body.clinicianProtocol?.currentStage || null,
+        inviolable: true,
+      } : null,
     };
 
     return res.status(201).json(plan);
@@ -335,6 +369,8 @@ router.get('/plans', async (req, res, next) => {
       [req.user.id]
     );
 
+    const { dek } = await getOrInitUserKey(req.user.id);
+
     const plans = plansRes.rows.map(r => ({
       id: r.id,
       injuryId: r.injury_id,
@@ -350,6 +386,11 @@ router.get('/plans', async (req, res, next) => {
       } : null,
       startedOn: formatDate(r.started_on),
       phaseStartedOn: formatDate(r.phase_started_on),
+      clinicianProtocol: r.source === 'clinician' ? {
+        clinicianName: safeDecrypt(r.clinician_name_enc, dek),
+        protocolText: safeDecrypt(r.clinician_protocol_enc, dek),
+        inviolable: true,
+      } : null,
     }));
 
     return res.status(200).json(plans);
@@ -379,6 +420,8 @@ router.get('/plans/:id', async (req, res, next) => {
     }
 
     const r = planRes.rows[0];
+    const { dek } = await getOrInitUserKey(req.user.id);
+
     const plan = {
       id: r.id,
       injuryId: r.injury_id,
@@ -394,6 +437,11 @@ router.get('/plans/:id', async (req, res, next) => {
       } : null,
       startedOn: formatDate(r.started_on),
       phaseStartedOn: formatDate(r.phase_started_on),
+      clinicianProtocol: r.source === 'clinician' ? {
+        clinicianName: safeDecrypt(r.clinician_name_enc, dek),
+        protocolText: safeDecrypt(r.clinician_protocol_enc, dek),
+        inviolable: true,
+      } : null,
     };
 
     return res.status(200).json(plan);
@@ -763,6 +811,590 @@ router.post('/plans/:id/advance', async (req, res, next) => {
     if (err instanceof z.ZodError) {
       return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.errors });
     }
+    next(err);
+  }
+});
+
+/**
+ * POST /rehab/plans/:id/flare-up
+ * Step back one phase, halve volume, and log suspected triggers (REHAB-05).
+ * Detects red flags: routes to safety pathway and needs_review state (REHAB-07).
+ */
+router.post('/plans/:id/flare-up', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const body = flareUpInputSchema.parse(req.body);
+
+    const planRes = await pool.query(
+      `SELECT p.*, ph.position AS phase_pos, ph.name AS phase_name, ph.stop_threshold
+       FROM user_rehab_plans p
+       LEFT JOIN rehab_phases ph ON p.current_phase_id = ph.id
+       WHERE p.id = $1 AND p.user_id = $2`,
+      [id, req.user.id]
+    );
+
+    if (planRes.rows.length === 0) {
+      return res.status(404).json({ code: 'NOT_FOUND', message: 'Rehab plan not found' });
+    }
+
+    const plan = planRes.rows[0];
+
+    // Red flag / safety check on note and explicit flag (REHAB-07)
+    const noteText = body.note || '';
+    const safetyCheck = interceptSafetySignals(noteText);
+    const isRedFlag = !!(body.redFlagsReported || safetyCheck.match);
+
+    const { keyId, dek } = await getOrInitUserKey(req.user.id);
+    const noteEnc = noteText ? encryptEnvelope(noteText, dek, keyId) : null;
+
+    if (isRedFlag) {
+      // Record red flag safety event
+      await recordSafetyEvent({
+        userId: req.user.id,
+        source: 'rehab',
+        route: 'safety_pathway',
+      });
+
+      // Set plan state to needs_review
+      await pool.query(
+        `UPDATE user_rehab_plans SET state = 'needs_review' WHERE id = $1 AND user_id = $2`,
+        [plan.id, req.user.id]
+      );
+
+      // Record flare-up
+      await pool.query(
+        `INSERT INTO flare_ups (user_id, injury_id, rehab_plan_id, suspected_triggers, trigger_exercise_id, step_back_from, step_back_to, note_enc)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [
+          req.user.id,
+          body.injuryId || plan.injury_id,
+          plan.id,
+          body.suspectedTriggers || [],
+          body.triggerExerciseId || null,
+          plan.current_phase_id,
+          null,
+          noteEnc,
+        ]
+      );
+
+      return res.status(200).json({
+        plan: {
+          id: plan.id,
+          injuryId: plan.injury_id,
+          source: plan.source,
+          state: 'needs_review',
+          currentPhase: plan.current_phase_id ? {
+            id: plan.current_phase_id,
+            position: plan.phase_pos,
+            name: plan.phase_name,
+          } : null,
+          startedOn: formatDate(plan.started_on),
+          phaseStartedOn: formatDate(plan.phase_started_on),
+        },
+        stepBack: {
+          from: plan.current_phase_id,
+          to: null,
+        },
+        guidance: STATIC_EMERGENCY_TEXT,
+        careCriteria: [
+          'Seek immediate professional medical care or call emergency services (112 / 108).',
+          'Cease physical exertion and loaded training until fully evaluated.',
+          'Requires medical evaluation and explicit clearance before resuming rehab.',
+        ],
+        volumeHalved: true,
+        redFlagTriggered: true,
+      });
+    }
+
+    // Standard flare-up step back (REHAB-05)
+    let prevPhaseId = null;
+    let prevPhaseObj = null;
+    let nextState = plan.state;
+
+    if (plan.source === 'app_protocol' && plan.protocol_id) {
+      const currentPos = plan.phase_pos || 1;
+      const targetPos = Math.max(1, currentPos - 1);
+
+      const targetPhaseRes = await pool.query(
+        `SELECT * FROM rehab_phases WHERE protocol_id = $1 AND position = $2`,
+        [plan.protocol_id, targetPos]
+      );
+
+      if (targetPhaseRes.rows.length > 0) {
+        const tp = targetPhaseRes.rows[0];
+        prevPhaseId = tp.id;
+        nextState = tp.position === 4 ? 'return' : `phase_${tp.position}`;
+        prevPhaseObj = {
+          id: tp.id,
+          position: tp.position,
+          name: tp.name,
+          goals: tp.goals,
+          stopThreshold: tp.stop_threshold,
+          graduationCriteria: tp.graduation_criteria,
+        };
+      }
+    }
+
+    const updateRes = await pool.query(
+      `UPDATE user_rehab_plans
+       SET state = $1, current_phase_id = $2, phase_started_on = CURRENT_DATE
+       WHERE id = $3 AND user_id = $4
+       RETURNING *`,
+      [nextState, prevPhaseId || plan.current_phase_id, plan.id, req.user.id]
+    );
+
+    const updatedRow = updateRes.rows[0];
+
+    await pool.query(
+      `INSERT INTO flare_ups (user_id, injury_id, rehab_plan_id, suspected_triggers, trigger_exercise_id, step_back_from, step_back_to, note_enc)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [
+        req.user.id,
+        body.injuryId || plan.injury_id,
+        plan.id,
+        body.suspectedTriggers || [],
+        body.triggerExerciseId || null,
+        plan.current_phase_id,
+        prevPhaseId || plan.current_phase_id,
+        noteEnc,
+      ]
+    );
+
+    const guidance = "Rest and recover. Volume reduced by 50% for your next sessions. Focus on gentle pain-free mobility until symptoms settle.";
+    const careCriteria = [
+      "Rest the aggravated area for 24-48 hours.",
+      "Resume only when resting pain drops below 3/10.",
+      "Begin with 50% previous volume and avoid high-intensity eccentric loading.",
+      "Seek medical care if pain worsens or neurological symptoms develop.",
+    ];
+
+    return res.status(200).json({
+      plan: {
+        id: updatedRow.id,
+        injuryId: updatedRow.injury_id,
+        source: updatedRow.source,
+        state: updatedRow.state,
+        currentPhase: prevPhaseObj || (plan.current_phase_id ? {
+          id: plan.current_phase_id,
+          position: plan.phase_pos,
+          name: plan.phase_name,
+        } : null),
+        startedOn: formatDate(updatedRow.started_on),
+        phaseStartedOn: formatDate(updatedRow.phase_started_on),
+      },
+      stepBack: {
+        from: plan.current_phase_id,
+        to: prevPhaseId || plan.current_phase_id,
+      },
+      guidance,
+      careCriteria,
+      volumeHalved: true,
+      redFlagTriggered: false,
+    });
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.errors });
+    }
+    next(err);
+  }
+});
+
+/**
+ * GET /rehab/triggers
+ * Flare-up patterns across user's history (REHAB-05, ADV-01).
+ * Requires 3 or more flare-ups to declare enoughData.
+ */
+router.get('/triggers', async (req, res, next) => {
+  try {
+    const flareUpsRes = await pool.query(
+      `SELECT suspected_triggers FROM flare_ups WHERE user_id = $1`,
+      [req.user.id]
+    );
+
+    const flareUpCount = flareUpsRes.rows.length;
+    const triggerCounts = {};
+
+    for (const row of flareUpsRes.rows) {
+      const triggers = row.suspected_triggers || [];
+      for (const t of triggers) {
+        triggerCounts[t] = (triggerCounts[t] || 0) + 1;
+      }
+    }
+
+    const enoughData = flareUpCount >= 3;
+    const patterns = [];
+
+    if (enoughData) {
+      const sorted = Object.entries(triggerCounts).sort((a, b) => b[1] - a[1]);
+      for (const [trigger, count] of sorted) {
+        patterns.push({
+          trigger,
+          count,
+          note: count > 1 ? `Reported as suspected factor in ${count} flare-ups` : `Reported in 1 flare-up`,
+        });
+      }
+    }
+
+    return res.status(200).json({
+      flareUpCount,
+      patterns,
+      enoughData,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /rehab/clinician-protocol
+ * Saves user-entered clinician protocol with envelope encryption (REHAB-11).
+ * Strictly read-only and inviolable to AI/rule modifications.
+ */
+router.post('/clinician-protocol', async (req, res, next) => {
+  try {
+    const body = clinicianProtocolInputSchema.parse(req.body);
+
+    const injRes = await pool.query(
+      `SELECT id FROM injuries WHERE id = $1 AND user_id = $2`,
+      [body.injuryId, req.user.id]
+    );
+    if (injRes.rows.length === 0) {
+      return res.status(404).json({ code: 'NOT_FOUND', message: 'Injury not found' });
+    }
+
+    const { keyId, dek } = await getOrInitUserKey(req.user.id);
+    const protocolTextEnc = encryptEnvelope(body.protocolText, dek, keyId);
+    const clinicianNameEnc = body.clinicianName
+      ? encryptEnvelope(body.clinicianName, dek, keyId)
+      : null;
+
+    const insertRes = await pool.query(
+      `INSERT INTO user_rehab_plans (
+         user_id, injury_id, source, clinician_protocol_enc, clinician_name_enc, state, phase_started_on, started_on
+       ) VALUES ($1, $2, 'clinician', $3, $4, 'phase_1', CURRENT_DATE, CURRENT_DATE)
+       RETURNING *`,
+      [req.user.id, body.injuryId, protocolTextEnc, clinicianNameEnc]
+    );
+
+    const r = insertRes.rows[0];
+    const plan = {
+      id: r.id,
+      injuryId: r.injury_id,
+      source: r.source,
+      state: r.state,
+      currentPhase: null,
+      startedOn: formatDate(r.started_on),
+      phaseStartedOn: formatDate(r.phase_started_on),
+      clinicianProtocol: {
+        clinicianName: body.clinicianName || null,
+        protocolText: body.protocolText,
+        currentStage: body.currentStage || null,
+        inviolable: true,
+      },
+    };
+
+    return res.status(201).json(plan);
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.errors });
+    }
+    next(err);
+  }
+});
+
+/**
+ * GET /rehab/plans/:id/stages
+ * List return ladder stages for a specific rehab plan (REHAB-14).
+ */
+router.get('/plans/:id/stages', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const planRes = await pool.query(
+      `SELECT id FROM user_rehab_plans WHERE id = $1 AND user_id = $2`,
+      [id, req.user.id]
+    );
+    if (planRes.rows.length === 0) {
+      return res.status(404).json({ code: 'NOT_FOUND', message: 'Rehab plan not found' });
+    }
+
+    const stagesRes = await pool.query(
+      `SELECT * FROM return_stages WHERE rehab_plan_id = $1 AND user_id = $2 ORDER BY position ASC, id ASC`,
+      [id, req.user.id]
+    );
+
+    const { dek } = await getOrInitUserKey(req.user.id);
+    const stages = stagesRes.rows.map(r => {
+      let criteria = [];
+      try {
+        const dec = decryptEnvelope(r.criteria_enc, dek);
+        const str = typeof dec === 'string' ? dec : dec.toString('utf8');
+        criteria = JSON.parse(str);
+      } catch {
+        criteria = [];
+      }
+      return {
+        id: r.id,
+        rehabPlanId: r.rehab_plan_id,
+        position: r.position,
+        name: r.name,
+        criteria,
+        enteredBy: r.entered_by,
+        confirmedAt: r.confirmed_at ? r.confirmed_at.toISOString() : null,
+      };
+    });
+
+    return res.status(200).json(stages);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /rehab/plans/:id/stages
+ * Enter a return ladder stage for a specific rehab plan (REHAB-14).
+ */
+router.post('/plans/:id/stages', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const body = returnStageInputSchema.parse(req.body);
+
+    const planRes = await pool.query(
+      `SELECT id FROM user_rehab_plans WHERE id = $1 AND user_id = $2`,
+      [id, req.user.id]
+    );
+    if (planRes.rows.length === 0) {
+      return res.status(404).json({ code: 'NOT_FOUND', message: 'Rehab plan not found' });
+    }
+
+    const { keyId, dek } = await getOrInitUserKey(req.user.id);
+    const criteriaEnc = encryptEnvelope(JSON.stringify(body.criteria), dek, keyId);
+
+    const insertRes = await pool.query(
+      `INSERT INTO return_stages (user_id, rehab_plan_id, position, name, criteria_enc, entered_by)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id, rehab_plan_id, position, name, entered_by, confirmed_at`,
+      [req.user.id, id, body.position, body.name, criteriaEnc, body.enteredBy]
+    );
+
+    const r = insertRes.rows[0];
+    const createdStage = {
+      id: r.id,
+      rehabPlanId: r.rehab_plan_id,
+      position: r.position,
+      name: r.name,
+      criteria: body.criteria,
+      enteredBy: r.entered_by,
+      confirmedAt: r.confirmed_at ? r.confirmed_at.toISOString() : null,
+    };
+
+    return res.status(201).json(createdStage);
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.errors });
+    }
+    next(err);
+  }
+});
+
+/**
+ * POST /rehab/stages/:id/confirm
+ * User or clinician confirms return stage criteria are met (REHAB-14).
+ */
+router.post('/stages/:id/confirm', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const stageRes = await pool.query(
+      `SELECT * FROM return_stages WHERE id = $1 AND user_id = $2`,
+      [id, req.user.id]
+    );
+    if (stageRes.rows.length === 0) {
+      return res.status(404).json({ code: 'NOT_FOUND', message: 'Return stage not found' });
+    }
+
+    const updateRes = await pool.query(
+      `UPDATE return_stages
+       SET confirmed_at = NOW()
+       WHERE id = $1 AND user_id = $2
+       RETURNING *`,
+      [id, req.user.id]
+    );
+
+    const r = updateRes.rows[0];
+    const { dek } = await getOrInitUserKey(req.user.id);
+    let criteria = [];
+    try {
+      const dec = decryptEnvelope(r.criteria_enc, dek);
+      const str = typeof dec === 'string' ? dec : dec.toString('utf8');
+      criteria = JSON.parse(str);
+    } catch {
+      criteria = [];
+    }
+
+    return res.status(200).json({
+      id: r.id,
+      rehabPlanId: r.rehab_plan_id,
+      position: r.position,
+      name: r.name,
+      criteria,
+      enteredBy: r.entered_by,
+      confirmedAt: r.confirmed_at ? r.confirmed_at.toISOString() : null,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * GET /rehab/symptoms
+ * Visual timeline of pain ratings before/after sessions, pain events, and flare-ups (REHAB-09).
+ * Mandatory disclaimer: Tracking personal functional trends only. Does not constitute medical diagnosis or clinical recovery percentage.
+ */
+router.get('/symptoms', async (req, res, next) => {
+  try {
+    const { dek } = await getOrInitUserKey(req.user.id);
+    const { rehabPlanId, injuryId } = req.query;
+
+    let rehabQuery = `SELECT * FROM rehab_logs WHERE user_id = $1`;
+    const rehabParams = [req.user.id];
+    if (rehabPlanId) {
+      rehabParams.push(rehabPlanId);
+      rehabQuery += ` AND rehab_plan_id = $2`;
+    }
+    rehabQuery += ` ORDER BY on_date ASC, id ASC`;
+    const rehabRes = await pool.query(rehabQuery, rehabParams);
+
+    let flareQuery = `SELECT * FROM flare_ups WHERE user_id = $1`;
+    const flareParams = [req.user.id];
+    if (rehabPlanId) {
+      flareParams.push(rehabPlanId);
+      flareQuery += ` AND rehab_plan_id = $2`;
+    } else if (injuryId) {
+      flareParams.push(injuryId);
+      flareQuery += ` AND injury_id = $2`;
+    }
+    flareQuery += ` ORDER BY at ASC`;
+    const flareRes = await pool.query(flareQuery, flareParams);
+
+    let painQuery = `SELECT * FROM pain_events WHERE user_id = $1`;
+    const painParams = [req.user.id];
+    if (injuryId) {
+      painParams.push(injuryId);
+      painQuery += ` AND injury_id = $2`;
+    }
+    painQuery += ` ORDER BY at ASC`;
+    const painRes = await pool.query(painQuery, painParams);
+
+    const timeline = [];
+
+    for (const r of rehabRes.rows) {
+      timeline.push({
+        id: r.id,
+        type: 'rehab_log',
+        date: formatDate(r.on_date),
+        painBefore: r.pain_before,
+        painAfter: r.pain_after,
+        painChange: (r.pain_after != null && r.pain_before != null) ? (r.pain_after - r.pain_before) : null,
+        completedItemsCount: Array.isArray(r.completed_items) ? r.completed_items.filter(i => i.done).length : 0,
+        note: safeDecrypt(r.note_enc, dek),
+        planId: r.rehab_plan_id,
+      });
+    }
+
+    for (const f of flareRes.rows) {
+      timeline.push({
+        id: f.id,
+        type: 'flare_up',
+        date: formatDate(f.at),
+        timestamp: f.at ? f.at.toISOString() : null,
+        suspectedTriggers: f.suspected_triggers || [],
+        triggerExerciseId: f.trigger_exercise_id,
+        stepBack: { from: f.step_back_from, to: f.step_back_to },
+        note: safeDecrypt(f.note_enc, dek),
+        planId: f.rehab_plan_id,
+        injuryId: f.injury_id,
+      });
+    }
+
+    for (const p of painRes.rows) {
+      timeline.push({
+        id: p.id,
+        type: 'pain_event',
+        date: formatDate(p.at),
+        timestamp: p.at ? p.at.toISOString() : null,
+        kind: p.kind,
+        pain: p.pain_0_10,
+        region: p.region,
+        sensation: p.sensation || [],
+        guidanceShown: p.guidance_shown,
+        note: safeDecrypt(p.note_enc, dek),
+        exerciseId: p.exercise_id,
+        injuryId: p.injury_id,
+      });
+    }
+
+    timeline.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+    return res.status(200).json({
+      timeline,
+      disclaimer: 'Tracking personal functional trends only. Does not constitute medical diagnosis or clinical recovery percentage.',
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * GET /rehab/care-pathways
+ * Three care pathways (REHAB-07): general fitness, condition-aware, and red flag.
+ */
+router.get('/care-pathways', async (req, res, next) => {
+  try {
+    const unackEvents = await getUnacknowledgedSafetyEvents(req.user.id);
+    const needsReviewPlans = await pool.query(
+      `SELECT id, injury_id FROM user_rehab_plans WHERE user_id = $1 AND state = 'needs_review'`,
+      [req.user.id]
+    );
+
+    if (unackEvents.length > 0 || needsReviewPlans.rows.length > 0) {
+      return res.status(200).json({
+        pathway: 'red_flag',
+        redFlag: true,
+        unacknowledgedSafetyEvents: unackEvents,
+        urgentNotice: STATIC_EMERGENCY_TEXT,
+        guidance: [
+          'Immediate professional medical evaluation required.',
+          'Workout generation and automatic rehab progressions are paused.',
+          'Acknowledge safety event or consult your physician to resume standard care.',
+        ],
+      });
+    }
+
+    const activeInjuries = await pool.query(
+      `SELECT id, area, severity FROM injuries WHERE user_id = $1 AND status = 'active'`,
+      [req.user.id]
+    );
+    const activePlans = await pool.query(
+      `SELECT id, state FROM user_rehab_plans WHERE user_id = $1 AND state NOT IN ('completed')`,
+      [req.user.id]
+    );
+
+    if (activeInjuries.rows.length > 0 || activePlans.rows.length > 0) {
+      return res.status(200).json({
+        pathway: 'condition_aware',
+        redFlag: false,
+        activeInjuries: activeInjuries.rows,
+        activePlansCount: activePlans.rows.length,
+        prehabRequired: true,
+        notice: 'Condition-aware pathway active: injury substitutions, restriction rules, and prehab blocks enabled.',
+      });
+    }
+
+    return res.status(200).json({
+      pathway: 'general_fitness',
+      redFlag: false,
+      notice: 'General fitness pathway active: standard progressive overload without injury restrictions.',
+    });
+  } catch (err) {
     next(err);
   }
 });
