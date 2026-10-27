@@ -41,7 +41,15 @@ const envSchema = z.object({
   // Security Secrets (Must be 32+ characters in production)
   SESSION_SECRET: z.string().min(32).default('dev_session_secret_min_32_characters_long_for_fitness_hub'),
   CSRF_SECRET: z.string().min(32).default('dev_csrf_secret_min_32_characters_long_for_fitness_hub'),
-  ENCRYPTION_MASTER_KEY: z.string().min(32).default('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef')
+  ENCRYPTION_MASTER_KEY: z.string().min(32).default('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'),
+
+  // AI Configuration & Safeguards (S-40, S-45, S-75)
+  AI_PROVIDER: z.enum(['mock', 'openai', 'anthropic', 'gemini']).default('mock'),
+  AI_API_KEY: z.string().default(''),
+  AI_MODEL: z.string().default('gpt-4o'),
+  AI_DAILY_USER_MESSAGE_LIMIT: z.coerce.number().default(30),
+  AI_MONTHLY_TOKEN_BUDGET: z.coerce.number().default(10000000),
+  AI_TIMEOUT_MS: z.coerce.number().default(30000)
 });
 
 const parsed = envSchema.safeParse(process.env);
