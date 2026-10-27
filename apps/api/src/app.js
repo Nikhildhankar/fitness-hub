@@ -22,6 +22,9 @@ import recordsRouter from './routes/records.js';
 import meRouter from './routes/me.js';
 import checkInsRouter from './routes/check-ins.js';
 import photosRouter from './routes/photos.js';
+import accountRouter from './routes/account.js';
+import remindersRouter from './routes/reminders.js';
+import importsRouter from './routes/imports.js';
 import { authenticate } from './middleware/auth.js';
 import { csrfProtection } from './middleware/csrf.js';
 
@@ -92,6 +95,20 @@ app.use('/api/v1/photos', photosRouter);
 app.use('/photos', photosRouter);
 app.use('/api/v1/compare', (req, res, next) => { req.url = '/compare'; photosRouter(req, res, next); });
 app.use('/compare', (req, res, next) => { req.url = '/compare'; photosRouter(req, res, next); });
+
+// Account export, deletion, and jobs
+app.use('/api/v1/me', accountRouter);
+app.use('/me', accountRouter);
+app.use('/api/v1/jobs', accountRouter);
+app.use('/jobs', accountRouter);
+
+// Reminders
+app.use('/api/v1/reminders', remindersRouter);
+app.use('/reminders', remindersRouter);
+
+// Workout CSV import
+app.use('/api/v1/imports', importsRouter);
+app.use('/imports', importsRouter);
 
 // 404 handler returning standard error format
 app.use((_req, res) => {
