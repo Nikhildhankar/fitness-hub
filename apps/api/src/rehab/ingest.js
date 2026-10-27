@@ -132,14 +132,17 @@ export async function saveProtocol(client, protocolData, options = {}) {
 
   const protocolId = protocolRes.rows[0].id;
 
-  // Clear existing phases and exercises to replace cleanly
-  await client.query('DELETE FROM rehab_phases WHERE protocol_id = $1', [protocolId]);
-
-  // Insert phases and exercises
+  // Upsert phases by (protocol_id, position) and cleanly refresh their exercises
   for (const phase of parsed.phases) {
     const phaseRes = await client.query(
       `INSERT INTO rehab_phases (protocol_id, position, name, goals, frequency, stop_threshold, graduation_criteria)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (protocol_id, position) DO UPDATE
+       SET name = EXCLUDED.name,
+           goals = EXCLUDED.goals,
+           frequency = EXCLUDED.frequency,
+           stop_threshold = EXCLUDED.stop_threshold,
+           graduation_criteria = EXCLUDED.graduation_criteria
        RETURNING id`,
       [
         protocolId,
@@ -153,6 +156,7 @@ export async function saveProtocol(client, protocolData, options = {}) {
     );
 
     const phaseId = phaseRes.rows[0].id;
+    await client.query('DELETE FROM rehab_exercises WHERE phase_id = $1', [phaseId]);
 
     let exPosition = 1;
     for (const ex of phase.exercises) {

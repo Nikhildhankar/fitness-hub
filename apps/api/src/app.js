@@ -28,6 +28,7 @@ import importsRouter from './routes/imports.js';
 import coachContextRouter from './routes/coach-context.js';
 import coachRouter from './routes/coach.js';
 import adminRehabRouter from './routes/admin-rehab.js';
+import rehabRouter from './routes/rehab.js';
 import { authenticate } from './middleware/auth.js';
 import { csrfProtection } from './middleware/csrf.js';
 
@@ -142,6 +143,10 @@ app.use('/coach', coachRouter);
 // Clinical rehab protocols and reviewers admin tooling
 app.use('/api/v1/admin', adminRehabRouter);
 app.use('/admin', adminRehabRouter);
+
+// User rehab engine, programs catalog, and logging
+app.use('/api/v1/rehab', rehabRouter);
+app.use('/rehab', rehabRouter);
 
 // 404 handler returning standard error format
 app.use((_req, res) => {
