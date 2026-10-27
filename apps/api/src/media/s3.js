@@ -54,6 +54,32 @@ export async function getPresignedUploadUrl({ objectKey, contentType, expiresIn 
 }
 
 /**
+ * Generates a presigned S3 GET URL for securely viewing private media.
+ * Max expiration is strictly 10 minutes (600s) (SECURITY S-52, S-21).
+ */
+export async function getPresignedDownloadUrl({ objectKey, expiresIn = 600 }) {
+  const cappedExpiresIn = Math.min(expiresIn, 600);
+
+  if (useMemoryFallback) {
+    return `http://localhost:3000/api/v1/mock-s3-download/${objectKey}?expires=${cappedExpiresIn}`;
+  }
+
+  try {
+    const command = new GetObjectCommand({
+      Bucket: config.S3_BUCKET_NAME,
+      Key: objectKey,
+      ResponseCacheControl: 'private, no-store'
+    });
+
+    return await getSignedUrl(s3Client, command, { expiresIn: cappedExpiresIn });
+  } catch (err) {
+    logger.warn({ err }, 'S3 presigned download URL generation failed, falling back to memory storage mock');
+    useMemoryFallback = true;
+    return `http://localhost:3000/api/v1/mock-s3-download/${objectKey}?expires=${cappedExpiresIn}`;
+  }
+}
+
+/**
  * Downloads object from S3/storage into memory Buffer.
  */
 export async function getObjectBuffer(objectKey) {

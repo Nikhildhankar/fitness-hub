@@ -21,6 +21,7 @@ import sessionsRouter from './routes/sessions.js';
 import recordsRouter from './routes/records.js';
 import meRouter from './routes/me.js';
 import checkInsRouter from './routes/check-ins.js';
+import photosRouter from './routes/photos.js';
 import { authenticate } from './middleware/auth.js';
 import { csrfProtection } from './middleware/csrf.js';
 
@@ -87,6 +88,10 @@ app.use('/api/v1/readiness', (req, res, next) => { req.url = '/readiness'; check
 app.use('/readiness', (req, res, next) => { req.url = '/readiness'; checkInsRouter(req, res, next); });
 app.use('/api/v1/progress/summary', (req, res, next) => { req.url = '/progress/summary'; checkInsRouter(req, res, next); });
 app.use('/progress/summary', (req, res, next) => { req.url = '/progress/summary'; checkInsRouter(req, res, next); });
+app.use('/api/v1/photos', photosRouter);
+app.use('/photos', photosRouter);
+app.use('/api/v1/compare', (req, res, next) => { req.url = '/compare'; photosRouter(req, res, next); });
+app.use('/compare', (req, res, next) => { req.url = '/compare'; photosRouter(req, res, next); });
 
 // 404 handler returning standard error format
 app.use((_req, res) => {
