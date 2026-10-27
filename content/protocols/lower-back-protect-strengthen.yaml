@@ -1,0 +1,126 @@
+slug: lower-back-core-progression
+area: lower_back
+title: Lumbar Extension & Core Motor Control Progression
+audience: Non-specific low back pain, mechanical discogenic sensitivity, and posterior chain instability suitable for progressive unloaded and loaded core motor control.
+exclusions:
+  - Acute cauda equina syndrome (bowel or bladder dysfunction, saddle anesthesia)
+  - Unexplained progressive lower-limb neurological deficit
+  - Suspected spinal fracture, infection, or malignancy
+red_flags:
+  - Sudden loss of bowel or bladder control
+  - Numbness in the groin, perineum, or genital area
+  - Severe progressive weakness or foot drop in either leg
+source: "Clinical Practice Guidelines: Low Back Pain (JOSPT 2021) & McGill Big 3 Motor Control Protocol"
+reviewer:
+  name: Dr. Vikram Joshi
+  credential: MPT, Sports & Orthopedic Rehabilitation
+  registration_no: PT-MH-2018-0442
+reviewed_on: '2026-08-15'
+status: published
+phases:
+  - position: 1
+    name: Protect & Sparing
+    goals:
+      - Minimize pain provocation through neutral spine discipline
+      - Restore baseline anterior and lateral core endurance
+    frequency: Daily
+    stop_threshold:
+      pain_max: 3
+    graduation_criteria:
+      - type: pain_max
+        value: 2
+      - type: sessions_completed
+        value: 5
+      - type: days_in_phase_min
+        value: 7
+    exercises:
+      - exercise_slug: plank
+        dose:
+          sets: 3
+          hold_s: 30
+          rest_s: 60
+        cues:
+          - Maintain strict neutral lumbar spine without sagging
+          - Squeeze glutes and brace abdominal wall gently
+        stop_rules:
+          - Stop if sharp radiating lumbar pain exceeds 3/10
+        kind: rehab
+  - position: 2
+    name: Mobilise & Pattern
+    goals:
+      - Reintroduce hip hinge motor control without spinal flexion
+      - Build posterior chain load capacity
+    frequency: 3-4x per week
+    stop_threshold:
+      pain_max: 4
+    graduation_criteria:
+      - type: pain_max
+        value: 3
+      - type: sessions_completed
+        value: 6
+      - type: days_in_phase_min
+        value: 10
+    exercises:
+      - exercise_slug: romanian-deadlift
+        dose:
+          sets: 3
+          reps: 10
+          rest_s: 90
+        cues:
+          - Push hips straight back towards the wall behind you
+          - Keep lats engaged and bar close to thighs throughout
+        stop_rules:
+          - Stop if lumbar flexion or sharp tingling occurs
+        kind: rehab
+  - position: 3
+    name: Strengthen & Integrate
+    goals:
+      - Progress bilateral compound squatting and functional axial load tolerance
+      - Consolidate trunk stiffness under submaximal load
+    frequency: 3x per week
+    stop_threshold:
+      pain_max: 3
+    graduation_criteria:
+      - type: pain_max
+        value: 2
+      - type: sessions_completed
+        value: 6
+      - type: days_in_phase_min
+        value: 14
+    exercises:
+      - exercise_slug: barbell-back-squat
+        dose:
+          sets: 3
+          reps: 8
+          rest_s: 120
+        cues:
+          - Brace abdominal wall before unrack
+          - Descend under control to comfortable depth above pain threshold
+        stop_rules:
+          - Halt set if lower back rounds in the hole
+        kind: rehab
+  - position: 4
+    name: Return to Full Training
+    goals:
+      - Safe return to unrestricted loaded barbell resistance training
+    frequency: 3-4x per week
+    stop_threshold:
+      pain_max: 3
+    graduation_criteria:
+      - type: pain_max
+        value: 2
+      - type: sessions_completed
+        value: 8
+      - type: days_in_phase_min
+        value: 14
+    exercises:
+      - exercise_slug: romanian-deadlift
+        dose:
+          sets: 4
+          reps: 8
+          rest_s: 120
+        cues:
+          - Smooth progressive overload within joint comfort
+        stop_rules:
+          - Terminate if symptoms persist beyond 24 hours
+        kind: rehab

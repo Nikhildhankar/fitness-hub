@@ -1,0 +1,124 @@
+slug: ankle-sprain-inversion-proprioception
+area: ankle_foot_r
+title: Lateral Ankle Sprain Early Mobilisation & Neuromuscular Retraining
+audience: Grade I and Grade II lateral ankle inversion sprains (anterior talofibular and calcaneofibular ligament recovery) requiring protected weight-bearing, edema control, and proprioceptive return.
+exclusions:
+  - Ottawa Ankle Rules positive (bony tenderness at posterior edge of malleoli or base of 5th metatarsal)
+  - Gross joint deformity or complete syndesmosis high ankle rupture
+  - Complete motor loss or compartment syndrome signs
+red_flags:
+  - Bony point tenderness requiring X-ray exclusion of fracture
+  - Pallor, pulselessness, or extreme paresthesia in foot and toes
+  - Complete inability to bear weight immediately after impact
+source: "Vuurberg et al. (2018) Diagnosis, Treatment and Prevention of Ankle Sprains: British Journal of Sports Medicine Consensus Guideline"
+reviewer:
+  name: Dr. Vikram Joshi
+  credential: MPT, Sports & Orthopedic Rehabilitation
+  registration_no: PT-MH-2018-0442
+reviewed_on: '2026-08-10'
+status: published
+phases:
+  - position: 1
+    name: Protected Mobilisation & Edema Resorption
+    goals:
+      - Restore sagittal plane active dorsiflexion and reduce post-injury stiffness
+      - Isometric evertor and calf activation
+    frequency: Daily
+    stop_threshold:
+      pain_max: 3
+    graduation_criteria:
+      - type: pain_max
+        value: 2
+      - type: sessions_completed
+        value: 6
+      - type: days_in_phase_min
+        value: 7
+    exercises:
+      - exercise_slug: plank
+        dose:
+          sets: 3
+          hold_s: 30
+          rest_s: 60
+        cues:
+          - Maintain neutral ankle alignment against the floor
+          - Avoid lateral twisting or foot inversion
+        stop_rules:
+          - Stop if lateral malleolar sharp pain exceeds 3/10
+        kind: rehab
+  - position: 2
+    name: Closed-Chain Strength & Bilateral Loading
+    goals:
+      - Rebuild plantarflexor strength and subtalar stability
+    frequency: 3-4x per week
+    stop_threshold:
+      pain_max: 3
+    graduation_criteria:
+      - type: pain_max
+        value: 2
+      - type: sessions_completed
+        value: 6
+      - type: days_in_phase_min
+        value: 10
+    exercises:
+      - exercise_slug: barbell-back-squat
+        dose:
+          sets: 3
+          reps: 10
+          rest_s: 90
+        cues:
+          - Push knees slightly forward over toes within pain tolerance
+          - Maintain three-point foot contact (heel, 1st metatarsal, 5th metatarsal)
+        stop_rules:
+          - Stop if ankle gives way or pinches anteriorly
+        kind: rehab
+  - position: 3
+    name: Neuromuscular Proprioception & Dynamic Stability
+    goals:
+      - Single-leg balance and rapid stabilizer recruitment under multi-planar challenges
+    frequency: 3x per week
+    stop_threshold:
+      pain_max: 3
+    graduation_criteria:
+      - type: pain_max
+        value: 2
+      - type: sessions_completed
+        value: 6
+      - type: days_in_phase_min
+        value: 12
+    exercises:
+      - exercise_slug: romanian-deadlift
+        dose:
+          sets: 3
+          reps: 8
+          rest_s: 90
+        cues:
+          - Grip floor firmly with toes while hinging
+          - Keep hips square to challenge stabilizing peroneals
+        stop_rules:
+          - Stop if lateral tendon strain increases
+        kind: rehab
+  - position: 4
+    name: Return to Agility & Cutting
+    goals:
+      - Full return to running, rapid direction change, and athletic jumping
+    frequency: 3x per week
+    stop_threshold:
+      pain_max: 3
+    graduation_criteria:
+      - type: pain_max
+        value: 2
+      - type: sessions_completed
+        value: 8
+      - type: days_in_phase_min
+        value: 14
+    exercises:
+      - exercise_slug: barbell-back-squat
+        dose:
+          sets: 3
+          reps: 8
+          rest_s: 120
+        cues:
+          - Dynamic force transfer through rigid foot arch
+        stop_rules:
+          - Step back if ankle joint feels unstable
+        kind: rehab

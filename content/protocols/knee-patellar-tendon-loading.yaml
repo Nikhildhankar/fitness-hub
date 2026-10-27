@@ -1,0 +1,123 @@
+slug: knee-patellar-tendon-loading
+area: knee_r
+title: Patellar Tendon Heavy Slow Resistance & Capacity Progression
+audience: Patellar tendinopathy (jumper's knee) and anterior knee load intolerance requiring progressive tendon adaptation from isometrics to heavy slow resistance.
+exclusions:
+  - Acute ligamentous rupture (ACL, PCL, collateral tear within 6 weeks)
+  - Acute joint hemarthrosis or septic effusion with fever
+  - Gross patellar dislocation or fracture
+red_flags:
+  - Severe knee swelling with high systemic fever
+  - Total inability to bear weight after acute trauma
+  - Palpable defect or gap in the patellar or quadriceps tendon
+source: "Malliaras et al. (2015) Patellar Tendinopathy: Clinical Diagnosis and Load Management"
+reviewer:
+  name: Dr. Sarah Chen
+  credential: PT, DPT, OCS, CSCS
+  registration_no: PT-USA-441029
+reviewed_on: '2026-09-01'
+status: published
+phases:
+  - position: 1
+    name: Isometric Analgesia & Tendon Settling
+    goals:
+      - Modulate patellar tendon cortical inhibition and acute pain
+      - Maintain quadriceps voluntary activation safely
+    frequency: Daily
+    stop_threshold:
+      pain_max: 3
+    graduation_criteria:
+      - type: pain_max
+        value: 2
+      - type: sessions_completed
+        value: 6
+      - type: days_in_phase_min
+        value: 7
+    exercises:
+      - exercise_slug: barbell-back-squat
+        dose:
+          sets: 4
+          hold_s: 30
+          rest_s: 90
+        cues:
+          - Hold isometric quarter squat position at 60 degrees knee flexion
+          - Keep chest upright and weight distributed across midfoot
+        stop_rules:
+          - Stop if sharp localized inferior patellar pole pain exceeds 3/10
+        kind: rehab
+  - position: 2
+    name: Isotonic Heavy Slow Resistance
+    goals:
+      - Promote collagen synthesis and tendon stiffness through slow controlled eccentric-concentric load
+    frequency: 3x per week (alternate days)
+    stop_threshold:
+      pain_max: 4
+    graduation_criteria:
+      - type: pain_max
+        value: 3
+      - type: sessions_completed
+        value: 6
+      - type: days_in_phase_min
+        value: 12
+    exercises:
+      - exercise_slug: barbell-back-squat
+        dose:
+          sets: 3
+          reps: 8
+          rest_s: 120
+        cues:
+          - 3 seconds down, 1 second pause, 3 seconds up (tempo 3-1-3-0)
+          - Maintain steady knee tracking in line with second toe
+        stop_rules:
+          - Halt if pain flares up or increases during the set
+        kind: rehab
+  - position: 3
+    name: Energy Storage & Plyometric Preparation
+    goals:
+      - Prepare tendon for dynamic high rate-of-force development
+    frequency: 3x per week
+    stop_threshold:
+      pain_max: 3
+    graduation_criteria:
+      - type: pain_max
+        value: 2
+      - type: sessions_completed
+        value: 6
+      - type: days_in_phase_min
+        value: 14
+    exercises:
+      - exercise_slug: barbell-back-squat
+        dose:
+          sets: 4
+          reps: 6
+          rest_s: 120
+        cues:
+          - Controlled descent with crisp upward acceleration
+        stop_rules:
+          - Stop if morning stiffness exceeds 30 minutes next day
+        kind: rehab
+  - position: 4
+    name: Return to Sport & High Velocity Training
+    goals:
+      - Unrestricted loaded athletic movements and sprinting tolerance
+    frequency: 3x per week
+    stop_threshold:
+      pain_max: 3
+    graduation_criteria:
+      - type: pain_max
+        value: 2
+      - type: sessions_completed
+        value: 8
+      - type: days_in_phase_min
+        value: 14
+    exercises:
+      - exercise_slug: barbell-back-squat
+        dose:
+          sets: 4
+          reps: 5
+          rest_s: 150
+        cues:
+          - Explosive intent with complete deceleration control
+        stop_rules:
+          - Step back if patellar tenderness lingers
+        kind: rehab

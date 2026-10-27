@@ -27,6 +27,7 @@ import remindersRouter from './routes/reminders.js';
 import importsRouter from './routes/imports.js';
 import coachContextRouter from './routes/coach-context.js';
 import coachRouter from './routes/coach.js';
+import adminRehabRouter from './routes/admin-rehab.js';
 import { authenticate } from './middleware/auth.js';
 import { csrfProtection } from './middleware/csrf.js';
 
@@ -137,6 +138,10 @@ app.use('/coach/context', coachContextRouter);
 // Coach conversation, messages, proposals & rescheduler
 app.use('/api/v1/coach', coachRouter);
 app.use('/coach', coachRouter);
+
+// Clinical rehab protocols and reviewers admin tooling
+app.use('/api/v1/admin', adminRehabRouter);
+app.use('/admin', adminRehabRouter);
 
 // 404 handler returning standard error format
 app.use((_req, res) => {

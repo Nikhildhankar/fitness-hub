@@ -1,0 +1,125 @@
+slug: shoulder-rotator-cuff-stability
+area: shoulder_l
+title: Subacromial Impingement & Rotator Cuff Load Tolerance
+audience: Subacromial pain syndrome, rotator cuff tendinopathy, and anterior shoulder impingement needing graduated scapular stabilization and horizontal-to-overhead press tolerance.
+exclusions:
+  - Full-thickness rotator cuff avulsion requiring urgent surgical repair
+  - Acute anterior glenohumeral dislocation or Bankart lesion
+  - Cervical radiculopathy mimicking shoulder pain
+red_flags:
+  - Sudden total loss of shoulder active elevation (pseudoparalysis)
+  - Severe radiating pain down arm with triceps or biceps paralysis
+  - Persistent non-mechanical nocturnal pain unrelated to movement
+source: Lewis (2016) Rotator Cuff Related Shoulder Pain Clinical Guidelines & British Elbow and Shoulder Society Protocol
+reviewer:
+  name: Dr. Ananya Sharma
+  credential: MPT, Musculoskeletal Physiotherapy
+  registration_no: PT-KA-2019-1123
+reviewed_on: '2026-07-20'
+status: published
+phases:
+  - position: 1
+    name: Symptom Modification & Scapular Setting
+    goals:
+      - Desensitize subacromial space while maintaining scapulothoracic endurance
+      - Reintroduce horizontal push mechanics without pinching
+    frequency: Daily
+    stop_threshold:
+      pain_max: 3
+    graduation_criteria:
+      - type: pain_max
+        value: 2
+      - type: sessions_completed
+        value: 5
+      - type: days_in_phase_min
+        value: 7
+    exercises:
+      - exercise_slug: push-up
+        dose:
+          sets: 3
+          reps: 8
+          rest_s: 60
+        cues:
+          - Perform hands-elevated or floor push-up maintaining neutral scapular glide
+          - Keep elbows tucked at 45 degrees to torso
+        stop_rules:
+          - Stop if sharp anterior pinching occurs in top or bottom range
+        kind: rehab
+  - position: 2
+    name: Horizontal Loading & Posterior Cuff Capacity
+    goals:
+      - Build posterior rotator cuff and rhomboid strength to balance anterior tension
+    frequency: 3-4x per week
+    stop_threshold:
+      pain_max: 3
+    graduation_criteria:
+      - type: pain_max
+        value: 2
+      - type: sessions_completed
+        value: 6
+      - type: days_in_phase_min
+        value: 10
+    exercises:
+      - exercise_slug: dumbbell-bench-press
+        dose:
+          sets: 3
+          reps: 10
+          rest_s: 90
+        cues:
+          - Keep shoulder blades retracted into the bench
+          - Use neutral dumbbell grip to open subacromial corridor
+        stop_rules:
+          - Stop if anterior joint capsule feels strained
+        kind: rehab
+  - position: 3
+    name: Kinetic Chain & Vertical Reintroduction
+    goals:
+      - Graduate to controlled vertical pressing and hanging tolerance
+    frequency: 3x per week
+    stop_threshold:
+      pain_max: 3
+    graduation_criteria:
+      - type: pain_max
+        value: 2
+      - type: sessions_completed
+        value: 6
+      - type: days_in_phase_min
+        value: 12
+    exercises:
+      - exercise_slug: pull-up
+        dose:
+          sets: 3
+          reps: 5
+          rest_s: 120
+        cues:
+          - Full active hang with active lats before pulling
+          - Maintain hollow body core brace
+        stop_rules:
+          - Stop if acromioclavicular or bicipital groove pain appears
+        kind: rehab
+  - position: 4
+    name: Return to Overhead Pressing
+    goals:
+      - Unrestricted overhead pressing, heavy vertical pulling, and sport performance
+    frequency: 3x per week
+    stop_threshold:
+      pain_max: 3
+    graduation_criteria:
+      - type: pain_max
+        value: 2
+      - type: sessions_completed
+        value: 8
+      - type: days_in_phase_min
+        value: 14
+    exercises:
+      - exercise_slug: overhead-press
+        dose:
+          sets: 3
+          reps: 6
+          rest_s: 120
+        cues:
+          - Press bar vertically directly over midfoot
+          - Lock out with active traps at top
+        stop_rules:
+          - Abort if impingement catches during mid-range ascent
+        kind: rehab
