@@ -25,6 +25,7 @@ import photosRouter from './routes/photos.js';
 import accountRouter from './routes/account.js';
 import remindersRouter from './routes/reminders.js';
 import importsRouter from './routes/imports.js';
+import coachContextRouter from './routes/coach-context.js';
 import { authenticate } from './middleware/auth.js';
 import { csrfProtection } from './middleware/csrf.js';
 
@@ -109,6 +110,10 @@ app.use('/reminders', remindersRouter);
 // Workout CSV import
 app.use('/api/v1/imports', importsRouter);
 app.use('/imports', importsRouter);
+
+// Coach context transparency
+app.use('/api/v1/coach/context', coachContextRouter);
+app.use('/coach/context', coachContextRouter);
 
 // 404 handler returning standard error format
 app.use((_req, res) => {
