@@ -116,7 +116,8 @@ export class AiClient {
           } else {
             controller.signal.addEventListener(
               'abort',
-              () => reject(new AiClientTimeoutError(`AI generation timed out after ${timeoutMs}ms.`)),
+              () =>
+                reject(new AiClientTimeoutError(`AI generation timed out after ${timeoutMs}ms.`)),
               { once: true }
             );
           }
@@ -156,12 +157,20 @@ export class AiClient {
           // If a plan was proposed, we can break or continue to next message
           if (finalPlan && !stepResult.continueAfterTool) {
             return {
-              text: stepResult.text || 'I have prepared a draft plan proposal for your review based on your training history and injury rules.',
+              text:
+                stepResult.text ||
+                'I have prepared a draft plan proposal for your review based on your training history and injury rules.',
               route: finalRoute,
               plan: finalPlan,
-              explanation: finalExplanation.length > 0 ? finalExplanation : [
-                { dataUsed: 'user_injuries', rule: 'Excluded exercises that aggravate active injuries' }
-              ],
+              explanation:
+                finalExplanation.length > 0
+                  ? finalExplanation
+                  : [
+                      {
+                        dataUsed: 'user_injuries',
+                        rule: 'Excluded exercises that aggravate active injuries'
+                      }
+                    ],
               tokensIn: totalTokensIn,
               tokensOut: totalTokensOut,
               toolCallHistory
@@ -182,7 +191,9 @@ export class AiClient {
       }
 
       if (depth >= maxDepth) {
-        throw new AiToolDepthExceededError(`Maximum tool call depth (${maxDepth}) reached without completing.`);
+        throw new AiToolDepthExceededError(
+          `Maximum tool call depth (${maxDepth}) reached without completing.`
+        );
       }
 
       return {
@@ -221,18 +232,20 @@ export class AiClient {
 
     // 3. Provider dispatch (OpenAI / Anthropic / Gemini)
     // For real providers, this would invoke the vendor SDK or fetch endpoint
-    throw new Error(`Provider '${this.provider}' requires live API configuration. Defaulting to mock provider.`);
+    throw new Error(
+      `Provider '${this.provider}' requires live API configuration. Defaulting to mock provider.`
+    );
   }
 
   _defaultMockStep(messages, context) {
     const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user')?.content || '';
 
     // If user message requests a workout or plan, return a proposePlan tool call
-    if (
-      lastUserMsg.toLowerCase().includes('plan') ||
-      lastUserMsg.toLowerCase().includes('workout') ||
-      lastUserMsg.toLowerCase().includes('routine')
-    ) {
+    const isPlanRequest =
+      /(make|create|generate|propose|write|give\s*me|build)\s*(me\s*)?(a\s*)?(workout|plan|routine|program)/i.test(
+        lastUserMsg
+      );
+    if (isPlanRequest) {
       return {
         text: 'I have drafted a workout session for you considering your profile and safety boundaries.',
         route: 'plan_proposal',
@@ -251,7 +264,8 @@ export class AiClient {
                   day: 'Monday',
                   items: [
                     {
-                      exerciseId: context.sampleExerciseId || '00000000-0000-0000-0000-000000000001',
+                      exerciseId:
+                        context.sampleExerciseId || '00000000-0000-0000-0000-000000000001',
                       prescription: {
                         sets: 3,
                         reps: '8-10',

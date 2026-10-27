@@ -26,7 +26,9 @@ describe('AI Client, Quotas & Read-Only Tools (COACH-01, COACH-05, COACH-06, S-2
     testUserId = userRes.rows[0].id;
 
     // Fetch an approved published exercise
-    let exRes = await pool.query(`SELECT id, name FROM exercises WHERE status = 'published' LIMIT 1`);
+    let exRes = await pool.query(
+      `SELECT id, name FROM exercises WHERE status = 'published' LIMIT 1`
+    );
     if (exRes.rows.length === 0) {
       const { ingestExercises } = await import('../src/exercises/ingest.js');
       await ingestExercises();
@@ -99,12 +101,9 @@ describe('AI Client, Quotas & Read-Only Tools (COACH-01, COACH-05, COACH-06, S-2
     });
 
     it('getApprovedExercises searches published catalog without returning draft or unreviewed exercises', async () => {
+      expect(ALLOWED_TOOL_NAMES).toEqual(['getApprovedExercises', 'getUserContext', 'proposePlan']);
       const context = { userId: testUserId };
-      const results = await executeTool(
-        'getApprovedExercises',
-        { limit: 5 },
-        context
-      );
+      const results = await executeTool('getApprovedExercises', { limit: 5 }, context);
 
       expect(Array.isArray(results)).toBe(true);
       expect(results.length).toBeGreaterThanOrEqual(1);
@@ -155,10 +154,9 @@ describe('AI Client, Quotas & Read-Only Tools (COACH-01, COACH-05, COACH-06, S-2
       expect(planRes.rows[0].decision).toBe('pending');
 
       // Verify NO workout_plans record was created
-      const activePlansRes = await pool.query(
-        `SELECT * FROM workout_plans WHERE user_id = $1`,
-        [testUserId]
-      );
+      const activePlansRes = await pool.query(`SELECT * FROM workout_plans WHERE user_id = $1`, [
+        testUserId
+      ]);
       expect(activePlansRes.rows.length).toBe(0);
 
       // Clean up draft plan

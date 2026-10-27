@@ -33,12 +33,7 @@ const SOURCE_LABELS = {
   }
 };
 
-export default function CoachContextModal({
-  isOpen,
-  onClose,
-  contextData,
-  onUpdateContext
-}) {
+export default function CoachContextModal({ isOpen, onClose, contextData, onUpdateContext }) {
   const [sources, setSources] = useState([]);
   const [preview, setPreview] = useState({});
   const [usage, setUsage] = useState({ messages: 0, limit: 30 });
@@ -56,9 +51,7 @@ export default function CoachContextModal({
   if (!isOpen) return null;
 
   const handleToggle = async (type) => {
-    const updated = sources.map((s) =>
-      s.type === type ? { ...s, enabled: !s.enabled } : s
-    );
+    const updated = sources.map((s) => (s.type === type ? { ...s, enabled: !s.enabled } : s));
     setSources(updated);
 
     if (onUpdateContext) {
@@ -116,9 +109,13 @@ export default function CoachContextModal({
           <div className="bg-emerald-950/40 border border-emerald-800/60 rounded-xl p-4 flex items-start gap-3 text-emerald-200">
             <span className="text-emerald-400 text-lg">🛡️</span>
             <div className="text-xs space-y-1">
-              <div className="font-semibold text-emerald-300">Permanent Privacy Guarantees (S-74)</div>
+              <div className="font-semibold text-emerald-300">
+                Permanent Privacy Guarantees (S-74)
+              </div>
               <div>
-                Your <strong>private photos</strong>, <strong>date of birth</strong>, and clinician diagnostic notes are <strong>permanently excluded</strong> from AI processing and cannot be viewed by the model under any settings.
+                Your <strong>private photos</strong>, <strong>date of birth</strong>, and clinician
+                diagnostic notes are <strong>permanently excluded</strong> from AI processing and
+                cannot be viewed by the model under any settings.
               </div>
             </div>
           </div>
@@ -137,8 +134,8 @@ export default function CoachContextModal({
                   usagePercent >= 90
                     ? 'bg-rose-500'
                     : usagePercent >= 70
-                    ? 'bg-amber-500'
-                    : 'bg-emerald-500'
+                      ? 'bg-amber-500'
+                      : 'bg-emerald-500'
                 }`}
                 style={{ width: `${usagePercent}%` }}
               ></div>

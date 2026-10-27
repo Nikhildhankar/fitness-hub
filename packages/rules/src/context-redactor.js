@@ -41,7 +41,9 @@ export function sanitizePromptContext(rawContext = {}, consentFlags = {}) {
     result.healthProfile = {
       primaryGoal: hp.primaryGoal || hp.goal || 'general_fitness',
       experienceLevel: hp.experienceLevel || hp.experience || 'intermediate',
-      availableEquipment: Array.isArray(hp.availableEquipment) ? hp.availableEquipment : ['dumbbells', 'bodyweight'],
+      availableEquipment: Array.isArray(hp.availableEquipment)
+        ? hp.availableEquipment
+        : ['dumbbells', 'bodyweight'],
       maxSessionsPerWeek: hp.maxSessionsPerWeek || hp.max_sessions || 4
     };
   }

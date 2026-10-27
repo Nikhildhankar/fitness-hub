@@ -49,9 +49,7 @@ describe('Coach Context API (COACH-03, COACH-08, S-74)', () => {
   });
 
   it('rejects requests without ai_coach consent with 403 CONSENT_REQUIRED', async () => {
-    const res = await request(app)
-      .get('/api/v1/coach/context')
-      .set('Cookie', authCookie);
+    const res = await request(app).get('/api/v1/coach/context').set('Cookie', authCookie);
 
     expect(res.status).toBe(403);
     expect(res.body.code).toBe('CONSENT_REQUIRED');
@@ -65,9 +63,7 @@ describe('Coach Context API (COACH-03, COACH-08, S-74)', () => {
       [testUser.id]
     );
 
-    const res = await request(app)
-      .get('/api/v1/coach/context')
-      .set('Cookie', authCookie);
+    const res = await request(app).get('/api/v1/coach/context').set('Cookie', authCookie);
 
     expect(res.status).toBe(200);
     expect(res.body.sources).toBeDefined();
@@ -106,9 +102,7 @@ describe('Coach Context API (COACH-03, COACH-08, S-74)', () => {
     expect(res.body.preview.healthProfile).toBeUndefined();
 
     // Verify subsequent GET also reflects disabled toggles
-    const getRes = await request(app)
-      .get('/api/v1/coach/context')
-      .set('Cookie', authCookie);
+    const getRes = await request(app).get('/api/v1/coach/context').set('Cookie', authCookie);
 
     expect(getRes.status).toBe(200);
     expect(getRes.body.preview.activeInjuries).toBeUndefined();

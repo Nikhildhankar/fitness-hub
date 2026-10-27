@@ -10,7 +10,7 @@ const router = Router();
 const putContextSchema = z.object({
   sources: z.array(
     z.object({
-      type: z.enum(['workouts', 'measurements', 'readiness', 'health_profile', 'injuries']),
+      type: z.enum(CONTEXT_TYPES),
       enabled: z.boolean()
     })
   )

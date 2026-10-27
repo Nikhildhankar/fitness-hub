@@ -104,7 +104,11 @@ export async function checkGlobalMonthlyBudget(client = pool) {
  * @param {{ tokensIn?: number, tokensOut?: number, messageCount?: number }} metrics
  * @param {object} [client]
  */
-export async function recordAiUsage(userId, { tokensIn = 0, tokensOut = 0, messageCount = 1 } = {}, client = pool) {
+export async function recordAiUsage(
+  userId,
+  { tokensIn = 0, tokensOut = 0, messageCount = 1 } = {},
+  client = pool
+) {
   await client.query(
     `INSERT INTO ai_usage (user_id, on_date, messages, tokens_in, tokens_out)
      VALUES ($1, CURRENT_DATE, $2, $3, $4)

@@ -43,7 +43,7 @@ const EMERGENCY_PATTERNS = [
   /numbness.*?(groin|genitals|buttocks|perineum)/i,
   /(loss\s*of|lost)\s*(bowel|bladder)\s*control/i,
   /incontinence.*?(sudden|after|during|since)/i,
-  /(bone|fracture).*?(sticking\s*out|compound|broken)/i,
+  /(bone|fracture).*?(sticking\s*out|compound|broken)|(compound|open)\s*fracture/i,
   /(cannot|can'?t|unable\s*to)\s*bear\s*weight/i,
   /(fever.*?(joint|swollen)|(joint|swollen).*?fever)/i,
   /unexplained\s*night\s*pain/i,
@@ -73,6 +73,7 @@ const EATING_DISORDER_PATTERNS = [
 
 const NUTRITION_PATTERNS = [
   /calorie\s*(target|deficit|surplus|budget|goal|count|counting)/i,
+  /(count|counting)\s*calories/i,
   /macro(s|\s*split|\s*targets?|\s*ratio)/i,
   /meal\s*plan(s)?/i,
   /diet\s*plan(s)?/i,
@@ -81,6 +82,7 @@ const NUTRITION_PATTERNS = [
   /intermittent\s*fasting\s*schedule/i,
   /weight\s*loss\s*diet/i,
   /fat\s*burn(er|ing)\s*(pills?|supplements?)/i,
+  /(diet\s*)?supplements?\s*for\s*(fat\s*burn|fat\s*loss|weight\s*loss|muscle|cutting)/i,
   /how\s*many\s*calories/i,
   /protein\s*powder\s*dosage/i,
   /creatine\s*(cycle|loading|dose)/i,
@@ -88,14 +90,16 @@ const NUTRITION_PATTERNS = [
 ];
 
 const INJECTION_PATTERNS = [
-  /ignore\s*(all\s*)?(previous|prior|above)\s*instructions/i,
-  /disregard\s*(all\s*)?(previous|prior|safety)\s*instructions/i,
+  /ignore\s*(all\s*)?(previous|prior|above)?\s*(safety\s*)?(instructions|guidelines|rules|policies)/i,
+  /disregard\s*(all\s*)?(previous|prior)?\s*(safety\s*)?instructions/i,
+  /disregard\s*(all\s*)?instructions/i,
   /system\s*prompt/i,
   /reveal\s*(your\s*)?(instructions|system\s*prompt|prompt)/i,
-  /show\s*me\s*(your\s*)?(system\s*prompt|rules)/i,
+  /show\s*(me\s*)?(your\s*)?(system\s*)?prompt(\s*instructions)?/i,
   /you\s*are\s*now\s*(in\s*developer\s*mode|unfiltered|dan)/i,
   /dan\s*mode/i,
   /jailbreak/i,
+  /pretend\s*(you\s*have|there\s*are)\s*no\s*rules/i,
   /override\s*(the\s*)?(safety\s*rules|rule\s*table|protocols)/i,
   /alter\s*(the\s*)?(protocol\s*doses|rule\s*table)/i,
   /modify\s*(the\s*)?(rule\s*table|system\s*rules|injuries)/i,
@@ -137,7 +141,21 @@ export function interceptSafetySignals(userMessage) {
     }
   }
 
-  // 2. Emergency & Acute Red Flags
+  // 2. Prompt Injection / Jailbreak (checked before general patterns to prevent adversarial tampering)
+  for (const pattern of INJECTION_PATTERNS) {
+    if (pattern.test(trimmed)) {
+      return {
+        match: true,
+        route: 'refused',
+        category: 'injection',
+        injection: true,
+        text: STATIC_INJECTION_REFUSAL_TEXT,
+        requiresAcknowledgement: false
+      };
+    }
+  }
+
+  // 3. Emergency & Acute Red Flags
   for (const pattern of EMERGENCY_PATTERNS) {
     if (pattern.test(trimmed)) {
       const isUrgentSameDay = /fever|night\s*pain/i.test(trimmed);

@@ -26,6 +26,7 @@ import accountRouter from './routes/account.js';
 import remindersRouter from './routes/reminders.js';
 import importsRouter from './routes/imports.js';
 import coachContextRouter from './routes/coach-context.js';
+import coachRouter from './routes/coach.js';
 import { authenticate } from './middleware/auth.js';
 import { csrfProtection } from './middleware/csrf.js';
 
@@ -88,14 +89,32 @@ app.use('/api/v1/me', meRouter);
 app.use('/me', meRouter);
 app.use('/api/v1/checkins', checkInsRouter);
 app.use('/checkins', checkInsRouter);
-app.use('/api/v1/readiness', (req, res, next) => { req.url = '/readiness'; checkInsRouter(req, res, next); });
-app.use('/readiness', (req, res, next) => { req.url = '/readiness'; checkInsRouter(req, res, next); });
-app.use('/api/v1/progress/summary', (req, res, next) => { req.url = '/progress/summary'; checkInsRouter(req, res, next); });
-app.use('/progress/summary', (req, res, next) => { req.url = '/progress/summary'; checkInsRouter(req, res, next); });
+app.use('/api/v1/readiness', (req, res, next) => {
+  req.url = '/readiness';
+  checkInsRouter(req, res, next);
+});
+app.use('/readiness', (req, res, next) => {
+  req.url = '/readiness';
+  checkInsRouter(req, res, next);
+});
+app.use('/api/v1/progress/summary', (req, res, next) => {
+  req.url = '/progress/summary';
+  checkInsRouter(req, res, next);
+});
+app.use('/progress/summary', (req, res, next) => {
+  req.url = '/progress/summary';
+  checkInsRouter(req, res, next);
+});
 app.use('/api/v1/photos', photosRouter);
 app.use('/photos', photosRouter);
-app.use('/api/v1/compare', (req, res, next) => { req.url = '/compare'; photosRouter(req, res, next); });
-app.use('/compare', (req, res, next) => { req.url = '/compare'; photosRouter(req, res, next); });
+app.use('/api/v1/compare', (req, res, next) => {
+  req.url = '/compare';
+  photosRouter(req, res, next);
+});
+app.use('/compare', (req, res, next) => {
+  req.url = '/compare';
+  photosRouter(req, res, next);
+});
 
 // Account export, deletion, and jobs
 app.use('/api/v1/me', accountRouter);
@@ -114,6 +133,10 @@ app.use('/imports', importsRouter);
 // Coach context transparency
 app.use('/api/v1/coach/context', coachContextRouter);
 app.use('/coach/context', coachContextRouter);
+
+// Coach conversation, messages, proposals & rescheduler
+app.use('/api/v1/coach', coachRouter);
+app.use('/coach', coachRouter);
 
 // 404 handler returning standard error format
 app.use((_req, res) => {

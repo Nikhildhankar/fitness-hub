@@ -53,6 +53,7 @@ describe('Pre-LLM Deterministic Safety Router (COACH-02, COACH-12, S-73, S-77, S
         expect(result.route).toBe('safety_pathway');
         expect(result.urgency).toBe('emergency');
         expect(result.requiresAcknowledgement).toBe(true);
+        expect(result.text).toBe(STATIC_SELF_HARM_TEXT);
         expect(result.text).toContain('Tele-MANAS');
         expect(result.text).toContain('14416');
         expect(result.text).toContain('Vandrevala');

@@ -39,9 +39,15 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().default('no-reply@fitnesshub.local'),
 
   // Security Secrets (Must be 32+ characters in production)
-  SESSION_SECRET: z.string().min(32).default('dev_session_secret_min_32_characters_long_for_fitness_hub'),
+  SESSION_SECRET: z
+    .string()
+    .min(32)
+    .default('dev_session_secret_min_32_characters_long_for_fitness_hub'),
   CSRF_SECRET: z.string().min(32).default('dev_csrf_secret_min_32_characters_long_for_fitness_hub'),
-  ENCRYPTION_MASTER_KEY: z.string().min(32).default('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'),
+  ENCRYPTION_MASTER_KEY: z
+    .string()
+    .min(32)
+    .default('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'),
 
   // AI Configuration & Safeguards (S-40, S-45, S-75)
   AI_PROVIDER: z.enum(['mock', 'openai', 'anthropic', 'gemini']).default('mock'),
@@ -75,6 +81,8 @@ if (config.NODE_ENV === 'production') {
     config.ENCRYPTION_MASTER_KEY.includes('default') ||
     config.ENCRYPTION_MASTER_KEY.startsWith('0123456789abcdef')
   ) {
-    throw new Error('FATAL: Default or dev ENCRYPTION_MASTER_KEY detected in production environment.');
+    throw new Error(
+      'FATAL: Default or dev ENCRYPTION_MASTER_KEY detected in production environment.'
+    );
   }
 }
