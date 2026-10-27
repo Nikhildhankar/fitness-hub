@@ -12,3 +12,4 @@ export * from './plates.js';
 export * from './pain-triage.js';
 export * from './readiness.js';
 export * from './progress.js';
+export * from './safety-router.js';
