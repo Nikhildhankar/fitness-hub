@@ -64,6 +64,11 @@ export async function findSession(executor, sessionToken) {
       u.display_name,
       u.role,
       u.totp_enabled,
+      u.mindset_mode,
+      u.timezone,
+      u.locale,
+      u.week_starts_on,
+      u.equipment,
       u.deleted_at
     FROM auth_sessions s
     JOIN users u ON u.id = s.user_id
@@ -107,7 +112,12 @@ export async function findSession(executor, sessionToken) {
       email: row.email,
       displayName: row.display_name,
       role: row.role,
-      totpEnabled: row.totp_enabled
+      totpEnabled: row.totp_enabled,
+      mindsetMode: Boolean(row.mindset_mode),
+      timezone: row.timezone || 'Asia/Kolkata',
+      locale: row.locale || 'en',
+      weekStartsOn: row.week_starts_on ?? 1,
+      equipment: row.equipment || []
     }
   };
 }

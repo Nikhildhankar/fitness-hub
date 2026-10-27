@@ -19,6 +19,8 @@ import programsRouter from './routes/programs.js';
 import userProgramsRouter from './routes/user-programs.js';
 import sessionsRouter from './routes/sessions.js';
 import recordsRouter from './routes/records.js';
+import meRouter from './routes/me.js';
+import checkInsRouter from './routes/check-ins.js';
 import { authenticate } from './middleware/auth.js';
 import { csrfProtection } from './middleware/csrf.js';
 
@@ -77,6 +79,14 @@ app.use('/api/v1/programs', programsRouter);
 app.use('/api/v1/user-programs', userProgramsRouter);
 app.use('/api/v1/sessions', sessionsRouter);
 app.use('/api/v1/records', recordsRouter);
+app.use('/api/v1/me', meRouter);
+app.use('/me', meRouter);
+app.use('/api/v1/checkins', checkInsRouter);
+app.use('/checkins', checkInsRouter);
+app.use('/api/v1/readiness', (req, res, next) => { req.url = '/readiness'; checkInsRouter(req, res, next); });
+app.use('/readiness', (req, res, next) => { req.url = '/readiness'; checkInsRouter(req, res, next); });
+app.use('/api/v1/progress/summary', (req, res, next) => { req.url = '/progress/summary'; checkInsRouter(req, res, next); });
+app.use('/progress/summary', (req, res, next) => { req.url = '/progress/summary'; checkInsRouter(req, res, next); });
 
 // 404 handler returning standard error format
 app.use((_req, res) => {
