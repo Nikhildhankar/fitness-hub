@@ -4,7 +4,8 @@
 
 @layer base {
   body {
-    @apply bg-slate-950 text-slate-100 antialiased selection:bg-teal-500 selection:text-white min-h-screen font-sans;
+    @apply bg-[#FBF9F5] text-stone-900 antialiased selection:bg-[#D95338] selection:text-white min-h-screen font-sans;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
@@ -14,12 +15,26 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(245, 242, 235, 0.8);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(51, 65, 85, 0.8);
+  background: rgba(213, 207, 191, 0.9);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 1);
+  background: rgba(180, 172, 154, 1);
+}
+
+/* Skip engine badge styles */
+.badge-skip {
+  @apply px-2.5 py-0.5 text-xs font-bold rounded uppercase tracking-wider bg-rose-50 text-rose-600 border border-rose-200/80;
+}
+.badge-modify {
+  @apply px-2.5 py-0.5 text-xs font-bold rounded uppercase tracking-wider bg-sky-50 text-sky-600 border border-sky-200/80;
+}
+.badge-warn {
+  @apply px-2.5 py-0.5 text-xs font-bold rounded uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200/80;
+}
+.badge-allow {
+  @apply px-2.5 py-0.5 text-xs font-bold rounded uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/80;
 }
