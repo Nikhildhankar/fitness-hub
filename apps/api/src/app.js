@@ -30,6 +30,7 @@ import coachRouter from './routes/coach.js';
 import adminRehabRouter from './routes/admin-rehab.js';
 import rehabRouter from './routes/rehab.js';
 import returnStagesRouter from './routes/return-stages.js';
+import reportsRouter from './routes/reports.js';
 import { authenticate } from './middleware/auth.js';
 import { csrfProtection } from './middleware/csrf.js';
 
@@ -152,6 +153,12 @@ app.use('/rehab', rehabRouter);
 // Return-to-training ladder stages
 app.use('/api/v1/return-stages', returnStagesRouter);
 app.use('/return-stages', returnStagesRouter);
+
+// Clinical reports & safety acknowledgement
+app.use('/api/v1/reports', reportsRouter);
+app.use('/reports', reportsRouter);
+app.use('/api/v1/safety', reportsRouter);
+app.use('/safety', reportsRouter);
 
 // 404 handler returning standard error format
 app.use((_req, res) => {

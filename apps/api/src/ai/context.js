@@ -136,6 +136,30 @@ export async function assembleUserPromptContext(userId, client = pool) {
       severity: r.severity,
       clinicianConfirmed: r.clinician_confirmed
     }));
+
+    const rehabRes = await client.query(
+      `SELECT p.id, p.injury_id, p.source, p.state,
+              ph.position AS phase_position, ph.name AS phase_name,
+              pr.title AS protocol_title
+       FROM user_rehab_plans p
+       LEFT JOIN rehab_phases ph ON p.current_phase_id = ph.id
+       LEFT JOIN rehab_protocols pr ON p.protocol_id = pr.id
+       WHERE p.user_id = $1 AND p.state NOT IN ('completed')
+       ORDER BY p.started_on DESC`,
+      [userId]
+    );
+
+    if (rehabRes.rows.length > 0) {
+      rawContext.active_rehab_plans = rehabRes.rows.map((r) => ({
+        planId: r.id,
+        injuryId: r.injury_id,
+        source: r.source,
+        state: r.state,
+        phasePosition: r.phase_position,
+        phaseName: r.phase_name,
+        protocolTitle: r.protocol_title,
+      }));
+    }
   }
 
   // 3. Workouts (past 4 weeks)

@@ -15,7 +15,6 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
   let csrfA, csrfB;
   let injuryA, injuryB;
   let lowerBackProtocol;
-  let kneeProtocol;
 
   beforeAll(async () => {
     client = await pool.connect();
@@ -27,7 +26,6 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
       `SELECT * FROM rehab_protocols WHERE status = 'published'`
     );
     lowerBackProtocol = protos.rows.find(p => p.area === 'lower_back') || protos.rows[0];
-    kneeProtocol = protos.rows.find(p => p.area === 'knee') || protos.rows[1];
 
     const pwdHash = await hashPassword('RehabEnginePass123!');
     const runId = Date.now();

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { generateMobilityRoutine, DEFAULT_MOBILITY_MOVEMENTS } from '../src/mobility.js';
-import { generatePrehabBlock, insertPrehabBlock, DEFAULT_PREHAB_MOVEMENTS } from '../src/prehab.js';
+import { generateMobilityRoutine } from '../src/mobility.js';
+import { generatePrehabBlock, insertPrehabBlock } from '../src/prehab.js';
 
 describe('Daily Stretching, Mobility & Prehab Generators (REHAB-03, REHAB-04)', () => {
   describe('generateMobilityRoutine', () => {

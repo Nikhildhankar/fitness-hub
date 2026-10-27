@@ -114,6 +114,7 @@ router.get('/programs', requireAuth, async (req, res, next) => {
       FROM rehab_protocols p
       LEFT JOIN reviewers r ON p.reviewer_id = r.id
       WHERE p.status = 'published'
+        AND p.reviewed_on >= (CURRENT_DATE - INTERVAL '24 months')
     `;
     const params = [];
     if (area) {
@@ -158,7 +159,8 @@ router.get('/programs/:id', requireAuth, async (req, res, next) => {
               r.registration_no AS rev_reg, r.scope AS rev_scope
        FROM rehab_protocols p
        LEFT JOIN reviewers r ON p.reviewer_id = r.id
-       WHERE p.id = $1 AND p.status = 'published'`,
+       WHERE p.id = $1 AND p.status = 'published'
+         AND p.reviewed_on >= (CURRENT_DATE - INTERVAL '24 months')`,
       [id]
     );
 

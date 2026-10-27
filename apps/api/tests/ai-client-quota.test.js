@@ -101,7 +101,7 @@ describe('AI Client, Quotas & Read-Only Tools (COACH-01, COACH-05, COACH-06, S-2
     });
 
     it('getApprovedExercises searches published catalog without returning draft or unreviewed exercises', async () => {
-      expect(ALLOWED_TOOL_NAMES).toEqual(['getApprovedExercises', 'getUserContext', 'proposePlan']);
+      expect(ALLOWED_TOOL_NAMES).toEqual(['getApprovedExercises', 'getUserContext', 'proposePlan', 'getRehabExerciseVariants']);
       const context = { userId: testUserId };
       const results = await executeTool('getApprovedExercises', { limit: 5 }, context);
 

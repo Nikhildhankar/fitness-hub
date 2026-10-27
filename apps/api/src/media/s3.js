@@ -181,3 +181,6 @@ export async function deleteObject(objectKey) {
     logger.warn({ err }, 'S3 deleteObject failed');
   }
 }
+
+export const putObject = putObjectBuffer;
+export const getObject = getObjectBuffer;

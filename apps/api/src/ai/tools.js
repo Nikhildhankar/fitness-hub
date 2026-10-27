@@ -29,7 +29,7 @@ export const FORBIDDEN_TOOL_NAMES = [
   'createExercise'
 ];
 
-export const ALLOWED_TOOL_NAMES = ['getApprovedExercises', 'getUserContext', 'proposePlan'];
+export const ALLOWED_TOOL_NAMES = ['getApprovedExercises', 'getUserContext', 'proposePlan', 'getRehabExerciseVariants'];
 
 export const TOOL_DEFINITIONS = [
   {
@@ -73,6 +73,15 @@ export const TOOL_DEFINITIONS = [
           )
         })
       )
+    })
+  },
+  {
+    name: 'getRehabExerciseVariants',
+    description:
+      'Get reviewed clinical variants (easier regression or harder progression) for an exercise within a rehab protocol. AI must NEVER recommend variants outside these reviewed options.',
+    parameters: z.object({
+      exerciseId: z.string().uuid(),
+      protocolId: z.string().uuid().optional(),
     })
   }
 ];
@@ -210,6 +219,53 @@ export async function executeTool(toolName, args, context, client = pool) {
       ruleCheck,
       decision: planRow.decision,
       createdAt: planRow.created_at
+    };
+  }
+
+  if (toolName === 'getRehabExerciseVariants') {
+    const { exerciseId, protocolId } = args;
+
+    let query = `
+      SELECT re.id AS item_id, re.dose, re.cues, re.stop_rules,
+             e.id AS ex_id, e.name AS ex_name,
+             eas.id AS easier_id, eas.name AS easier_name,
+             hrd.id AS harder_id, hrd.name AS harder_name,
+             ph.id AS phase_id, ph.name AS phase_name, ph.position AS phase_position,
+             pr.id AS protocol_id, pr.title AS protocol_title
+      FROM rehab_exercises re
+      JOIN exercises e ON re.exercise_id = e.id
+      LEFT JOIN exercises eas ON re.easier_exercise_id = eas.id
+      LEFT JOIN exercises hrd ON re.harder_exercise_id = hrd.id
+      JOIN rehab_phases ph ON re.phase_id = ph.id
+      JOIN rehab_protocols pr ON ph.protocol_id = pr.id
+      WHERE re.exercise_id = $1
+    `;
+    const params = [exerciseId];
+    if (protocolId) {
+      params.push(protocolId);
+      query += ` AND pr.id = $2`;
+    }
+    query += ` LIMIT 1`;
+
+    const result = await client.query(query, params);
+    if (result.rows.length === 0) {
+      return {
+        exerciseId,
+        variants: null,
+        message: 'No reviewed protocol variants found for this exercise. Clinical authoring constraint: Do not invent unreviewed exercises or doses.'
+      };
+    }
+
+    const row = result.rows[0];
+    return {
+      protocol: { id: row.protocol_id, title: row.protocol_title },
+      phase: { id: row.phase_id, position: row.phase_position, name: row.phase_name },
+      currentExercise: { id: row.ex_id, name: row.ex_name, dose: row.dose, cues: row.cues, stopRules: row.stop_rules },
+      variants: {
+        easier: row.easier_id ? { id: row.easier_id, name: row.easier_name } : null,
+        harder: row.harder_id ? { id: row.harder_id, name: row.harder_name } : null,
+      },
+      constraint: 'Restricted strictly to reviewed variants. Name the protocol and phase in your response.'
     };
   }
 

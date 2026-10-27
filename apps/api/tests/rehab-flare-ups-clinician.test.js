@@ -83,6 +83,7 @@ describe('Flare-Up Triage, Suspected Triggers, Clinician Protocols & Return Ladd
       [userB.id]
     );
     injuryB = injResB.rows[0];
+    expect(injuryB.id).toBeDefined();
 
     // Enroll User A in shoulder protocol
     const enrollRes = await request(app)
