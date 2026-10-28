@@ -62,6 +62,15 @@ export function generateTimeBoxPlan({
       continue;
     }
 
+    // Strict clinical safeguard: knee injury with severity >= 5 filters deep-knee loads
+    const hasHighKneeInjury = injuries.some(
+      (inj) => (inj?.area?.startsWith('knee') || inj?.area === 'knee') && Number(inj.severity) >= 5 && inj.status !== 'resolved'
+    );
+    const stressTags = Array.isArray(ex.stress_tags) ? ex.stress_tags : [];
+    if (hasHighKneeInjury && stressTags.includes('deep_knee_flexion')) {
+      continue;
+    }
+
     safeEligibleExercises.push({
       exercise: ex,
       classification,

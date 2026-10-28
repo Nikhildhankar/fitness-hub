@@ -68,10 +68,48 @@ export async function migrate() {
       );
       await client.query('COMMIT');
       logger.info('Migration 002_exercise_trgm_indexes applied successfully.');
-      return { applied: true, version: '002_exercise_trgm_indexes' };
     }
 
-    return { applied: false, version: '002_exercise_trgm_indexes' };
+    // Migration 003: user_onboarding table
+    const mig003 = await client.query(
+      'SELECT version FROM schema_migrations WHERE version = $1',
+      ['003_user_onboarding']
+    );
+
+    if (mig003.rows.length === 0) {
+      logger.info('Applying migration 003_user_onboarding...');
+      await client.query('BEGIN');
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS user_onboarding (
+          user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+          current_step smallint NOT NULL DEFAULT 1,
+          step_data jsonb NOT NULL DEFAULT '{}'::jsonb,
+          completed_at timestamptz,
+          created_at timestamptz NOT NULL DEFAULT now(),
+          updated_at timestamptz NOT NULL DEFAULT now()
+        );
+        ALTER TABLE user_onboarding ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE user_onboarding FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+          IF NOT EXISTS (
+            SELECT 1 FROM pg_policies WHERE tablename = 'user_onboarding' AND policyname = 'owner_isolation'
+          ) THEN
+            CREATE POLICY owner_isolation ON user_onboarding USING (user_id = app_user_id()) WITH CHECK (user_id = app_user_id());
+          END IF;
+        END $$;
+        GRANT SELECT, INSERT, UPDATE, DELETE ON user_onboarding TO app;
+      `);
+      await client.query(
+        'INSERT INTO schema_migrations (version) VALUES ($1)',
+        ['003_user_onboarding']
+      );
+      await client.query('COMMIT');
+      logger.info('Migration 003_user_onboarding applied successfully.');
+      return { applied: true, version: '003_user_onboarding' };
+    }
+
+    return { applied: false, version: '003_user_onboarding' };
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
     logger.error({ err }, 'Database migration failed');
