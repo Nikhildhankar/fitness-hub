@@ -23,9 +23,10 @@ describe('Phase 4: Intake & Onboarding API (PLAT-03, WORK-05, Brief Phase 4)', (
     userId = crypto.randomUUID();
     const pwdHash = await hashPassword('IntakePassword123!');
 
+    const testEmail = `intake_${crypto.randomUUID()}@example.com`;
     await sql`
       INSERT INTO users (id, email, password_hash, dob_enc, display_name, email_verified_at)
-      VALUES (${userId}, 'intake_test@example.com', ${pwdHash}, ${Buffer.from('dummy_dob')}, 'Intake Tester', now())
+      VALUES (${userId}, ${testEmail}, ${pwdHash}, ${Buffer.from('dummy_dob')}, 'Intake Tester', now())
     `.execute(db);
 
     await createUserKey(db, userId);
