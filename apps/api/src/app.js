@@ -36,7 +36,7 @@ import { csrfProtection } from './middleware/csrf.js';
 
 export const app = express();
 
-// Security headers (SECURITY S-33)
+// Security headers (SECURITY S-33, S-50)
 app.use(
   helmet({
     contentSecurityPolicy: {
@@ -45,12 +45,25 @@ app.use(
         scriptSrc: ["'self'"],
         styleSrc: ["'self'"],
         imgSrc: ["'self'", 'data:', config.S3_ENDPOINT],
-        connectSrc: ["'self'", config.WEB_ORIGIN]
+        connectSrc: ["'self'", config.WEB_ORIGIN],
+        fontSrc: ["'self'", 'https:', 'data:'],
+        formAction: ["'self'"],
+        // S-33: frame-ancestors must be 'none' (not 'self') to block all clickjacking
+        frameAncestors: ["'none'"],
+        baseUri: ["'self'"],
+        objectSrc: ["'none'"]
       }
+    },
+    // S-50: HSTS must be 2 years (63072000 s) with preload for preload-list submission
+    hsts: {
+      maxAge: 63072000,
+      includeSubDomains: true,
+      preload: true
     },
     crossOriginEmbedderPolicy: false
   })
 );
+
 
 // CORS configuration
 app.use(
@@ -93,6 +106,8 @@ app.use('/api/v1/me', meRouter);
 app.use('/me', meRouter);
 app.use('/api/v1/checkins', checkInsRouter);
 app.use('/checkins', checkInsRouter);
+app.use('/api/v1/check-ins', checkInsRouter);
+app.use('/check-ins', checkInsRouter);
 app.use('/api/v1/readiness', (req, res, next) => {
   req.url = '/readiness';
   checkInsRouter(req, res, next);
@@ -134,13 +149,24 @@ app.use('/reminders', remindersRouter);
 app.use('/api/v1/imports', importsRouter);
 app.use('/imports', importsRouter);
 
+// Feature Flag Guard: AI Coach (default off in this release, PRD Section 3, Brief Section 5)
+const aiCoachGuard = (_req, res, next) => {
+  if (process.env.ENABLE_AI_COACH === 'true') {
+    return next();
+  }
+  return res.status(404).json({
+    code: 'NOT_FOUND',
+    message: 'The requested resource was not found'
+  });
+};
+
 // Coach context transparency
-app.use('/api/v1/coach/context', coachContextRouter);
-app.use('/coach/context', coachContextRouter);
+app.use('/api/v1/coach/context', aiCoachGuard, coachContextRouter);
+app.use('/coach/context', aiCoachGuard, coachContextRouter);
 
 // Coach conversation, messages, proposals & rescheduler
-app.use('/api/v1/coach', coachRouter);
-app.use('/coach', coachRouter);
+app.use('/api/v1/coach', aiCoachGuard, coachRouter);
+app.use('/coach', aiCoachGuard, coachRouter);
 
 // Clinical rehab protocols and reviewers admin tooling
 app.use('/api/v1/admin', adminRehabRouter);

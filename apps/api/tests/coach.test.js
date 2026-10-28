@@ -12,6 +12,7 @@ describe('Coach API & Draft Proposal Workflow (COACH-01, COACH-04, COACH-07, COA
   let csrfToken;
 
   beforeAll(async () => {
+    process.env.ENABLE_AI_COACH = 'true';
     client = await pool.connect();
 
     // Create test user
@@ -37,6 +38,7 @@ describe('Coach API & Draft Proposal Workflow (COACH-01, COACH-04, COACH-07, COA
   });
 
   afterAll(async () => {
+    delete process.env.ENABLE_AI_COACH;
     if (client && testUser) {
       await client.query('DELETE FROM users WHERE id = $1', [testUser.id]);
       client.release();

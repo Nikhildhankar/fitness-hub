@@ -54,7 +54,7 @@ export default function SafetyPrivacySection({ onStartApp }) {
               Export or erase in one tap
             </h3>
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Download everything, or delete your account and every photo with it. You control what the AI coach sees.
+              Download everything, or delete your account and every photo with it. You control what the app sees.
             </p>
           </div>
         </div>
@@ -63,13 +63,13 @@ export default function SafetyPrivacySection({ onStartApp }) {
         <div className="bg-white border border-stone-300 rounded-2xl p-6 flex flex-col justify-between shadow-sm">
           <div>
             <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-stone-400 mb-2">
-              Honest AI
+              Rule-Based Safety
             </div>
             <h3 className="text-lg font-extrabold text-stone-900 mb-2">
-              Never diagnoses, never guesses
+              Never guesses with injuries
             </h3>
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              It cannot edit your injuries or rules, and every plan it proposes is checked by the skip engine first.
+              Every workout is checked against strict clinical skip rules and human-reviewed physio protocols first.
             </p>
           </div>
         </div>

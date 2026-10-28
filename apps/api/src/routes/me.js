@@ -67,6 +67,23 @@ export async function getUserMe(userId) {
   };
 }
 
+export const getSystemFlags = () => ({
+  ai_coach: process.env.ENABLE_AI_COACH === 'true',
+  daily_weight: false,
+  body_map: false,
+  red_flag: true,
+  pain_stop: true,
+  flare_up: true
+});
+
+/**
+ * GET /api/v1/me/flags
+ * Returns current feature and safety flags (PRD Section 3, Brief Section 7).
+ */
+router.get('/flags', requireAuth, async (_req, res) => {
+  return res.status(200).json(getSystemFlags());
+});
+
 /**
  * GET /api/v1/me
  * Returns the current authenticated user's profile and preferences.

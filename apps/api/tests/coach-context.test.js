@@ -12,6 +12,7 @@ describe('Coach Context API (COACH-03, COACH-08, S-74)', () => {
   let csrfToken;
 
   beforeAll(async () => {
+    process.env.ENABLE_AI_COACH = 'true';
     client = await pool.connect();
 
     // Create test user
@@ -37,6 +38,7 @@ describe('Coach Context API (COACH-03, COACH-08, S-74)', () => {
   });
 
   afterAll(async () => {
+    delete process.env.ENABLE_AI_COACH;
     if (client && testUser) {
       await client.query('DELETE FROM users WHERE id = $1', [testUser.id]);
       client.release();

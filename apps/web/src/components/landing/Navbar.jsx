@@ -26,7 +26,6 @@ export default function Navbar({ onOpenApp, isAppView, onToggleView }) {
       <nav className="hidden md:flex items-center space-x-7 text-sm font-medium text-stone-600">
         <button onClick={() => scrollTo('skip-engine')} className="hover:text-stone-950 transition">Skip engine</button>
         <button onClick={() => scrollTo('rehab')} className="hover:text-stone-950 transition">Rehab</button>
-        <button onClick={() => scrollTo('ai-coach')} className="hover:text-stone-950 transition">AI coach</button>
         <button onClick={() => scrollTo('check-ins')} className="hover:text-stone-950 transition">Check-ins</button>
         <button onClick={() => scrollTo('safety')} className="hover:text-stone-950 transition">Safety</button>
       </nav>
