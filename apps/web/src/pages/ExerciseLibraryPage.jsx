@@ -1,195 +1,269 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { COMPREHENSIVE_EXERCISES, evaluateExerciseSafety } from '../data/exerciseLibraryData.js';
+import ExerciseDetailModal from '../components/exercise/ExerciseDetailModal.jsx';
+import CustomExerciseModal from '../components/exercise/CustomExerciseModal.jsx';
 
-const SAMPLE_EXERCISES = [
-  {
-    id: 'ex-1',
-    name: 'Walking Lunge',
-    pattern: 'Lunge',
-    muscles: ['Quadriceps', 'Glutes'],
-    equipment: 'Dumbbells',
-    bodyRegions: ['knee_r', 'knee_l', 'hip_r'],
-    status: 'SKIP',
-    reason: 'Deep loaded knee flexion under load aggravates active patellar tendon healing.',
-    tagClass: 'badge-skip',
-  },
-  {
-    id: 'ex-2',
-    name: 'Back Squat',
-    pattern: 'Squat',
-    muscles: ['Quadriceps', 'Glutes'],
-    equipment: 'Barbell',
-    bodyRegions: ['knee_r', 'lower_back'],
-    status: 'MODIFY',
-    reason: 'Limit depth to 90 degrees or swap to Box Squat to reduce shear force.',
-    tagClass: 'badge-modify',
-  },
-  {
-    id: 'ex-3',
-    name: 'Leg Curl',
-    pattern: 'Knee Flexion',
-    muscles: ['Hamstrings'],
-    equipment: 'Machine',
-    bodyRegions: ['knee_r', 'knee_l'],
-    status: 'WARN',
-    reason: 'Permitted with light, controlled tempo. Stop immediately if discomfort bites.',
-    tagClass: 'badge-warn',
-  },
-  {
-    id: 'ex-4',
-    name: 'Glute Bridge',
-    pattern: 'Hinge / Extension',
-    muscles: ['Glutes', 'Hamstrings'],
-    equipment: 'Bodyweight',
-    bodyRegions: ['hip_r', 'hip_l'],
-    status: 'ALLOW',
-    reason: 'Safe hip extension without direct knee patellofemoral loading.',
-    tagClass: 'badge-allow',
-  },
-  {
-    id: 'ex-5',
-    name: 'Romanian Deadlift',
-    pattern: 'Hinge',
-    muscles: ['Hamstrings', 'Glutes'],
-    equipment: 'Barbell',
-    bodyRegions: ['hip_r', 'lower_back'],
-    status: 'ALLOW',
-    reason: 'Hinge pattern keeps the knee joint quiet and strengthens posterior chain.',
-    tagClass: 'badge-allow',
-  },
-  {
-    id: 'ex-6',
-    name: 'Overhead Barbell Press',
-    pattern: 'Vertical Push',
-    muscles: ['Deltoids', 'Triceps'],
-    equipment: 'Barbell',
-    bodyRegions: ['shoulder_r', 'shoulder_l'],
-    status: 'WARN',
-    reason: 'Safe for knee; verify shoulder clearance before adding load.',
-    tagClass: 'badge-warn',
-  },
-  {
-    id: 'ex-7',
-    name: 'Chest Supported Dumbbell Row',
-    pattern: 'Horizontal Pull',
-    muscles: ['Upper Back', 'Latissimus Dorsi'],
-    equipment: 'Dumbbells',
-    bodyRegions: ['upper_back'],
-    status: 'ALLOW',
-    reason: 'Supported torso removes spinal loading and knee stress completely.',
-    tagClass: 'badge-allow',
-  },
+const CATEGORIES = ['ALL', 'Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core', 'Mobility & Rehab'];
+const SAFETY_FILTERS = [
+  { id: 'ALL', label: 'All Safety Levels' },
+  { id: 'allow', label: 'Safe / Allowed (Green)' },
+  { id: 'modify', label: 'Needs Modification (Amber)' },
+  { id: 'warn', label: 'Caution / Submaximal (Orange)' },
+  { id: 'block', label: 'Skipped / Blocked (Red)' },
+  { id: 'review_required', label: 'Physio Review Required (Purple)' },
 ];
 
 export default function ExerciseLibraryPage() {
   const { user } = useAuth();
+  const [exercises, setExercises] = useState(COMPREHENSIVE_EXERCISES);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('ALL');
+  const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [selectedSafety, setSelectedSafety] = useState('ALL');
+  const [selectedEquipment, setSelectedEquipment] = useState('ALL');
 
-  const filtered = SAMPLE_EXERCISES.filter((ex) => {
-    const matchesSearch =
-      ex.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      ex.pattern.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      ex.muscles.some((m) => m.toLowerCase().includes(searchTerm.toLowerCase()));
+  // Modals state
+  const [activeExerciseModal, setActiveExerciseModal] = useState(null);
+  const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
 
-    const matchesStatus =
-      filterStatus === 'ALL' || ex.status === filterStatus;
+  // Filtered Exercises
+  const filteredExercises = useMemo(() => {
+    return exercises.filter((ex) => {
+      // 1. Category
+      if (selectedCategory !== 'ALL' && ex.category !== selectedCategory) {
+        return false;
+      }
 
-    return matchesSearch && matchesStatus;
-  });
+      // 2. Equipment
+      if (selectedEquipment !== 'ALL' && ex.equipment !== selectedEquipment) {
+        return false;
+      }
+
+      // 3. Safety Evaluation
+      const safety = evaluateExerciseSafety(ex, user?.activeInjuries);
+      if (selectedSafety !== 'ALL') {
+        const filterVal = selectedSafety.toLowerCase();
+        const stat = (safety.status || '').toLowerCase();
+        const badge = (safety.badge || '').toLowerCase();
+        if (stat !== filterVal && badge !== filterVal) {
+          return false;
+        }
+      }
+
+      // 4. Search text
+      if (searchTerm.trim()) {
+        const query = searchTerm.toLowerCase();
+        const matchesName = ex.name.toLowerCase().includes(query);
+        const matchesPattern = ex.pattern?.toLowerCase().includes(query);
+        const matchesMuscles = ex.muscles?.some((m) => m.toLowerCase().includes(query));
+        const matchesEquip = ex.equipment?.toLowerCase().includes(query);
+        return matchesName || matchesPattern || matchesMuscles || matchesEquip;
+      }
+
+      return true;
+    });
+  }, [exercises, searchTerm, selectedCategory, selectedSafety, selectedEquipment, user?.activeInjuries]);
+
+  const handleCustomCreated = (newEx) => {
+    setExercises((prev) => [newEx, ...prev]);
+  };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-8 max-w-6xl mx-auto pb-12">
       {/* Header */}
-      <div>
-        <div className="text-xs font-mono font-bold tracking-widest text-stone-500 uppercase mb-1">
-          Catalog & Taxonomy
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="text-xs font-mono font-bold tracking-widest text-[#D95338] uppercase mb-1">
+            Clinical Catalog ({exercises.length} Movements)
+          </div>
+          <h2 className="text-3xl font-extrabold text-stone-900 tracking-tight">
+            Exercise Technique & Safety Library
+          </h2>
+          <p className="text-sm text-stone-600 mt-1">
+            Every movement evaluated against your active injuries. Shows exact joint-friendly cues and alternatives.
+          </p>
         </div>
-        <h2 className="text-3xl font-extrabold text-stone-900 tracking-tight">
-          Exercise Library
-        </h2>
-        <p className="text-sm text-stone-600 mt-1">
-          Every exercise dynamically evaluated against active injury rules for{' '}
-          <span className="font-bold text-[#D95338]">
-            {user?.activeInjuries?.[0]?.name || 'Your Profile'}
-          </span>
-          .
-        </p>
+
+        <button
+          onClick={() => setIsCustomModalOpen(true)}
+          className="px-5 py-2.5 rounded-full bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs sm:text-sm shadow-md transition shrink-0"
+        >
+          + Add Custom Movement
+        </button>
       </div>
 
-      {/* Search & Filter Bar */}
-      <div className="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row gap-3 items-center justify-between">
-        <div className="relative w-full sm:w-80">
+      {/* Search and Filters Bar */}
+      <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 shadow-md space-y-4">
+        {/* Search input */}
+        <div className="relative">
           <input
             type="text"
-            placeholder="Search exercise, muscle, or pattern..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-300 text-xs sm:text-sm bg-stone-50 focus:outline-none focus:ring-2 focus:ring-stone-900"
+            placeholder="Search exercises by name, muscle (e.g. Quads, Lats, Chest), or equipment..."
+            className="w-full pl-11 pr-4 py-3 rounded-2xl border border-stone-300 bg-stone-50/60 text-stone-900 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 focus:bg-white transition"
           />
-          <span className="absolute left-3 top-2.5 text-stone-400 text-sm">🔍</span>
+          <span className="absolute left-4 top-3.5 text-stone-400 text-sm">🔍</span>
+          {searchTerm && (
+            <button
+              onClick={() => setSearchTerm('')}
+              className="absolute right-4 top-3.5 text-stone-400 hover:text-stone-700 text-xs font-mono font-bold"
+            >
+              Clear
+            </button>
+          )}
         </div>
 
-        {/* Status Filter Chips */}
-        <div className="flex flex-wrap gap-1.5 w-full sm:w-auto">
-          {['ALL', 'ALLOW', 'MODIFY', 'WARN', 'SKIP'].map((st) => (
+        {/* Category Pills */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs no-scrollbar">
+          {CATEGORIES.map((cat) => (
             <button
-              key={st}
-              onClick={() => setFilterStatus(st)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                filterStatus === st
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-4 py-2 rounded-full font-bold whitespace-nowrap transition ${
+                selectedCategory === cat
                   ? 'bg-stone-900 text-white shadow-sm'
-                  : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                  : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
               }`}
             >
-              {st}
+              {cat}
             </button>
           ))}
         </div>
-      </div>
 
-      {/* Exercises List Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filtered.map((ex) => (
-          <div
-            key={ex.id}
-            className="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm space-y-3 flex flex-col justify-between"
-          >
-            <div>
-              <div className="flex justify-between items-start mb-2">
-                <div>
-                  <h3 className="font-bold text-stone-900 text-base">{ex.name}</h3>
-                  <div className="text-xs text-stone-500 font-mono">
-                    {ex.pattern} • {ex.equipment}
-                  </div>
-                </div>
-                <span className={ex.tagClass}>{ex.status}</span>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 mb-3">
-                {ex.muscles.map((m, i) => (
-                  <span
-                    key={i}
-                    className="px-2 py-0.5 rounded text-[10px] font-semibold bg-stone-100 text-stone-600"
-                  >
-                    {m}
-                  </span>
-                ))}
-              </div>
-
-              <p className="text-xs text-stone-600 leading-relaxed bg-stone-50 p-2.5 rounded-xl border border-stone-100">
-                <span className="font-bold text-stone-800">Injury Rule: </span>
-                {ex.reason}
-              </p>
-            </div>
-
-            <div className="pt-2 flex justify-between items-center text-[11px] font-mono text-stone-400 border-t border-stone-100">
-              <span>Verified by Clinical Physio</span>
-              <span className="hover:text-stone-900 cursor-pointer">View Cues & Mistakes →</span>
-            </div>
+        {/* Safety and Equipment Sub-filters */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-stone-100 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-stone-600">Injury Status:</span>
+            <select
+              value={selectedSafety}
+              onChange={(e) => setSelectedSafety(e.target.value)}
+              className="px-3.5 py-1.5 rounded-xl border border-stone-300 bg-white font-bold text-stone-800 focus:outline-none focus:ring-1 focus:ring-stone-900"
+            >
+              {SAFETY_FILTERS.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
           </div>
-        ))}
+
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-stone-600">Equipment:</span>
+            <select
+              value={selectedEquipment}
+              onChange={(e) => setSelectedEquipment(e.target.value)}
+              className="px-3.5 py-1.5 rounded-xl border border-stone-300 bg-white font-bold text-stone-800 focus:outline-none focus:ring-1 focus:ring-stone-900"
+            >
+              <option value="ALL">All Equipment</option>
+              <option value="Barbell">Barbell</option>
+              <option value="Dumbbells">Dumbbells</option>
+              <option value="Cable">Cable Machine</option>
+              <option value="Machine">Machine</option>
+              <option value="Bodyweight">Bodyweight</option>
+              <option value="Pull-Up Bar">Pull-Up Bar</option>
+              <option value="Resistance Bands">Resistance Bands</option>
+            </select>
+          </div>
+
+          <div className="text-stone-500 font-mono font-bold text-[11px]">
+            Showing {filteredExercises.length} of {exercises.length} movements
+          </div>
+        </div>
       </div>
+
+      {/* Exercise Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {filteredExercises.map((ex) => {
+          const safety = evaluateExerciseSafety(ex, user?.activeInjuries);
+          return (
+            <div
+              key={ex.id}
+              onClick={() => setActiveExerciseModal(ex)}
+              className="bg-white border-2 border-stone-200 hover:border-stone-900 rounded-[24px] p-5 shadow-sm hover:shadow-xl transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-4 group"
+            >
+              <div className="space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="text-[10px] font-mono font-bold tracking-wider text-[#D95338] uppercase">
+                    {ex.category} • {ex.pattern}
+                  </span>
+                  <span
+                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
+                      (safety.status || '').toLowerCase() === 'block' || (safety.status || '').toLowerCase() === 'skip'
+                        ? 'bg-rose-100 text-rose-800 border border-rose-200'
+                        : (safety.status || '').toLowerCase() === 'modify'
+                        ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                        : (safety.status || '').toLowerCase() === 'warn'
+                        ? 'bg-orange-100 text-orange-800 border border-orange-200'
+                        : (safety.status || '').toLowerCase() === 'review_required'
+                        ? 'bg-purple-100 text-purple-800 border border-purple-200'
+                        : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                    }`}
+                  >
+                    {safety.status?.replace('_', ' ')}
+                  </span>
+                </div>
+
+                <h3 className="font-extrabold text-base text-stone-900 group-hover:text-[#D95338] transition leading-snug">
+                  {ex.name}
+                </h3>
+
+                <p className="text-xs text-stone-600 line-clamp-2 leading-relaxed">
+                  {(safety.status || '').toLowerCase() !== 'allow'
+                    ? safety.reason
+                    : ex.cues?.execution || 'Click for complete form cues, setup points, and alternatives.'}
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-600">
+                <span className="font-mono font-bold px-2.5 py-1 rounded-lg bg-stone-100 text-stone-800">
+                  {ex.equipment}
+                </span>
+                <span className="text-stone-400 font-extrabold group-hover:text-stone-900 transition">
+                  View cues →
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {filteredExercises.length === 0 && (
+        <div className="p-12 text-center bg-white rounded-3xl border border-stone-200 space-y-3">
+          <div className="text-3xl">🔍</div>
+          <h4 className="font-extrabold text-stone-900 text-base">No exercises match your filters</h4>
+          <p className="text-xs text-stone-500 max-w-sm mx-auto">
+            Try resetting your search query or selecting "All Safety" / "All Equipment".
+          </p>
+          <button
+            onClick={() => {
+              setSearchTerm('');
+              setSelectedCategory('ALL');
+              setSelectedSafety('ALL');
+              setSelectedEquipment('ALL');
+            }}
+            className="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-bold text-stone-800 transition"
+          >
+            Reset All Filters
+          </button>
+        </div>
+      )}
+
+      {/* Exercise Detail View Modal */}
+      {activeExerciseModal && (
+        <ExerciseDetailModal
+          exercise={activeExerciseModal}
+          safety={evaluateExerciseSafety(activeExerciseModal, user?.activeInjuries)}
+          onClose={() => setActiveExerciseModal(null)}
+        />
+      )}
+
+      {/* Custom Exercise Creation Modal */}
+      <CustomExerciseModal
+        isOpen={isCustomModalOpen}
+        onClose={() => setIsCustomModalOpen(false)}
+        onExerciseCreated={handleCustomCreated}
+      />
     </div>
   );
 }

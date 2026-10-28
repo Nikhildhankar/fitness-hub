@@ -9,47 +9,23 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
 
-  // Grouped Navigation Items (PRD Section 3)
-  const navGroups = [
-    {
-      label: 'TRAINING',
-      items: [
-        { path: '/today', label: 'Today Dashboard', icon: '⚡' },
-        { path: '/workouts', label: 'Workouts & Builder', icon: '🏋️' },
-        { path: '/programs', label: 'Programs Library', icon: '📋' },
-        { path: '/exercises', label: 'Exercise Library', icon: '🔍' },
-      ],
-    },
-    {
-      label: 'INJURIES & REHAB',
-      items: [
-        { path: '/injuries', label: 'Injury Profile', icon: '🩹' },
-        { path: '/rehab', label: 'Physio Rehab & Mobility', icon: '🩺' },
-      ],
-    },
-    {
-      label: 'AI & PROGRESS',
-      items: [
-        { path: '/coach', label: 'AI Coach', icon: '🤖' },
-        { path: '/progress', label: 'Progress & Photos', icon: '📈' },
-        { path: '/check-ins', label: 'Weekly Check-In', icon: '⚖️' },
-      ],
-    },
-    {
-      label: 'ACCOUNT',
-      items: [
-        { path: '/settings', label: 'Settings & Privacy', icon: '⚙️' },
-        { path: '/safety', label: 'Safety & Red Flags', icon: '🛡️' },
-      ],
-    },
+  // 7 Consolidated Navigation Items (Phase 6 Architecture)
+  const navItems = [
+    { path: '/today', label: 'Today', icon: '⚡', description: 'Daily workout & readiness' },
+    { path: '/workouts', label: 'Plan', icon: '🏋️', description: 'Workout builder & routines' },
+    { path: '/history', label: 'History', icon: '📊', description: 'Calendar, sessions & PRs' },
+    { path: '/injuries', label: 'Injuries', icon: '🩹', description: 'Active flags & rehab' },
+    { path: '/progress', label: 'Progress', icon: '📈', description: 'Check-ins & photo log' },
+    { path: '/exercises', label: 'Library', icon: '📚', description: '150+ movements & safety' },
+    { path: '/settings', label: 'Settings', icon: '⚙️', description: 'Profile, security & data' },
   ];
 
-  // Mobile Bottom Bar (5 destinations max per PRD Section 3)
+  // Mobile Bottom Bar (5 items: 4 primary + Menu)
   const mobileBottomItems = [
     { path: '/today', label: 'Today', icon: '⚡' },
-    { path: '/workouts', label: 'Workouts', icon: '🏋️' },
-    { path: '/exercises', label: 'Exercises', icon: '🔍' },
-    { path: '/progress', label: 'Progress', icon: '📈' },
+    { path: '/workouts', label: 'Plan', icon: '🏋️' },
+    { path: '/history', label: 'History', icon: '📊' },
+    { path: '/injuries', label: 'Injuries', icon: '🩹' },
     { action: 'menu', label: 'Menu', icon: '☰' },
   ];
 
@@ -74,47 +50,51 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
             </div>
           </div>
 
-          {/* Grouped Navigation */}
-          <nav className="space-y-6 pt-2">
-            {navGroups.map((group, gIdx) => (
-              <div key={gIdx} className="space-y-1.5">
-                <div className="text-[10px] font-mono font-bold tracking-widest text-stone-400 px-3 uppercase">
-                  {group.label}
-                </div>
-                {group.items.map((item) => {
-                  const isActive = currentPath === item.path || (item.path !== '/today' && currentPath.startsWith(item.path));
-                  return (
-                    <button
-                      key={item.path}
-                      onClick={() => navigate(item.path)}
-                      className={`w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-left ${
-                        isActive
-                          ? 'bg-stone-900 text-white shadow-sm'
-                          : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100'
-                      }`}
-                    >
-                      <span className="text-base">{item.icon}</span>
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
+          {/* 7 Consolidated Navigation Destinations */}
+          <nav className="space-y-1.5 pt-2">
+            <div className="text-[10px] font-mono font-bold tracking-widest text-stone-400 px-3 uppercase mb-2">
+              Primary Navigation
+            </div>
+            {navItems.map((item) => {
+              const isActive = currentPath === item.path || (item.path !== '/today' && currentPath.startsWith(item.path));
+              return (
+                <button
+                  key={item.path}
+                  onClick={() => navigate(item.path)}
+                  className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition text-left ${
+                    isActive
+                      ? 'bg-stone-900 text-white shadow-sm'
+                      : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100'
+                  }`}
+                >
+                  <span className="text-base">{item.icon}</span>
+                  <div className="flex-1 overflow-hidden">
+                    <span className="block font-bold">{item.label}</span>
+                    <span className={`block text-[10px] truncate ${isActive ? 'text-stone-300' : 'text-stone-400'}`}>
+                      {item.description}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </nav>
         </div>
 
         {/* Bottom User Profile Card & Sign out */}
         <div className="pt-4 border-t border-stone-100 flex items-center justify-between">
-          <div className="flex items-center space-x-2.5 overflow-hidden">
-            <div className="w-8 h-8 rounded-full bg-stone-100 border border-stone-300 flex items-center justify-center text-stone-700 font-bold text-xs shrink-0">
-              {user?.email?.slice(0, 1).toUpperCase() || 'U'}
+          <div
+            onClick={() => navigate('/settings')}
+            className="flex items-center space-x-2.5 overflow-hidden cursor-pointer hover:opacity-80 transition"
+          >
+            <div className="w-8 h-8 rounded-full bg-stone-900 border border-stone-900 flex items-center justify-center text-white font-bold text-xs shrink-0">
+              {user?.displayName?.slice(0, 1).toUpperCase() || user?.email?.slice(0, 1).toUpperCase() || 'U'}
             </div>
             <div className="overflow-hidden">
               <div className="text-xs font-bold text-stone-900 truncate">
-                {user?.email?.split('@')[0] || 'User'}
+                {user?.displayName || user?.email?.split('@')[0] || 'Athlete'}
               </div>
               <div className="text-[10px] font-mono text-stone-400 truncate">
-                {user?.activeInjuries?.length ? `${user.activeInjuries[0].name} (Active)` : 'No injuries'}
+                {user?.activeInjuries?.length ? `${user.activeInjuries[0].name}` : '⚙ Profile & Settings'}
               </div>
             </div>
           </div>
@@ -253,29 +233,25 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
                 </button>
               </div>
 
-              <div className="space-y-4">
-                {[
-                  { path: '/today', label: 'Today Dashboard', icon: '⚡' },
-                  { path: '/workouts', label: 'Workouts & Schedule', icon: '🏋️' },
-                  { path: '/exercises', label: 'Exercise Library', icon: '🔍' },
-                  { path: '/injuries', label: 'Injury Profile', icon: '🩹' },
-                  { path: '/rehab', label: 'Physio Rehab & Mobility', icon: '🩺' },
-                  { path: '/coach', label: 'AI Coach', icon: '🤖' },
-                  { path: '/progress', label: 'Progress & Photos', icon: '📈' },
-                  { path: '/check-ins', label: 'Weekly Check-In', icon: '⚖️' },
-                  { path: '/settings', label: 'Settings & Privacy', icon: '⚙️' },
-                  { path: '/safety', label: 'Safety & Red Flags', icon: '🛡️' },
-                ].map((m) => (
+              <div className="space-y-2">
+                {navItems.map((m) => (
                   <button
                     key={m.path}
                     onClick={() => {
                       setIsMobileMenuOpen(false);
                       navigate(m.path);
                     }}
-                    className="w-full flex items-center space-x-3 text-sm font-semibold text-stone-700 hover:text-stone-950 p-2 rounded-xl hover:bg-stone-50"
+                    className={`w-full flex items-center space-x-3 text-sm font-semibold p-3 rounded-2xl transition ${
+                      currentPath === m.path || (m.path !== '/today' && currentPath.startsWith(m.path))
+                        ? 'bg-stone-900 text-white'
+                        : 'text-stone-700 hover:text-stone-950 hover:bg-stone-100'
+                    }`}
                   >
-                    <span>{m.icon}</span>
-                    <span>{m.label}</span>
+                    <span className="text-lg">{m.icon}</span>
+                    <div className="text-left">
+                      <div className="font-bold">{m.label}</div>
+                      <div className="text-[10px] text-stone-400 font-normal">{m.description}</div>
+                    </div>
                   </button>
                 ))}
               </div>
