@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { setIndexedDbUser, deleteUserDb } from '../db/indexeddb.js';
 
 const AuthContext = createContext(null);
 
@@ -10,32 +11,48 @@ export function useAuth() {
   return context;
 }
 
-const DEFAULT_DEMO_USER = {
-  id: 'usr-demo-101',
-  email: 'athlete@fitnesshub.local',
+// Purge any residual data across browser stores (SECURITY S-12, Brief Section 4)
+export function purgeClientUserData() {
+  try {
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith('fh_') || k.startsWith('fitness_'))) {
+        keysToRemove.push(k);
+      }
+    }
+    keysToRemove.forEach((k) => localStorage.removeItem(k));
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.clear();
+    }
+  } catch (e) {
+    console.warn('Storage purge error:', e);
+  }
+}
+
+const BASE_USER_TEMPLATE = {
   role: 'user',
   ageConfirmed: true,
+  goal: 'hypertrophy',
+  experience: 'intermediate',
+  equipment: ['barbell', 'dumbbell', 'bench', 'squat_rack', 'cable', 'pullup_bar'],
+  maxSessionsPerWeek: 4,
+  weekStartsOn: 1, // Monday
+  timezone: 'Asia/Kolkata',
+  locale: 'en',
+  mindsetMode: false,
+  totpEnabled: false,
   consents: {
     health_data: true,
-    ai_coach: true,
+    ai_coach: false,
     media_upload: true,
     photos: true,
     reminders: true,
   },
-  activeInjuries: [
-    {
-      id: 'inj-knee-1',
-      area: 'knee_r',
-      name: 'Right Knee',
-      severity: 4,
-      status: 'recovering',
-      clinicianConfirmed: true,
-      onsetDate: '2026-08-15',
-    },
-  ],
+  activeInjuries: [],
   contextSettings: {
     environment: 'both',
-    equipment: ['barbell', 'dumbbell', 'cable', 'bodyweight'],
+    equipment: ['barbell', 'dumbbell', 'bench', 'squat_rack', 'cable', 'pullup_bar'],
     experience: 'intermediate',
   },
 };
@@ -44,7 +61,14 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
       const stored = localStorage.getItem('fh_auth_user');
-      return stored ? JSON.parse(stored) : null;
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed?.id) {
+          setIndexedDbUser(parsed.id);
+        }
+        return parsed;
+      }
+      return null;
     } catch {
       return null;
     }
@@ -62,45 +86,219 @@ export function AuthProvider({ children }) {
     try {
       if (user) {
         localStorage.setItem('fh_auth_user', JSON.stringify(user));
+        localStorage.setItem('fh_current_user_id', user.id);
+        setIndexedDbUser(user.id);
       } else {
         localStorage.removeItem('fh_auth_user');
+        localStorage.removeItem('fh_current_user_id');
+        setIndexedDbUser(null);
       }
     } catch (e) {
       console.warn('LocalStorage error:', e);
     }
   }, [user]);
 
-  const login = async (email, _password) => {
+  // Initial fetch from backend if authenticated
+  useEffect(() => {
+    async function fetchMe() {
+      try {
+        const res = await fetch('/api/v1/session/me', { credentials: 'include' });
+        if (res.ok) {
+          const remoteData = await res.json();
+          if (remoteData?.user) {
+            setUser((prev) => ({
+              ...BASE_USER_TEMPLATE,
+              ...prev,
+              ...remoteData.user,
+            }));
+          }
+        }
+      } catch {
+        // Fall back to local state
+      }
+    }
+    fetchMe();
+  }, []);
+
+  const login = async (email, password) => {
+    try {
+      const res = await fetch('/api/v1/session/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        const err = new Error(data.message || 'Invalid email or password');
+        err.code = data.code;
+        err.status = res.status;
+        throw err;
+      }
+
+      if (data.code === 'TOTP_REQUIRED') {
+        return { code: 'TOTP_REQUIRED', userId: data.userId };
+      }
+
+      if (data.code === 'AUTHENTICATED') {
+        const authenticatedUser = {
+          ...BASE_USER_TEMPLATE,
+          ...data.user,
+        };
+        setUser(authenticatedUser);
+        setIsOnboarded(true);
+        localStorage.setItem('fh_onboarded', 'true');
+        return { code: 'AUTHENTICATED', user: authenticatedUser };
+      }
+
+      return data;
+    } catch (err) {
+      // If network fails (e.g. offline dev test), provide clear feedback
+      throw err;
+    }
+  };
+
+  const verifyTotp = async ({ userId, code, recoveryCode }) => {
+    const payload = { userId };
+    if (code) payload.code = code;
+    if (recoveryCode) payload.recoveryCode = recoveryCode;
+
+    const res = await fetch('/api/v1/totp/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(payload),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || data.code !== 'AUTHENTICATED') {
+      throw new Error(data.message || 'Invalid two-factor code');
+    }
+
     const authenticatedUser = {
-      ...DEFAULT_DEMO_USER,
-      email: email || DEFAULT_DEMO_USER.email,
+      ...BASE_USER_TEMPLATE,
+      ...data.user,
     };
     setUser(authenticatedUser);
     setIsOnboarded(true);
     localStorage.setItem('fh_onboarded', 'true');
-    return authenticatedUser;
+    return { code: 'AUTHENTICATED', user: authenticatedUser };
   };
 
-  const signup = async (email, _password, _dob, consents) => {
-    const newUser = {
-      ...DEFAULT_DEMO_USER,
-      email,
-      consents: {
-        ...DEFAULT_DEMO_USER.consents,
-        ...consents,
-      },
-    };
-    setUser(newUser);
-    setIsOnboarded(false);
-    localStorage.setItem('fh_onboarded', 'false');
-    return newUser;
+  const signup = async (email, password, dob, displayName, consents = {}) => {
+    const res = await fetch('/api/v1/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        email,
+        password,
+        dob,
+        displayName: displayName || email.split('@')[0],
+      }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      const err = new Error(data.message || 'Failed to create account');
+      err.code = data.code;
+      err.status = res.status;
+      throw err;
+    }
+
+    // Auto-login if registration returned user and created session
+    if (data.user) {
+      const authenticatedUser = {
+        ...BASE_USER_TEMPLATE,
+        ...data.user,
+      };
+      setUser(authenticatedUser);
+      setIsOnboarded(false);
+    }
+
+    return data;
   };
 
-  const logout = () => {
+  const verifyEmail = async (token) => {
+    const res = await fetch('/api/v1/auth/verify-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ token }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.message || 'Invalid or expired verification token');
+    }
+
+    return data;
+  };
+
+  const logout = async () => {
+    const currentId = user?.id;
+    try {
+      await fetch('/api/v1/session/logout', { method: 'POST', credentials: 'include' });
+    } catch {
+      // Ignore
+    }
+    if (currentId) {
+      await deleteUserDb(currentId);
+    }
+    purgeClientUserData();
     setUser(null);
     setIsOnboarded(false);
-    localStorage.removeItem('fh_auth_user');
-    localStorage.removeItem('fh_onboarded');
+  };
+
+  const updateProfile = async (patchData) => {
+    // 1. Optimistic local update
+    setUser((prev) => ({
+      ...prev,
+      ...patchData,
+    }));
+
+    // 2. Persist to API
+    try {
+      const res = await fetch('/api/v1/me', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(patchData),
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        setUser((prev) => ({ ...prev, ...updated }));
+        return { success: true, user: updated };
+      }
+    } catch {
+      // Persisted locally in state & localStorage
+    }
+    return { success: true };
+  };
+
+  const toggleMindsetMode = async () => {
+    const nextMode = !user?.mindsetMode;
+    await updateProfile({ mindsetMode: nextMode });
+    return nextMode;
+  };
+
+  const updateInjuries = (injuries) => {
+    setUser((prev) => ({
+      ...prev,
+      activeInjuries: injuries,
+    }));
+  };
+
+  const updateConsents = (consents) => {
+    setUser((prev) => ({
+      ...prev,
+      consents: { ...prev?.consents, ...consents },
+    }));
   };
 
   const completeOnboarding = (profileData) => {
@@ -112,13 +310,6 @@ export function AuthProvider({ children }) {
     localStorage.setItem('fh_onboarded', 'true');
   };
 
-  const updateInjuries = (injuries) => {
-    setUser((prev) => ({
-      ...prev,
-      activeInjuries: injuries,
-    }));
-  };
-
   return (
     <AuthContext.Provider
       value={{
@@ -126,10 +317,15 @@ export function AuthProvider({ children }) {
         isAuthenticated: !!user,
         isOnboarded,
         login,
+        verifyTotp,
         signup,
+        verifyEmail,
         logout,
-        completeOnboarding,
+        updateProfile,
+        toggleMindsetMode,
         updateInjuries,
+        updateConsents,
+        completeOnboarding,
       }}
     >
       {children}

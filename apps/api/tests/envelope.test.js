@@ -134,9 +134,9 @@ describe('Envelope Encryption & Crypto-Shredding (SECURITY S-51, HLTH-01)', () =
       const testSecret = 'Rehab protocol: 3x10 isometric quad sets';
       const envelope = encryptEnvelope(testSecret, current.dek, current.keyId);
 
-      // 2. Rotate master key across the database
-      const rewrappedCount = await rotateMasterKey(db, masterKey, newMasterKey);
-      expect(rewrappedCount).toBeGreaterThanOrEqual(1);
+      // 2. Rotate master key for test user
+      const rewrappedCount = await rotateMasterKey(db, masterKey, newMasterKey, testUserId);
+      expect(rewrappedCount).toBe(1);
 
       // 3. Retrieve user key using new master key
       const afterRotation = await getUserKey(db, testUserId, newMasterKey);
@@ -151,7 +151,7 @@ describe('Envelope Encryption & Crypto-Shredding (SECURITY S-51, HLTH-01)', () =
       await expect(getUserKey(db, testUserId, masterKey)).rejects.toThrow();
 
       // Restore original master key for clean test state
-      await rotateMasterKey(db, newMasterKey, masterKey);
+      await rotateMasterKey(db, newMasterKey, masterKey, testUserId);
     });
 
     it('crypto-shreds user data by destroying the wrapped DEK', async () => {

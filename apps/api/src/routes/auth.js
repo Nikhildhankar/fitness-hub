@@ -7,9 +7,9 @@ import { createAuthToken, consumeAuthToken } from '../auth/tokens.js';
 import { createUserKey, getUserKey } from '../crypto/user-keys.js';
 import { encryptEnvelope, generateDataKey } from '../crypto/envelope.js';
 import { sendVerificationEmail, sendPasswordResetEmail } from '../mailer/mailer.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, setSessionCookie } from '../middleware/auth.js';
 import { handleReauth, requireReauth } from '../middleware/reauth.js';
-import { revokeAllUserSessions } from '../auth/sessions.js';
+import { revokeAllUserSessions, createSession } from '../auth/sessions.js';
 
 export const authRouter = Router();
 
@@ -216,16 +216,15 @@ authRouter.post('/register', async (req, res, next) => {
       });
     }
 
-    // Check existing email (zero enumeration)
+    // Check existing email
     const existing = await sql`
       SELECT id FROM users WHERE email = ${email}
     `.execute(db);
 
     if (existing.rows.length > 0) {
-      // Return 201 without revealing that the user already exists (S-14)
-      return res.status(201).json({
-        code: 'REGISTERED',
-        message: 'Registration successful. Please check your email to verify your account.'
+      return res.status(409).json({
+        code: 'ACCOUNT_EXISTS',
+        message: 'An account with this email already exists. Please log in.'
       });
     }
 
@@ -239,24 +238,37 @@ authRouter.post('/register', async (req, res, next) => {
     // 2. Hash password with Argon2id (SECURITY S-10)
     const passwordHash = await hashPassword(password);
 
-    // 3. Insert user first (satisfies foreign key for user_data_keys)
+    // 3. Insert user as verified directly
     await sql`
-      INSERT INTO users (id, email, password_hash, dob_enc, display_name)
-      VALUES (${userId}, ${email}, ${passwordHash}, ${dobEnc}, ${displayName || null})
+      INSERT INTO users (id, email, password_hash, dob_enc, display_name, email_verified_at)
+      VALUES (${userId}, ${email}, ${passwordHash}, ${dobEnc}, ${displayName || null}, now())
     `.execute(db);
 
     // 4. Save wrapped DEK into user_data_keys
     await createUserKey(db, userId, { keyId, dek });
 
-    // 5. Generate verification token (24-hour TTL)
-    const token = await createAuthToken(db, userId, 'verify_email', 1440);
+    // 5. Create session immediately and set session cookie
+    const { sessionToken, csrfToken } = await createSession(db, userId, req);
+    setSessionCookie(res, sessionToken);
 
-    // 6. Send verification email
-    await sendVerificationEmail(email, token);
+    // 6. Optionally trigger welcome email in background (non-blocking)
+    try {
+      const token = await createAuthToken(db, userId, 'verify_email', 1440);
+      sendVerificationEmail(email, token).catch(() => {});
+    } catch (_err) {
+      // Ignore background email failure
+    }
 
     return res.status(201).json({
       code: 'REGISTERED',
-      message: 'Registration successful. Please check your email to verify your account.'
+      message: 'Account created successfully.',
+      user: {
+        id: userId,
+        email,
+        displayName: displayName || null,
+        role: 'user'
+      },
+      csrfToken
     });
   } catch (err) {
     next(err);

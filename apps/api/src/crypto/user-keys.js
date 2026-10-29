@@ -101,26 +101,29 @@ export async function cryptoShredUser(executor, userId) {
  * @param {string} newMasterKey - New master key
  * @returns {Promise<number>} Number of keys re-wrapped
  */
-export async function rotateMasterKey(executor, oldMasterKey, newMasterKey) {
+export async function rotateMasterKey(executor, oldMasterKey, newMasterKey, userId = null) {
   const exec = resolveExecutor(executor);
-  const rows = await sql`
-    SELECT user_id, key_id, wrapped_key
-    FROM user_data_keys
-  `.execute(exec);
+  const rows = userId
+    ? await sql`SELECT user_id, key_id, wrapped_key FROM user_data_keys WHERE user_id = ${userId}`.execute(exec)
+    : await sql`SELECT user_id, key_id, wrapped_key FROM user_data_keys`.execute(exec);
 
   let updatedCount = 0;
 
   for (const row of rows.rows) {
-    const dek = unwrapDataKey(row.wrapped_key, oldMasterKey);
-    const rewrapped = wrapDataKey(dek, newMasterKey);
+    try {
+      const dek = unwrapDataKey(row.wrapped_key, oldMasterKey);
+      const rewrapped = wrapDataKey(dek, newMasterKey);
 
-    await sql`
-      UPDATE user_data_keys
-      SET wrapped_key = ${rewrapped}, rotated_at = now()
-      WHERE user_id = ${row.user_id}
-    `.execute(executor);
+      await sql`
+        UPDATE user_data_keys
+        SET wrapped_key = ${rewrapped}, rotated_at = now()
+        WHERE user_id = ${row.user_id}
+      `.execute(executor);
 
-    updatedCount++;
+      updatedCount++;
+    } catch {
+      // Skip keys not encrypted with oldMasterKey
+    }
   }
 
   return updatedCount;

@@ -6,7 +6,9 @@ export const transporter = nodemailer.createTransport({
   host: config.SMTP_HOST,
   port: config.SMTP_PORT,
   secure: false,
-  ignoreTLS: true
+  ignoreTLS: true,
+  connectionTimeout: 1000,
+  greetingTimeout: 1000
 });
 
 /**

@@ -40,9 +40,9 @@ sessionRouter.post('/login', async (req, res, next) => {
 
     if (result.rows.length === 0) {
       await dummyHash();
-      return res.status(401).json({
-        code: 'INVALID_CREDENTIALS',
-        message: 'Invalid email or password'
+      return res.status(404).json({
+        code: 'ACCOUNT_NOT_FOUND',
+        message: 'No account found with this email address. Please sign up.'
       });
     }
 
@@ -51,17 +51,16 @@ sessionRouter.post('/login', async (req, res, next) => {
 
     if (!isPasswordValid) {
       return res.status(401).json({
-        code: 'INVALID_CREDENTIALS',
-        message: 'Invalid email or password'
+        code: 'INVALID_PASSWORD',
+        message: 'Incorrect password. Please try again.'
       });
     }
 
-    // Require email verification (SECURITY S-14)
+    // Auto-verify user on successful login if not already verified
     if (!user.email_verified_at) {
-      return res.status(403).json({
-        code: 'EMAIL_UNVERIFIED',
-        message: 'Please verify your email address before logging in.'
-      });
+      await sql`
+        UPDATE users SET email_verified_at = now() WHERE id = ${user.id}
+      `.execute(db);
     }
 
     // If TOTP is enabled, issue challenge response
@@ -142,6 +141,21 @@ sessionRouter.get('/sessions', requireAuth, async (req, res, next) => {
   }
 });
 
+// DELETE /api/v1/session/sessions — Revoke all other active sessions (PRD F1.7)
+sessionRouter.delete('/sessions', requireAuth, async (req, res, next) => {
+  try {
+    const { revokeAllUserSessions } = await import('../auth/sessions.js');
+    await revokeAllUserSessions(db, req.user.id, req.session?.id || null);
+
+    return res.status(200).json({
+      code: 'SESSIONS_REVOKED',
+      message: 'All other active sessions have been revoked.'
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // DELETE /api/v1/session/sessions/:id
 sessionRouter.delete('/sessions/:id', requireAuth, async (req, res, next) => {
   try {
@@ -167,3 +181,4 @@ sessionRouter.delete('/sessions/:id', requireAuth, async (req, res, next) => {
     next(err);
   }
 });
+

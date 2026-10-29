@@ -75,7 +75,7 @@ describe('Authentication & Zero-Enumeration Routes (PLAT-02, PLAT-03, SECURITY S
     expect(tokenQuery.rows.length).toBe(1);
   });
 
-  it('returns generic success on duplicate registration (zero email enumeration)', async () => {
+  it('returns 409 ACCOUNT_EXISTS on duplicate registration', async () => {
     const res = await request(app)
       .post('/api/v1/auth/register')
       .send({
@@ -84,8 +84,45 @@ describe('Authentication & Zero-Enumeration Routes (PLAT-02, PLAT-03, SECURITY S
         dob: adultDob
       });
 
-    expect(res.status).toBe(201);
-    expect(res.body.code).toBe('REGISTERED');
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe('ACCOUNT_EXISTS');
+  });
+
+  it('allows immediate login without email verification barrier', async () => {
+    const res = await request(app)
+      .post('/api/v1/session/login')
+      .send({
+        email: testEmail,
+        password: 'InitialPassword123!'
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.code).toBe('AUTHENTICATED');
+    expect(res.body.user.email).toBe(testEmail);
+  });
+
+  it('returns 404 ACCOUNT_NOT_FOUND when logging in with non-existent email', async () => {
+    const res = await request(app)
+      .post('/api/v1/session/login')
+      .send({
+        email: `non_existent_${Date.now()}@test.local`,
+        password: 'SomePassword123!'
+      });
+
+    expect(res.status).toBe(404);
+    expect(res.body.code).toBe('ACCOUNT_NOT_FOUND');
+  });
+
+  it('returns 401 INVALID_PASSWORD when password is wrong', async () => {
+    const res = await request(app)
+      .post('/api/v1/session/login')
+      .send({
+        email: testEmail,
+        password: 'WrongPassword999!'
+      });
+
+    expect(res.status).toBe(401);
+    expect(res.body.code).toBe('INVALID_PASSWORD');
   });
 
   it('verifies email with a valid single-use token', async () => {
