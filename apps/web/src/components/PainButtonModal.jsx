@@ -81,25 +81,26 @@ export function PainButtonModal({
         type="button"
         onClick={handleOpen}
         data-testid="pain-button"
-        className="px-4 py-2 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-bold rounded-xl shadow-lg border border-rose-400 flex items-center space-x-2 transition"
+        id="pain-button-trigger"
+        className="px-4 py-2 bg-[#D95338] hover:bg-[#C2432B] active:bg-[#A6331E] text-white font-extrabold rounded-full shadow-md shadow-[#D95338]/20 flex items-center space-x-1.5 transition text-xs sm:text-sm"
       >
-        <span>⚠️</span>
-        <span>PAIN BUTTON</span>
+        <span>!</span>
+        <span>PAIN TRIAGE</span>
       </button>
 
       {/* Modal Dialog */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 text-slate-100 shadow-2xl overflow-y-auto max-h-[90vh]">
-            <div className="flex justify-between items-center mb-4 pb-2 border-b border-slate-800">
-              <h2 className="text-xl font-bold text-rose-400 flex items-center space-x-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-md">
+          <div className="bg-white border-2 border-stone-900 rounded-[28px] max-w-md w-full p-6 sm:p-7 text-stone-900 shadow-2xl overflow-y-auto max-h-[90vh]">
+            <div className="flex justify-between items-center mb-4 pb-3 border-b border-stone-100">
+              <h2 className="text-lg font-extrabold text-[#D95338] flex items-center space-x-2">
                 <span>⚠️</span>
                 <span>Pain Triage (Workout Paused)</span>
               </h2>
               <button
                 type="button"
                 onClick={handleClose}
-                className="text-slate-400 hover:text-slate-200 text-lg font-bold"
+                className="text-stone-400 hover:text-stone-900 text-sm font-mono font-bold p-1"
               >
                 ✕
               </button>
@@ -109,24 +110,24 @@ export function PainButtonModal({
               /* Triage Guidance Card */
               <div className="space-y-4">
                 <div
-                  className={`p-4 rounded-xl border ${
+                  className={`p-4 rounded-2xl border-2 ${
                     triageResult.guidance === 'see_clinician'
-                      ? 'bg-rose-950/60 border-rose-600 text-rose-200'
+                      ? 'bg-rose-50 border-rose-300 text-rose-950'
                       : triageResult.guidance === 'modify'
-                      ? 'bg-amber-950/60 border-amber-600 text-amber-200'
-                      : 'bg-emerald-950/60 border-emerald-600 text-emerald-200'
+                      ? 'bg-amber-50 border-amber-300 text-amber-950'
+                      : 'bg-emerald-50 border-emerald-300 text-emerald-950'
                   }`}
                 >
-                  <div className="text-xs uppercase font-extrabold tracking-wider mb-1">
+                  <div className="text-[10px] font-mono uppercase font-extrabold tracking-wider mb-1">
                     Guidance: {triageResult.guidance.replace('_', ' ').toUpperCase()}
                   </div>
-                  <p className="text-sm font-medium">{triageResult.summary}</p>
+                  <p className="text-sm font-bold leading-relaxed">{triageResult.summary}</p>
                 </div>
 
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 font-semibold rounded-xl text-slate-200"
+                  className="w-full py-3 bg-stone-900 hover:bg-stone-800 font-bold rounded-full text-white text-xs sm:text-sm transition shadow-sm"
                 >
                   Acknowledge & Close
                 </button>
@@ -136,11 +137,11 @@ export function PainButtonModal({
               <div className="space-y-4">
                 {/* 1. Pain Scale 0-10 */}
                 <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <label className="text-xs font-semibold text-slate-400 uppercase">
+                  <div className="flex justify-between items-center mb-1.5">
+                    <label className="text-[10px] font-mono font-bold text-stone-500 uppercase tracking-wider">
                       Pain Intensity (0 - 10)
                     </label>
-                    <span className="text-lg font-bold text-rose-400">{painLevel} / 10</span>
+                    <span className="text-base font-mono font-extrabold text-[#D95338]">{painLevel} / 10</span>
                   </div>
                   <input
                     type="range"
@@ -148,9 +149,9 @@ export function PainButtonModal({
                     max="10"
                     value={painLevel}
                     onChange={(e) => setPainLevel(parseInt(e.target.value, 10))}
-                    className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rose-500"
+                    className="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-[#D95338]"
                   />
-                  <div className="flex justify-between text-[10px] text-slate-500 mt-1">
+                  <div className="flex justify-between text-[10px] font-mono text-stone-400 mt-1">
                     <span>0: None</span>
                     <span>5: Moderate</span>
                     <span>10: Severe</span>
@@ -159,13 +160,13 @@ export function PainButtonModal({
 
                 {/* 2. Body Region */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">
+                  <label className="block text-[10px] font-mono font-bold text-stone-500 uppercase tracking-wider mb-1.5">
                     Affected Area
                   </label>
                   <select
                     value={region}
                     onChange={(e) => setRegion(e.target.value)}
-                    className="w-full py-2 px-3 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 text-sm focus:outline-none focus:border-rose-500"
+                    className="w-full py-2.5 px-3.5 bg-stone-50 border border-stone-300 rounded-xl text-stone-900 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-stone-900 focus:bg-white"
                   >
                     {COMMON_REGIONS.map((r) => (
                       <option key={r.id} value={r.id}>
@@ -177,7 +178,7 @@ export function PainButtonModal({
 
                 {/* 3. Sensation Checklist */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase mb-1.5">
+                  <label className="block text-[10px] font-mono font-bold text-stone-500 uppercase tracking-wider mb-1.5">
                     Sensation Tags
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -188,10 +189,10 @@ export function PainButtonModal({
                           key={sens}
                           type="button"
                           onClick={() => toggleSensation(sens)}
-                          className={`px-2.5 py-1 text-xs rounded-lg font-medium border transition ${
+                          className={`px-3 py-1 text-xs rounded-full font-bold border transition ${
                             isSelected
-                              ? 'bg-rose-900/60 border-rose-500 text-rose-200'
-                              : 'bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-600'
+                              ? 'bg-stone-900 border-stone-900 text-white shadow-xs'
+                              : 'bg-stone-50 border-stone-300 text-stone-700 hover:border-stone-400'
                           }`}
                         >
                           {sens}
@@ -203,7 +204,7 @@ export function PainButtonModal({
 
                 {/* Optional Note */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">
+                  <label className="block text-[10px] font-mono font-bold text-stone-500 uppercase tracking-wider mb-1">
                     Encrypted Notes (Optional)
                   </label>
                   <textarea
@@ -211,14 +212,14 @@ export function PainButtonModal({
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="Describe what movement caused the pain..."
-                    className="w-full py-1.5 px-3 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 text-sm focus:outline-none focus:border-rose-500"
+                    className="w-full py-2 px-3 bg-stone-50 border border-stone-300 rounded-xl text-stone-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 focus:bg-white"
                   />
                 </div>
 
                 <button
                   type="button"
                   onClick={handleEvaluateAndSubmit}
-                  className="w-full py-3 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-bold rounded-xl shadow-lg transition"
+                  className="w-full py-3 bg-[#D95338] hover:bg-[#C2432B] text-white font-bold rounded-full shadow-md shadow-[#D95338]/20 transition text-xs sm:text-sm"
                 >
                   Get Safety Guidance
                 </button>

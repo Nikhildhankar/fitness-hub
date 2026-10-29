@@ -76,41 +76,41 @@ export default function AccountDeletionModal({
       role="dialog"
       aria-modal="true"
       aria-label="Delete Account"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm animate-fade-in"
     >
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl text-slate-100">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-          <div className="flex items-center gap-2">
-            <span className="text-xl">⚠️</span>
-            <h2 className="text-lg font-bold text-red-400">Account Deletion</h2>
+      <div className="bg-white border-2 border-stone-900 rounded-[28px] max-w-lg w-full p-6 sm:p-8 shadow-2xl text-stone-900">
+        <div className="flex items-center justify-between pb-4 border-b-2 border-stone-100">
+          <div className="flex items-center gap-2.5">
+            <span className="badge-skip text-[10px]">Security Control S-64</span>
+            <h2 className="text-xl font-extrabold text-stone-900">Account Deletion</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="text-slate-400 hover:text-white p-1 rounded-lg"
+            className="text-stone-400 hover:text-stone-900 p-1 rounded-lg transition"
           >
             ✕
           </button>
         </div>
 
         {error && (
-          <div className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-sm text-red-400">
+          <div className="mt-4 p-3.5 bg-rose-50 border-2 border-rose-300 rounded-2xl text-xs text-rose-800 font-medium">
             {error}
           </div>
         )}
 
         {scheduledFor ? (
           <div className="mt-4 space-y-4">
-            <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-300 text-sm">
-              <p className="font-semibold">Deletion Grace Window Active</p>
-              <p className="mt-1 text-slate-300">
+            <div className="p-5 bg-amber-50 border-2 border-amber-300 rounded-2xl text-amber-950 text-xs">
+              <p className="font-bold text-sm text-amber-900">Deletion Grace Window Active</p>
+              <p className="mt-1 text-stone-700">
                 Your account is scheduled for permanent deletion and crypto-shredding on:
               </p>
-              <p className="mt-2 text-base font-mono text-white font-bold">
+              <p className="mt-2 text-base font-mono text-stone-900 font-extrabold">
                 {new Date(scheduledFor).toLocaleString()}
               </p>
-              <p className="mt-2 text-xs text-slate-400">
+              <p className="mt-2 text-stone-500">
                 You can cancel this request anytime before this date to retain your data.
               </p>
             </div>
@@ -119,7 +119,7 @@ export default function AccountDeletionModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium rounded-lg"
+                className="px-5 py-2.5 bg-[#FAF8F5] border border-stone-200 hover:border-stone-400 text-stone-700 text-xs font-semibold rounded-full transition"
               >
                 Close
               </button>
@@ -127,7 +127,7 @@ export default function AccountDeletionModal({
                 type="button"
                 onClick={handleCancelDeletion}
                 disabled={loading}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-medium rounded-lg shadow-sm"
+                className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold rounded-full shadow-md transition"
               >
                 {loading ? 'Cancelling...' : 'Cancel Deletion Request'}
               </button>
@@ -135,20 +135,20 @@ export default function AccountDeletionModal({
           </div>
         ) : (
           <form onSubmit={handleScheduleDeletion} className="mt-4 space-y-4">
-            <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-xs text-slate-300 space-y-2">
-              <p className="font-semibold text-red-400">7-Day Grace Window & Crypto-Shredding:</p>
-              <p>
-                When scheduled, you have <strong>7 days</strong> to change your mind and cancel.
+            <div className="p-4 bg-rose-50 border-2 border-rose-200 rounded-2xl text-xs text-stone-800 space-y-2">
+              <p className="font-bold text-rose-900">7-Day Grace Window & Crypto-Shredding:</p>
+              <p className="text-stone-700 leading-relaxed">
+                When scheduled, you have <strong className="text-stone-950">7 days</strong> to change your mind and cancel.
                 After 7 days, your account data key (DEK) will be permanently destroyed.
               </p>
-              <p className="text-slate-400">
+              <p className="text-stone-500 leading-relaxed">
                 All encrypted health notes, pain logs, and check-ins will be rendered unrecoverable
                 even in backups. Your photos and media will be hard-deleted from storage.
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="delete-password">
+              <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1.5" htmlFor="delete-password">
                 Confirm Password
               </label>
               <input
@@ -158,13 +158,13 @@ export default function AccountDeletionModal({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your current password"
-                className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-red-500"
+                className="w-full px-3.5 py-2.5 bg-[#FAF8F5] border-2 border-stone-200 rounded-xl text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-900"
               />
             </div>
 
             {totpEnabled && (
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1" htmlFor="delete-totp">
+                <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1.5" htmlFor="delete-totp">
                   Two-Factor Authentication Code (6 digits)
                 </label>
                 <input
@@ -176,23 +176,23 @@ export default function AccountDeletionModal({
                   value={totpCode}
                   onChange={(e) => setTotpCode(e.target.value)}
                   placeholder="123456"
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm text-white font-mono focus:outline-none focus:border-red-500"
+                  className="w-full px-3.5 py-2.5 bg-[#FAF8F5] border-2 border-stone-200 rounded-xl text-xs text-stone-900 font-mono placeholder-stone-400 focus:outline-none focus:border-stone-900"
                 />
               </div>
             )}
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
+            <div className="flex justify-end gap-3 pt-4 border-t-2 border-stone-100">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium rounded-lg"
+                className="px-5 py-2.5 bg-[#FAF8F5] hover:bg-stone-200 text-stone-600 text-xs font-semibold rounded-full transition"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={loading || !password}
-                className="px-4 py-2 bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white text-sm font-medium rounded-lg shadow-sm"
+                className="px-6 py-2.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold rounded-full shadow-md transition"
               >
                 {loading ? 'Scheduling...' : 'Schedule Account Deletion'}
               </button>

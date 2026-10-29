@@ -93,26 +93,26 @@ export function WeeklyCheckInModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="checkin-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm animate-fade-in"
     >
-      <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="bg-white border-2 border-stone-900 rounded-[28px] max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="p-6 border-b border-slate-800 flex justify-between items-start">
+        <div className="p-6 border-b-2 border-stone-100 bg-[#FAF8F5] flex justify-between items-start">
           <div>
-            <div className="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-1">
+            <div className="badge-allow text-[10px] mb-1">
               Weekly Check-In
             </div>
-            <h2 id="checkin-title" className="text-xl font-bold text-white">
+            <h2 id="checkin-title" className="text-xl font-extrabold text-stone-900">
               Week of {weekStart}
             </h2>
-            <p className="text-sm text-slate-400 mt-1">
+            <p className="text-xs text-stone-500 mt-1">
               Optional & skippable anytime. All sensitive fields are end-to-end envelope encrypted.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition"
+            className="text-stone-400 hover:text-stone-900 p-1 rounded-lg transition"
             aria-label="Close"
           >
             ✕
@@ -122,14 +122,14 @@ export function WeeklyCheckInModal({
         {/* Scrollable Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto flex-1">
           {mindsetMode && (
-            <div className="bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-3.5 text-xs text-emerald-200">
-              🌱 <strong>Mindset Mode Active:</strong> Scale weight and measurement inputs are hidden to keep your focus entirely on habits, energy, and safe recovery.
+            <div className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 text-xs text-emerald-950">
+              🌱 <strong className="font-bold text-emerald-900">Mindset Mode Active:</strong> Scale weight and measurement inputs are hidden to keep your focus entirely on habits, energy, and safe recovery.
             </div>
           )}
 
           {/* Energy Rating (1-5) */}
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">
+            <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-2">
               Overall Energy Level (1-5)
             </label>
             <div className="grid grid-cols-5 gap-2">
@@ -144,14 +144,14 @@ export function WeeklyCheckInModal({
                   key={item.val}
                   type="button"
                   onClick={() => setEnergy(item.val)}
-                  className={`py-2 px-1 rounded-xl text-center text-xs font-semibold border transition ${
+                  className={`py-2 px-1 rounded-2xl text-center text-xs font-semibold border-2 transition ${
                     energy === item.val
-                      ? 'bg-emerald-600 border-emerald-400 text-white shadow-lg shadow-emerald-900/40'
-                      : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-750'
+                      ? 'bg-[#D95338] border-[#D95338] text-white shadow-md'
+                      : 'bg-[#FAF8F5] border-stone-200 text-stone-700 hover:border-stone-400'
                   }`}
                 >
                   <div className="text-base font-bold">{item.val}</div>
-                  <div className="text-[10px] text-slate-300 truncate">{item.label}</div>
+                  <div className="text-[10px] truncate">{item.label}</div>
                 </button>
               ))}
             </div>
@@ -159,11 +159,11 @@ export function WeeklyCheckInModal({
 
           {/* Pain Score (0-10) */}
           <div>
-            <div className="flex justify-between items-center mb-1">
-              <label htmlFor="checkin-pain" className="text-sm font-medium text-slate-300">
+            <div className="flex justify-between items-center mb-1.5">
+              <label htmlFor="checkin-pain" className="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500">
                 Current Pain Level
               </label>
-              <span className={`text-sm font-bold ${pain === 0 ? 'text-emerald-400' : pain <= 3 ? 'text-amber-400' : 'text-rose-400'}`}>
+              <span className={`text-xs font-bold ${pain === 0 ? 'text-emerald-700' : pain <= 3 ? 'text-amber-700' : 'text-rose-700'}`}>
                 {pain} / 10 {pain === 0 ? '(None)' : pain <= 3 ? '(Mild)' : pain <= 6 ? '(Moderate)' : '(Severe)'}
               </span>
             </div>
@@ -174,19 +174,19 @@ export function WeeklyCheckInModal({
               max="10"
               value={pain}
               onChange={(e) => setPain(parseInt(e.target.value, 10))}
-              className="w-full accent-emerald-500 bg-slate-800 rounded-lg cursor-pointer"
+              className="w-full accent-[#D95338] bg-stone-200 rounded-lg cursor-pointer h-2"
             />
           </div>
 
           {/* Injury Status Review */}
           {injuryStatuses.length > 0 && (
             <div className="space-y-3">
-              <label className="block text-sm font-medium text-slate-300">
+              <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500">
                 Injury Status Review
               </label>
               {injuryStatuses.map(inj => (
-                <div key={inj.injuryId} className="bg-slate-800/80 border border-slate-700 rounded-xl p-3 flex justify-between items-center">
-                  <span className="text-xs font-semibold text-slate-200 capitalize">
+                <div key={inj.injuryId} className="bg-[#FAF8F5] border-2 border-stone-200 rounded-2xl p-3.5 flex justify-between items-center">
+                  <span className="text-xs font-bold text-stone-900 capitalize">
                     {inj.area.replace('_', ' ')}
                   </span>
                   <div className="flex gap-1.5">
@@ -195,14 +195,14 @@ export function WeeklyCheckInModal({
                         key={statusOption}
                         type="button"
                         onClick={() => handleInjuryStatusChange(inj.injuryId, statusOption)}
-                        className={`text-[11px] px-2.5 py-1 rounded-lg border font-medium capitalize transition ${
+                        className={`text-[11px] px-3 py-1 rounded-full border-2 font-bold capitalize transition ${
                           inj.status === statusOption
                             ? statusOption === 'resolved'
-                              ? 'bg-emerald-600 border-emerald-400 text-white'
+                              ? 'bg-emerald-600 border-emerald-600 text-white'
                               : statusOption === 'recovering'
-                              ? 'bg-amber-600 border-amber-400 text-white'
-                              : 'bg-rose-600 border-rose-400 text-white'
-                            : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
+                              ? 'bg-amber-600 border-amber-600 text-white'
+                              : 'bg-rose-600 border-rose-600 text-white'
+                            : 'bg-white border-stone-200 text-stone-500 hover:border-stone-400'
                         }`}
                       >
                         {statusOption}
@@ -216,9 +216,9 @@ export function WeeklyCheckInModal({
 
           {/* Scale Weight & Measurements (Only when mindsetMode is OFF) */}
           {!mindsetMode && (
-            <div className="space-y-4 pt-2 border-t border-slate-800">
+            <div className="space-y-4 pt-2 border-t border-stone-100">
               <div>
-                <label htmlFor="checkin-weight" className="block text-xs font-medium text-slate-400 mb-1">
+                <label htmlFor="checkin-weight" className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1.5">
                   Body Weight (optional, kg)
                 </label>
                 <input
@@ -230,12 +230,12 @@ export function WeeklyCheckInModal({
                   placeholder="e.g. 74.5"
                   value={weightKg}
                   onChange={(e) => setWeightKg(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-[#FAF8F5] border-2 border-stone-200 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-900"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-400 mb-2">
+                <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-2">
                   Circumference Measurements (optional, cm)
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -245,7 +245,7 @@ export function WeeklyCheckInModal({
                     placeholder="Waist"
                     value={waistCm}
                     onChange={(e) => setWaistCm(e.target.value)}
-                    className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="bg-[#FAF8F5] border-2 border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-900"
                   />
                   <input
                     type="number"
@@ -253,7 +253,7 @@ export function WeeklyCheckInModal({
                     placeholder="Chest"
                     value={chestCm}
                     onChange={(e) => setChestCm(e.target.value)}
-                    className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="bg-[#FAF8F5] border-2 border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-900"
                   />
                   <input
                     type="number"
@@ -261,7 +261,7 @@ export function WeeklyCheckInModal({
                     placeholder="Hip"
                     value={hipCm}
                     onChange={(e) => setHipCm(e.target.value)}
-                    className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="bg-[#FAF8F5] border-2 border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-900"
                   />
                   <input
                     type="number"
@@ -269,7 +269,7 @@ export function WeeklyCheckInModal({
                     placeholder="Arm"
                     value={armCm}
                     onChange={(e) => setArmCm(e.target.value)}
-                    className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="bg-[#FAF8F5] border-2 border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-900"
                   />
                   <input
                     type="number"
@@ -277,7 +277,7 @@ export function WeeklyCheckInModal({
                     placeholder="Thigh"
                     value={thighCm}
                     onChange={(e) => setThighCm(e.target.value)}
-                    className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="bg-[#FAF8F5] border-2 border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-900"
                   />
                 </div>
               </div>
@@ -286,7 +286,7 @@ export function WeeklyCheckInModal({
 
           {/* Notes */}
           <div>
-            <label htmlFor="checkin-note" className="block text-xs font-medium text-slate-400 mb-1">
+            <label htmlFor="checkin-note" className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1.5">
               Private Notes (optional)
             </label>
             <textarea
@@ -296,16 +296,16 @@ export function WeeklyCheckInModal({
               placeholder="How are you feeling this week? Any soreness or wins?"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 resize-none"
+              className="w-full bg-[#FAF8F5] border-2 border-stone-200 rounded-xl p-3 text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-900 resize-none"
             />
           </div>
 
           {/* Footer Actions */}
-          <div className="pt-4 border-t border-slate-800 flex justify-between items-center gap-3">
+          <div className="pt-4 border-t-2 border-stone-100 flex justify-between items-center gap-3">
             <button
               type="button"
               onClick={onSkip}
-              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800/60 hover:bg-slate-800 border border-slate-700 transition"
+              className="px-4 py-2.5 rounded-full text-xs font-semibold text-stone-500 hover:text-stone-900 bg-[#FAF8F5] border border-stone-200 transition"
             >
               Skip this week
             </button>
@@ -313,14 +313,14 @@ export function WeeklyCheckInModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition"
+                className="px-4 py-2.5 rounded-full text-xs font-semibold text-stone-500 hover:text-stone-900 transition"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-900/50 transition disabled:opacity-50"
+                className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#D95338] hover:bg-[#C2432B] shadow-md transition disabled:opacity-50"
               >
                 {isSubmitting ? 'Saving...' : 'Save Check-In'}
               </button>

@@ -83,17 +83,17 @@ export default function ReturnLadderCard({
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-xl">
+    <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-7 shadow-xl text-stone-900">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-sky-500/10 text-sky-400 border border-sky-500/20">
+            <span className="badge-modify">
               Return-to-Sport Ladder
             </span>
-            <span className="text-[11px] text-slate-500">REHAB-14</span>
+            <span className="text-[10px] font-mono font-bold text-stone-400">REHAB-14</span>
           </div>
-          <h3 className="text-lg font-bold text-white">
+          <h3 className="text-xl font-extrabold text-stone-900 tracking-tight">
             Functional Milestones
           </h3>
         </div>
@@ -102,20 +102,20 @@ export default function ReturnLadderCard({
           <button
             type="button"
             onClick={() => setShowAddModal(true)}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-sky-600 hover:bg-sky-500 transition shadow-lg shadow-sky-600/20 self-start sm:self-auto"
+            className="px-5 py-2.5 rounded-full text-xs font-bold text-white bg-stone-900 hover:bg-stone-800 transition shadow-sm self-start sm:self-auto"
           >
             + Add Return Stage
           </button>
         )}
       </div>
 
-      <p className="text-xs text-slate-400 leading-relaxed mb-6">
+      <p className="text-xs sm:text-sm text-stone-600 leading-relaxed mb-6">
         Milestones and unlock criteria are entered by you or your clinician. The system strictly never invents return criteria. Each stage unlocks only upon explicit confirmation.
       </p>
 
       {/* Stages List */}
       {stages.length === 0 ? (
-        <div className="text-center py-8 px-4 rounded-2xl bg-slate-800/40 border border-slate-800 text-xs text-slate-500">
+        <div className="text-center py-8 px-4 rounded-2xl bg-[#FAF8F5] border-2 border-dashed border-stone-200 text-xs text-stone-500">
           No return stages recorded yet. Click &quot;Add Return Stage&quot; to define your progression ladder.
         </div>
       ) : (
@@ -125,30 +125,30 @@ export default function ReturnLadderCard({
             return (
               <div
                 key={stg.id || idx}
-                className={`p-5 rounded-2xl border transition ${
+                className={`p-5 rounded-2xl border-2 transition ${
                   isConfirmed
-                    ? 'bg-emerald-950/20 border-emerald-500/30'
-                    : 'bg-slate-800/50 border-slate-700/60'
+                    ? 'bg-emerald-50/60 border-emerald-300'
+                    : 'bg-[#FAF8F5] border-stone-200'
                 }`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
                   <div className="flex items-center gap-2.5">
                     <span
-                      className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+                      className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold ${
                         isConfirmed
-                          ? 'bg-emerald-500 text-white'
-                          : 'bg-slate-700 text-slate-300'
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-stone-200 text-stone-800'
                       }`}
                     >
                       {stg.position || idx + 1}
                     </span>
                     <div>
-                      <h4 className="text-sm font-semibold text-white">
+                      <h4 className="text-sm font-extrabold text-stone-900">
                         {stg.name}
                       </h4>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-stone-500">
                         Entered by:{' '}
-                        <strong className="text-slate-300">
+                        <strong className="text-stone-700">
                           {stg.enteredBy === 'clinician_via_user'
                             ? 'Clinician Prescription'
                             : 'User Functional Goal'}
@@ -158,7 +158,7 @@ export default function ReturnLadderCard({
                   </div>
 
                   {isConfirmed ? (
-                    <span className="px-3 py-1 rounded-full text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 self-start sm:self-auto">
+                    <span className="badge-allow self-start sm:self-auto">
                       ✓ Confirmed on {stg.confirmedAt.slice(0, 10)}
                     </span>
                   ) : (
@@ -166,7 +166,7 @@ export default function ReturnLadderCard({
                       type="button"
                       disabled={confirmingId === stg.id}
                       onClick={() => handleConfirm(stg.id)}
-                      className="px-4 py-1.5 rounded-xl text-xs font-semibold text-white bg-slate-700 hover:bg-emerald-600 disabled:opacity-50 transition self-start sm:self-auto"
+                      className="px-4 py-1.5 rounded-full text-xs font-bold text-white bg-[#D95338] hover:bg-[#C2432B] disabled:opacity-50 transition shadow-sm self-start sm:self-auto"
                     >
                       {confirmingId === stg.id ? 'Confirming...' : 'Confirm Stage Met'}
                     </button>
@@ -176,8 +176,8 @@ export default function ReturnLadderCard({
                 {/* Criteria checklist */}
                 <div className="space-y-1.5 pl-9">
                   {(stg.criteria || []).map((crit, cIdx) => (
-                    <div key={cIdx} className="flex items-start gap-2 text-xs text-slate-300">
-                      <span className={isConfirmed ? 'text-emerald-400 font-bold' : 'text-slate-500'}>
+                    <div key={cIdx} className="flex items-start gap-2 text-xs text-stone-700">
+                      <span className={isConfirmed ? 'text-emerald-600 font-bold' : 'text-stone-400'}>
                         {isConfirmed ? '✓' : '○'}
                       </span>
                       <span>{crit.label}</span>
@@ -193,28 +193,28 @@ export default function ReturnLadderCard({
       {/* Add Stage Modal */}
       {showAddModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm animate-fade-in"
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <h3 className="text-base font-bold text-white mb-1">
+          <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-7 max-w-md w-full shadow-2xl relative max-h-[90vh] overflow-y-auto text-stone-900">
+            <h3 className="text-lg font-extrabold text-stone-900 mb-1">
               Add Return Stage
             </h3>
-            <p className="text-xs text-slate-400 mb-4">
+            <p className="text-xs text-stone-500 mb-4">
               Enter functional milestones prescribed by your physio or established for your return.
             </p>
 
             {errorMsg && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs mb-3">
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold mb-3">
                 {errorMsg}
               </div>
             )}
 
             <form onSubmit={handleSaveStage} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  Stage Name <span className="text-rose-400">*</span>
+                <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1.5">
+                  Stage Name <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -223,18 +223,18 @@ export default function ReturnLadderCard({
                   onChange={(e) => setNewStageName(e.target.value)}
                   placeholder="e.g. Bodyweight squats & brisk walking"
                   maxLength={120}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#FAF8F5] border-2 border-stone-200 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-900"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1.5">
                   Entered By
                 </label>
                 <select
                   value={enteredBy}
                   onChange={(e) => setEnteredBy(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#FAF8F5] border-2 border-stone-200 text-stone-900 focus:outline-none focus:border-stone-900"
                 >
                   <option value="user">User</option>
                   <option value="clinician_via_user">Clinician (via user)</option>
@@ -243,14 +243,14 @@ export default function ReturnLadderCard({
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-medium text-slate-300">
-                    Criteria Checklist <span className="text-rose-400">*</span>
+                  <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500">
+                    Criteria Checklist <span className="text-rose-500">*</span>
                   </label>
                   {criteriaList.length < 10 && (
                     <button
                       type="button"
                       onClick={handleAddCriteriaRow}
-                      className="text-[11px] text-sky-400 hover:text-sky-300 font-semibold"
+                      className="text-xs text-[#D95338] hover:underline font-bold"
                     >
                       + Add Item
                     </button>
@@ -267,13 +267,13 @@ export default function ReturnLadderCard({
                         onChange={(e) => handleCriteriaChange(idx, e.target.value)}
                         placeholder={`Criterion #${idx + 1} (e.g. 3x15 pain-free reps)`}
                         maxLength={200}
-                        className="flex-1 px-3 py-2 text-xs rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                        className="flex-1 px-3.5 py-2 text-xs rounded-xl bg-[#FAF8F5] border-2 border-stone-200 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-900"
                       />
                       {criteriaList.length > 1 && (
                         <button
                           type="button"
                           onClick={() => handleRemoveCriteriaRow(idx)}
-                          className="text-slate-500 hover:text-rose-400 p-1 text-sm"
+                          className="text-stone-400 hover:text-rose-600 p-1 text-sm"
                           aria-label="Remove criterion"
                         >
                           ✕
@@ -289,14 +289,14 @@ export default function ReturnLadderCard({
                   type="button"
                   onClick={() => setShowAddModal(false)}
                   disabled={isSubmitting}
-                  className="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition"
+                  className="px-4 py-2.5 rounded-full text-xs font-semibold text-stone-500 hover:text-stone-900 transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-sky-600 hover:bg-sky-500 disabled:opacity-50 transition shadow-lg shadow-sky-600/20"
+                  className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#D95338] hover:bg-[#C2432B] disabled:opacity-50 transition shadow-md"
                 >
                   {isSubmitting ? 'Saving Stage...' : 'Save Stage'}
                 </button>

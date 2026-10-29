@@ -52,25 +52,25 @@ export function PhotoTimeline({
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-6">
+    <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-7 shadow-xl space-y-6 text-stone-900">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">
+          <span className="text-[10px] font-mono font-bold text-[#D95338] uppercase tracking-widest">
             Private Gallery
           </span>
-          <h2 className="text-xl font-bold text-white">Progress Photo Timeline</h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <h2 className="text-xl font-extrabold text-stone-900 tracking-tight">Progress Photo Timeline</h2>
+          <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
             Encrypted private storage. Select any 2 weeks to compare alignment and posture.
           </p>
         </div>
 
-        <div className="flex gap-2.5">
+        <div className="flex flex-wrap gap-2.5">
           {selectedWeeks.length === 2 && (
             <button
               type="button"
               onClick={handleLaunchCompare}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-900/40 transition flex items-center gap-1.5"
+              className="px-5 py-2.5 rounded-full text-xs font-bold text-white bg-[#D95338] hover:bg-[#C2432B] shadow-md shadow-[#D95338]/20 transition flex items-center gap-1.5"
             >
               🔍 Compare ({selectedWeeks[0]} vs {selectedWeeks[1]})
             </button>
@@ -80,7 +80,7 @@ export function PhotoTimeline({
             <button
               type="button"
               onClick={() => onAddPhoto(new Date().toISOString().slice(0, 10))}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition"
+              className="px-5 py-2.5 rounded-full text-xs font-bold text-stone-800 bg-stone-100 hover:bg-stone-200 border border-stone-300 transition"
             >
               + Add Photos
             </button>
@@ -90,9 +90,9 @@ export function PhotoTimeline({
 
       {/* Timeline List */}
       {sortedWeeks.length === 0 ? (
-        <div className="text-center py-12 border-2 border-dashed border-slate-800 rounded-2xl">
-          <p className="text-sm text-slate-400 font-medium">No progress photos recorded yet.</p>
-          <p className="text-xs text-slate-500 mt-1">Take front, side, and back photos to track your journey privately.</p>
+        <div className="text-center py-12 border-2 border-dashed border-stone-200 rounded-2xl bg-[#FAF8F5]">
+          <p className="text-sm text-stone-700 font-bold">No progress photos recorded yet.</p>
+          <p className="text-xs text-stone-500 mt-1">Take front, side, and back photos to track your journey privately.</p>
         </div>
       ) : (
         <div className="space-y-6">
@@ -103,10 +103,10 @@ export function PhotoTimeline({
             return (
               <div
                 key={week}
-                className={`border rounded-2xl p-4 transition ${
+                className={`border-2 rounded-2xl p-5 transition ${
                   isSelected
-                    ? 'bg-slate-800/80 border-emerald-500/50 shadow-lg shadow-emerald-950/40'
-                    : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+                    ? 'bg-stone-50 border-stone-900 shadow-md'
+                    : 'bg-[#FAF8F5] border-stone-200 hover:border-stone-300'
                 }`}
               >
                 {/* Week Header */}
@@ -115,22 +115,22 @@ export function PhotoTimeline({
                     <button
                       type="button"
                       onClick={() => toggleWeekSelection(week)}
-                      className={`text-xs px-2.5 py-1 rounded-lg border font-semibold transition ${
+                      className={`text-xs px-3 py-1.5 rounded-full border font-bold transition ${
                         isSelected
-                          ? 'bg-emerald-600 border-emerald-400 text-white'
-                          : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
+                          ? 'bg-stone-900 border-stone-900 text-white'
+                          : 'bg-white border-stone-300 text-stone-700 hover:bg-stone-100'
                       }`}
                     >
                       {isSelected ? '✓ Selected for Compare' : 'Select to Compare'}
                     </button>
-                    <span className="text-sm font-bold text-white">Week of {week}</span>
+                    <span className="text-sm font-extrabold text-stone-900">Week of {week}</span>
                   </div>
 
                   {onDeleteWeek && (
                     <button
                       type="button"
                       onClick={() => onDeleteWeek(week)}
-                      className="text-[11px] text-slate-500 hover:text-rose-400 transition"
+                      className="text-xs font-bold text-stone-400 hover:text-rose-600 transition"
                       title="Delete all photos for this week"
                     >
                       Delete Week
@@ -146,29 +146,29 @@ export function PhotoTimeline({
                     return (
                       <div
                         key={angle}
-                        className="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col items-center justify-center min-h-[140px] relative group"
+                        className="bg-white border border-stone-200 rounded-xl p-3 flex flex-col items-center justify-center min-h-[140px] relative group"
                       >
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 mb-1.5">
                           {angle}
                         </span>
 
                         {photo ? (
                           <div className="flex flex-col items-center gap-1.5">
-                            <div className="w-16 h-20 bg-emerald-950/30 border border-emerald-500/30 rounded-lg flex items-center justify-center text-emerald-400 text-xs font-semibold">
+                            <div className="w-16 h-20 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-center text-emerald-800 text-xs font-bold">
                               📷 Ready
                             </div>
                             {onDeletePhoto && (
                               <button
                                 type="button"
                                 onClick={() => onDeletePhoto(photo.id)}
-                                className="text-[10px] text-slate-500 hover:text-rose-400"
+                                className="text-[10px] font-bold text-stone-400 hover:text-rose-600"
                               >
                                 Delete
                               </button>
                             )}
                           </div>
                         ) : (
-                          <span className="text-[11px] text-slate-600 italic">Empty</span>
+                          <span className="text-xs text-stone-400 italic">Empty</span>
                         )}
                       </div>
                     );

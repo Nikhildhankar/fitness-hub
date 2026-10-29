@@ -13,6 +13,7 @@ import { getUserKey } from '../crypto/user-keys.js';
 import { encryptEnvelope, decryptEnvelope } from '../crypto/envelope.js';
 import { createSession } from '../auth/sessions.js';
 import { requireAuth, setSessionCookie } from '../middleware/auth.js';
+import { requireReauth } from '../middleware/reauth.js';
 
 export const totpRouter = Router();
 
@@ -169,7 +170,7 @@ totpRouter.post('/verify', async (req, res, next) => {
 
     // Successful 2FA verification: issue session and cookie
     const { sessionToken, csrfToken } = await createSession(db, user.id, req);
-    setSessionCookie(res, sessionToken);
+    setSessionCookie(res, sessionToken, csrfToken);
 
     return res.status(200).json({
       code: 'AUTHENTICATED',
@@ -186,8 +187,8 @@ totpRouter.post('/verify', async (req, res, next) => {
   }
 });
 
-// POST /api/v1/totp/disable
-totpRouter.post('/disable', requireAuth, async (req, res, next) => {
+// POST /api/v1/totp/disable — SECURITY S-18: requires recent re-auth
+totpRouter.post('/disable', requireAuth, requireReauth(10), async (req, res, next) => {
   try {
     const parsed = disableSchema.safeParse(req.body);
     if (!parsed.success) {

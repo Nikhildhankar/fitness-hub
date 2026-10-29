@@ -1,4 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
+import { useRouter } from '../../router/Router.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { useToast } from '../../context/ToastContext.jsx';
+import { evaluateExerciseSafety } from '../../data/exerciseLibraryData.js';
 import { FastSetLogger } from '../FastSetLogger.jsx';
 import { RestTimer } from '../RestTimer.jsx';
 import { PlateCalculator } from '../PlateCalculator.jsx';
@@ -9,128 +13,341 @@ export default function TodayWorkoutView({
   onOpenRehabLogger,
   onUpdateInjury,
 }) {
-  const [selectedExercise, setSelectedExercise] = useState('Back squat');
+  const { user } = useAuth();
+  const activeInjuries = user?.activeInjuries || [];
+
+  const [activeWorkout, setActiveWorkout] = useState(() => {
+    try {
+      if (user?.id) {
+        const stored = localStorage.getItem(`fh_${user.id}_active_workout`);
+        if (stored) return JSON.parse(stored);
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  });
+
+  // Sync active workout whenever authenticated user ID changes
+  React.useEffect(() => {
+    try {
+      if (user?.id) {
+        const stored = localStorage.getItem(`fh_${user.id}_active_workout`);
+        if (stored) {
+          setActiveWorkout(JSON.parse(stored));
+        } else {
+          setActiveWorkout(null);
+        }
+      } else {
+        setActiveWorkout(null);
+      }
+    } catch {
+      setActiveWorkout(null);
+    }
+  }, [user?.id]);
+
+  // Base fallback exercises if user has not loaded a custom routine
+  const baseExercises = useMemo(() => {
+    if (activeWorkout?.exercises?.length) {
+      return activeWorkout.exercises;
+    }
+
+    // Adapt base routine to user's reported injuries
+    const hasKnee = activeInjuries.some((i) => (i.area || '').includes('knee'));
+    const hasShoulder = activeInjuries.some((i) => (i.area || '').includes('shoulder'));
+    const hasBack = activeInjuries.some((i) => (i.area || '').includes('lumbar') || (i.area || '').includes('back'));
+
+    if (hasShoulder) {
+      return [
+        { name: 'Overhead barbell press', pattern: 'Vertical Push' },
+        { name: 'Incline Dumbbell Press (30°)', pattern: 'Horizontal Push' },
+        { name: 'Chest-Supported Dumbbell Row', pattern: 'Horizontal Pull' },
+        { name: 'Cable Lateral Raise', pattern: 'Isolation' },
+        { name: 'Scapular Wall Slide with Roller', pattern: 'Rehab' },
+      ];
+    }
+
+    if (hasBack) {
+      return [
+        { name: 'Conventional Barbell Deadlift', pattern: 'Hinge' },
+        { name: 'Trap Bar Deadlift (High Handles)', pattern: 'Hinge' },
+        { name: 'Standard Push-Up', pattern: 'Horizontal Push' },
+        { name: 'Seated Cable Row', pattern: 'Horizontal Pull' },
+        { name: 'Bird-Dog Spinal Hold', pattern: 'Core / Rehab' },
+      ];
+    }
+
+    if (hasKnee) {
+      return [
+        { name: 'Walking lunge', pattern: 'Lunge' },
+        { name: 'Barbell Back Squat', pattern: 'Squat' },
+        { name: 'Leg Extension', pattern: 'Quad Isolation' },
+        { name: 'Glute bridge', pattern: 'Hip Extension' },
+        { name: 'Romanian deadlift', pattern: 'Hinge' },
+      ];
+    }
+
+    // Clean baseline balanced session
+    return [
+      { name: 'Barbell Flat Bench Press', pattern: 'Horizontal Push' },
+      { name: 'Romanian Deadlift (Barbell)', pattern: 'Hinge' },
+      { name: 'Chest-Supported Dumbbell Row', pattern: 'Horizontal Pull' },
+      { name: 'Box Squat (Neutral Stance)', pattern: 'Squat' },
+      { name: 'RKC Hardstyle Plank', pattern: 'Core' },
+    ];
+  }, [activeWorkout, activeInjuries]);
+
+  // Dynamically evaluate all exercises against actual active injuries
+  const exercises = useMemo(() => {
+    return baseExercises.map((e) => {
+      const safety = evaluateExerciseSafety(e, activeInjuries);
+      return {
+        ...e,
+        name: e.name,
+        note: safety.reason,
+        status: safety.status,
+        tagClass: safety.badgeClass || (safety.status === 'SKIP' ? 'badge-skip' : safety.status === 'MODIFY' ? 'badge-modify' : 'badge-allow'),
+      };
+    });
+  }, [baseExercises, activeInjuries]);
+
+  const { navigate } = useRouter();
+  const { showToast } = useToast();
+
+  const [selectedExercise, setSelectedExercise] = useState(() => {
+    if (exercises.length > 0) return exercises[0].name;
+    return 'Barbell Flat Bench Press';
+  });
+
   const [loggedSets, setLoggedSets] = useState([
-    { id: '1', setNumber: 1, weightKg: 60, reps: 10, rpe: 7, isWarmup: true },
-    { id: '2', setNumber: 2, weightKg: 80, reps: 8, rpe: 8, isWarmup: false },
+    { id: '1', exerciseName: 'Barbell Flat Bench Press', setNumber: 1, weightKg: 60, reps: 10, rpe: 7, isWarmup: true },
+    { id: '2', exerciseName: 'Barbell Flat Bench Press', setNumber: 2, weightKg: 80, reps: 8, rpe: 8, isWarmup: false },
   ]);
 
-  const exercises = [
-    {
-      name: 'Walking lunge',
-      note: 'Loads the knee under bend',
-      status: 'SKIP',
-      tagClass: 'badge-skip',
-    },
-    {
-      name: 'Back squat',
-      note: 'Box squat instead',
-      status: 'MODIFY',
-      tagClass: 'badge-modify',
-    },
-    {
-      name: 'Leg curl',
-      note: 'Light and slow',
-      status: 'WARN',
-      tagClass: 'badge-warn',
-    },
-    {
-      name: 'Glute bridge',
-      note: 'Supports the knee',
-      status: 'ALLOW',
-      tagClass: 'badge-allow',
-    },
-    {
-      name: 'Romanian deadlift',
-      note: 'Hinge pattern',
-      status: 'ALLOW',
-      tagClass: 'badge-allow',
-    },
-  ];
+  // Finish session modal state
+  const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
+  const [finishRpe, setFinishRpe] = useState(7.5);
+  const [finishPainScore, setFinishPainScore] = useState(0);
+  const [finishNotes, setFinishNotes] = useState('');
+  const [isSubmittingFinish, setIsSubmittingFinish] = useState(false);
+
+  // Compute session metrics
+  const sessionMetrics = useMemo(() => {
+    const totalVolume = loggedSets.reduce((acc, s) => acc + (Number(s.weightKg) || 0) * (Number(s.reps) || 0), 0);
+    const totalReps = loggedSets.reduce((acc, s) => acc + (Number(s.reps) || 0), 0);
+    return { totalVolume, totalReps, totalSets: loggedSets.length };
+  }, [loggedSets]);
 
   const handleLogSet = (newSet) => {
     setLoggedSets((prev) => [
       ...prev,
       {
         id: String(Date.now()),
+        exerciseName: selectedExercise,
         setNumber: prev.length + 1,
         ...newSet,
       },
     ]);
   };
 
+  const handleSwapExercise = (index, replacementName) => {
+    const updated = [...baseExercises];
+    updated[index] = { ...updated[index], name: replacementName };
+    if (activeWorkout) {
+      const newWorkout = { ...activeWorkout, exercises: updated };
+      setActiveWorkout(newWorkout);
+      if (user?.id) {
+        localStorage.setItem(`fh_${user.id}_active_workout`, JSON.stringify(newWorkout));
+      }
+    }
+    setSelectedExercise(replacementName);
+  };
+
+  const handleCompleteWorkout = async () => {
+    setIsSubmittingFinish(true);
+    const sessionName = activeWorkout?.name || 'Daily Injury-Aware Training';
+    const duration = activeWorkout?.durationMinutes || 40;
+
+    const completedSession = {
+      id: `sess-hist-${Date.now()}`,
+      name: sessionName,
+      localDate: new Date().toISOString().slice(0, 10),
+      startedAt: new Date(Date.now() - duration * 60000).toISOString(),
+      finishedAt: new Date().toISOString(),
+      durationMinutes: duration,
+      status: 'completed',
+      perceivedEffort: finishRpe,
+      painReported: finishPainScore > 0,
+      painScore: finishPainScore,
+      painRegion: finishPainScore > 0 ? (activeInjuries[0]?.name || 'Targeted Joint') : null,
+      totalVolumeKg: sessionMetrics.totalVolume,
+      totalSets: sessionMetrics.totalSets,
+      totalReps: sessionMetrics.totalReps,
+      notes: finishNotes.trim() || undefined,
+      sets: loggedSets.map((s, idx) => ({
+        exerciseName: s.exerciseName || selectedExercise,
+        setIndex: idx + 1,
+        isWarmup: Boolean(s.isWarmup),
+        weightKg: Number(s.weightKg) || 0,
+        reps: Number(s.reps) || 0,
+        rpe: Number(s.rpe) || finishRpe,
+      })),
+    };
+
+    // 1. Persist to per-user local activity history (never global shared key)
+    if (user?.id) {
+      try {
+        const historyKey = `fh_${user.id}_workout_history`;
+        const existingRaw = localStorage.getItem(historyKey);
+        const existing = existingRaw ? JSON.parse(existingRaw) : [];
+        localStorage.setItem(historyKey, JSON.stringify([completedSession, ...existing]));
+      } catch (e) {
+        console.warn('Could not write to localStorage:', e);
+      }
+    }
+
+    // 2. Post to backend API if available
+    try {
+      await fetch('/api/v1/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': `finish-${completedSession.id}` },
+        credentials: 'include',
+        body: JSON.stringify({
+          clientId: crypto.randomUUID(),
+          localDate: completedSession.localDate,
+          perceivedEffort: finishRpe,
+        }),
+      });
+    } catch {
+      // Saved in offline ledger
+    }
+
+    setIsSubmittingFinish(false);
+    setIsFinishModalOpen(false);
+    showToast('✓ Workout session saved to Activity Ledger!');
+    navigate('/history');
+  };
+
   return (
     <div className="max-w-2xl mx-auto space-y-6 pb-28">
-      {/* Header Info */}
-      <div className="flex justify-between items-center text-xs font-mono font-bold tracking-widest text-stone-500 uppercase">
-        <span>Today · Lower Body</span>
-        <span>42 min</span>
+      {/* Editorial Headline */}
+      <div className="space-y-1">
+        <div className="flex justify-between items-center text-[11px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
+          <span>Active Session · {activeWorkout?.name || 'Daily Injury-Aware Training'}</span>
+          <span>{activeWorkout?.durationMinutes || 40} min</span>
+        </div>
+        <h1 className="text-4xl sm:text-5xl font-extrabold text-stone-900 tracking-tight leading-tight">
+          Train around it. <span className="text-[#D95338]">Today.</span>
+        </h1>
+        <p className="text-xs sm:text-sm text-stone-600">
+          Your active sore spots dynamically steer this routine in real-time. Risky movements are modified or skipped automatically.
+        </p>
       </div>
 
-      <h1 className="text-4xl font-extrabold text-stone-900 tracking-tight">
-        Train around it.
-      </h1>
-
-      {/* Injury Notice Banner (Page 5) */}
-      <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-orange-100/70 border border-orange-200 text-stone-900 shadow-sm">
-        <div className="flex items-center space-x-2.5">
-          <span className="w-5 h-5 rounded-full bg-[#D95338] text-white flex items-center justify-center font-bold text-xs">
-            !
-          </span>
-          <span className="text-xs sm:text-sm font-semibold">
-            Right knee · recovering · sev 4
-          </span>
+      {/* Signature Workout Card Preview */}
+      <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-7 shadow-2xl relative space-y-5">
+        {/* Card Header info */}
+        <div className="flex justify-between items-center text-xs font-mono font-bold uppercase tracking-wider text-stone-500 pb-3 border-b border-stone-100">
+          <span>Today · {activeWorkout?.name || 'Personalized Routine'}</span>
+          <span>{activeWorkout?.durationMinutes || 40} min</span>
         </div>
-        <button
-          onClick={onUpdateInjury}
-          className="text-xs font-bold text-[#D95338] hover:text-[#C2432B] underline underline-offset-2 transition"
-        >
-          Update
-        </button>
-      </div>
 
-      {/* Dark Rehab Block Card (Page 5) */}
-      <div
-        onClick={onOpenRehabLogger}
-        className="cursor-pointer bg-stone-950 hover:bg-stone-900 transition text-white rounded-2xl p-4 sm:p-5 flex items-center justify-between shadow-md"
-      >
-        <div>
-          <div className="font-bold text-sm sm:text-base">Rehab block · Phase 2</div>
-          <div className="text-xs text-stone-400">Before your main lifts</div>
-        </div>
-        <div className="flex items-center space-x-3">
-          <span className="text-xs font-mono font-semibold text-stone-300">8 min</span>
-          <span className="text-xs px-2.5 py-1 rounded-full bg-stone-800 text-stone-200 font-medium">Start →</span>
-        </div>
-      </div>
-
-      {/* Exercise Rows with Skip Engine Tags (Page 5) */}
-      <div className="bg-white border border-stone-200 rounded-2xl divide-y divide-stone-100 shadow-sm overflow-hidden">
-        {exercises.map((ex, idx) => (
-          <div
-            key={idx}
-            onClick={() => setSelectedExercise(ex.name)}
-            className={`p-4 sm:p-5 flex items-center justify-between cursor-pointer transition ${
-              selectedExercise === ex.name ? 'bg-stone-50' : 'hover:bg-stone-50/60'
-            }`}
-          >
-            <div>
-              <div className="font-bold text-stone-900 text-sm sm:text-base">{ex.name}</div>
-              <div className="text-xs text-stone-500 mt-0.5">{ex.note}</div>
+        {/* Dynamic Injury Notice Banner */}
+        {activeInjuries.length === 0 ? (
+          <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200/90 text-emerald-900 text-xs font-medium shadow-sm">
+            <div className="flex items-center space-x-2.5">
+              <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
+                ✓
+              </span>
+              <span className="font-semibold text-emerald-950">
+                Full Clearance · Zero Active Sore Spots Reported
+              </span>
             </div>
-            <span className={ex.tagClass}>{ex.status}</span>
+            <button
+              onClick={onUpdateInjury}
+              className="text-xs font-bold text-emerald-800 hover:text-emerald-950 underline underline-offset-2 transition"
+            >
+              + Log Sore Spot
+            </button>
           </div>
-        ))}
+        ) : (
+          <div className="space-y-2">
+            {activeInjuries.map((inj) => (
+              <div
+                key={inj.id || inj.area}
+                className="flex items-center justify-between px-4 py-3 rounded-2xl bg-orange-50 border border-orange-200/90 text-orange-900 text-xs font-medium shadow-sm"
+              >
+                <div className="flex items-center space-x-2.5">
+                  <span className="w-5 h-5 rounded-full bg-[#D95338] text-white flex items-center justify-center font-bold text-xs">
+                    !
+                  </span>
+                  <span className="font-semibold text-stone-900">
+                    {inj.name || inj.area} · {inj.status || 'active'} · severity {inj.severity ?? 4}/10
+                  </span>
+                </div>
+                <button
+                  onClick={onUpdateInjury}
+                  className="text-xs font-bold text-[#D95338] hover:text-[#C2432B] underline underline-offset-2 transition"
+                >
+                  Update
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Exercise list with skip tags */}
+        <div className="divide-y divide-stone-100">
+          {exercises.map((ex, idx) => (
+            <div
+              key={idx}
+              onClick={() => setSelectedExercise(ex.name)}
+              className={`py-3.5 px-3 flex items-center justify-between rounded-xl cursor-pointer transition ${
+                selectedExercise === ex.name ? 'bg-stone-100/80 font-bold' : 'hover:bg-stone-50'
+              }`}
+            >
+              <div>
+                <div className="font-extrabold text-stone-900 text-sm sm:text-base flex items-center gap-2">
+                  <span>{ex.name}</span>
+                  {selectedExercise === ex.name && (
+                    <span className="text-[10px] font-mono text-[#D95338] uppercase">Selected</span>
+                  )}
+                </div>
+                <div className="text-xs text-stone-500 mt-0.5">{ex.note}</div>
+              </div>
+              <span className={ex.tagClass}>{ex.status}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Dark Rehab Block Card */}
+        <div
+          onClick={onOpenRehabLogger}
+          className="cursor-pointer bg-stone-950 hover:bg-stone-900 transition text-white rounded-[20px] p-4 sm:p-5 flex items-center justify-between shadow-lg"
+        >
+          <div>
+            <div className="font-extrabold text-sm sm:text-base">Rehab block · Phase 2</div>
+            <div className="text-xs text-stone-400">Before your main lifts · 3 targeted exercises</div>
+          </div>
+          <div className="flex items-center space-x-3">
+            <span className="text-xs font-mono font-bold text-stone-300">8 min</span>
+            <span className="text-xs px-3 py-1.5 rounded-full bg-stone-800 hover:bg-stone-700 text-white font-bold transition">
+              Start Rehab →
+            </span>
+          </div>
+        </div>
       </div>
 
-      {/* Active Exercise Fast Logger Drawer / Accordion */}
-      <div className="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm space-y-4">
-        <div className="flex justify-between items-center pb-2 border-b border-stone-100">
+      {/* Active Exercise Fast Logger Card */}
+      <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 shadow-sm space-y-4">
+        <div className="flex justify-between items-center pb-3 border-b border-stone-100">
           <div>
-            <h3 className="text-sm font-bold text-stone-900">{selectedExercise}</h3>
-            <p className="text-xs text-stone-500">Log sets with previous weight prefilled</p>
+            <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
+              Current Movement
+            </span>
+            <h3 className="text-lg font-extrabold text-stone-900">{selectedExercise}</h3>
           </div>
-          <span className="text-xs px-2 py-0.5 rounded bg-stone-100 text-stone-700 font-mono">
+          <span className="text-xs px-3 py-1 rounded-full bg-stone-100 text-stone-800 font-mono font-bold border border-stone-200">
             {loggedSets.length} sets logged
           </span>
         </div>
@@ -165,6 +382,24 @@ export default function TodayWorkoutView({
             </table>
           </div>
         )}
+
+        {/* Finish Workout CTA Card */}
+        <div className="pt-4 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-xs text-stone-500 font-mono">
+            <span>{sessionMetrics.totalSets} sets logged</span>
+            <span className="mx-1.5">•</span>
+            <span className="font-bold text-stone-900">{sessionMetrics.totalVolume.toLocaleString()} kg total volume</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsFinishModalOpen(true)}
+            className="px-6 py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white font-extrabold text-xs sm:text-sm transition shadow-md flex items-center justify-center space-x-2"
+          >
+            <span>✓</span>
+            <span>Finish & Record Workout →</span>
+          </button>
+        </div>
       </div>
 
       {/* Side Tools Collapsible */}
@@ -172,6 +407,131 @@ export default function TodayWorkoutView({
         <RestTimer initialSeconds={90} />
         <PlateCalculator initialWeight={80} />
       </div>
+
+      {/* Finish Session Confirmation Modal */}
+      {isFinishModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
+          <div className="bg-white rounded-[28px] border-2 border-stone-900 max-w-lg w-full p-6 sm:p-7 space-y-5 shadow-2xl animate-scaleUp">
+            <div className="flex justify-between items-start border-b border-stone-100 pb-3">
+              <div>
+                <span className="text-[10px] font-mono font-bold uppercase text-[#D95338] tracking-wider">
+                  Session Wrap-Up
+                </span>
+                <h3 className="text-xl font-extrabold text-stone-900 mt-0.5">
+                  Complete & Save Workout
+                </h3>
+              </div>
+              <button
+                onClick={() => setIsFinishModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-stone-100 text-stone-500 hover:text-stone-900 font-bold flex items-center justify-center text-sm"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Quick Metrics Recap */}
+            <div className="grid grid-cols-3 gap-3 text-center">
+              <div className="p-3 rounded-xl bg-stone-50 border border-stone-200">
+                <div className="text-[10px] font-mono text-stone-400 uppercase font-bold">Total Sets</div>
+                <div className="text-lg font-black text-stone-900">{sessionMetrics.totalSets}</div>
+              </div>
+              <div className="p-3 rounded-xl bg-stone-50 border border-stone-200">
+                <div className="text-[10px] font-mono text-stone-400 uppercase font-bold">Total Volume</div>
+                <div className="text-lg font-black text-[#D95338]">{sessionMetrics.totalVolume.toLocaleString()} kg</div>
+              </div>
+              <div className="p-3 rounded-xl bg-stone-50 border border-stone-200">
+                <div className="text-[10px] font-mono text-stone-400 uppercase font-bold">Duration</div>
+                <div className="text-lg font-black text-stone-900">{activeWorkout?.durationMinutes || 40} min</div>
+              </div>
+            </div>
+
+            {/* Perceived Effort (RPE) */}
+            <div className="space-y-1.5">
+              <div className="flex justify-between items-center text-xs">
+                <label className="font-bold text-stone-700 uppercase tracking-wider text-[11px]">
+                  Perceived Effort (RPE)
+                </label>
+                <span className="font-mono font-extrabold text-stone-900 bg-stone-100 px-2 py-0.5 rounded">
+                  {finishRpe} / 10
+                </span>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="10"
+                step="0.5"
+                value={finishRpe}
+                onChange={(e) => setFinishRpe(parseFloat(e.target.value))}
+                className="w-full accent-[#D95338] cursor-pointer"
+              />
+              <div className="flex justify-between text-[10px] font-mono text-stone-400">
+                <span>1 - Very Light</span>
+                <span>7.5 - Challenging</span>
+                <span>10 - Maximal</span>
+              </div>
+            </div>
+
+            {/* Post-Workout Pain Rating */}
+            <div className="space-y-1.5">
+              <div className="flex justify-between items-center text-xs">
+                <label className="font-bold text-stone-700 uppercase tracking-wider text-[11px]">
+                  Pain / Soreness Sensation Check
+                </label>
+                <span className={`font-mono font-extrabold px-2 py-0.5 rounded ${finishPainScore === 0 ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}>
+                  {finishPainScore === 0 ? '0 / 10 (Pain Free)' : `${finishPainScore} / 10 Sensation`}
+                </span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="10"
+                step="1"
+                value={finishPainScore}
+                onChange={(e) => setFinishPainScore(parseInt(e.target.value, 10))}
+                className="w-full accent-stone-900 cursor-pointer"
+              />
+              <p className="text-[11px] text-stone-400">
+                {finishPainScore === 0
+                  ? '✓ Excellent — No flare-ups or irritation detected.'
+                  : '⚠ Note: Any score >= 3 will automatically advise lighter volume or recovery adjustments.'}
+              </p>
+            </div>
+
+            {/* Reflection Notes */}
+            <div className="space-y-1">
+              <label className="block font-bold text-stone-700 uppercase tracking-wider text-[11px]">
+                Post-Workout Reflection (Optional)
+              </label>
+              <textarea
+                rows={2}
+                value={finishNotes}
+                onChange={(e) => setFinishNotes(e.target.value)}
+                placeholder="e.g., Felt great on incline presses, shoulder was fully stable."
+                className="w-full p-2.5 rounded-xl border border-stone-200 text-xs bg-stone-50 focus:outline-none focus:ring-2 focus:ring-stone-900"
+              />
+            </div>
+
+            {/* Modal Actions */}
+            <div className="pt-2 flex items-center justify-end space-x-3">
+              <button
+                type="button"
+                onClick={() => setIsFinishModalOpen(false)}
+                className="px-4 py-2.5 rounded-full text-xs font-bold text-stone-500 hover:text-stone-900 transition"
+              >
+                Keep Lifting
+              </button>
+              <button
+                type="button"
+                disabled={isSubmittingFinish}
+                onClick={handleCompleteWorkout}
+                className="px-6 py-2.5 rounded-full bg-[#D95338] hover:bg-[#C2432B] text-white font-extrabold text-xs transition shadow-md"
+              >
+                {isSubmittingFinish ? 'Recording...' : 'Save to Activity Ledger →'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Floating Burnt Orange ! Pain Button (Page 5) */}
       <div className="fixed bottom-24 right-5 sm:right-8 z-40">

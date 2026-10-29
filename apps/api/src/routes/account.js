@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { ZipArchive } from 'archiver';
 import { pool } from '../db/db.js';
 import { requireAuth } from '../middleware/auth.js';
+import { requireReauth } from '../middleware/reauth.js';
 import { verifyPassword } from '../auth/password.js';
 import { verifyTotpCode } from '../auth/totp.js';
 import { getUserKey } from '../crypto/user-keys.js';
@@ -330,7 +331,7 @@ export async function generateExportBundle(userId) {
  * Starts a full user data export job (JSON, CSV, photos archive)
  * x-rate-limit: 2/day/user
  */
-router.post(['/export', '/me/export'], requireAuth, async (req, res, next) => {
+router.post(['/export', '/me/export'], requireAuth, requireReauth(10), async (req, res, next) => {
   try {
     const userId = req.user.id;
 
@@ -449,7 +450,7 @@ router.get(['/jobs/:id', '/:id'], requireAuth, async (req, res, next) => {
  * DELETE /api/v1/me
  * Requests account deletion with 7-day grace window
  */
-router.delete(['/', '/me'], requireAuth, async (req, res, next) => {
+router.delete(['/', '/me'], requireAuth, requireReauth(10), async (req, res, next) => {
   try {
     const parsed = deletionRequestSchema.safeParse(req.body);
     if (!parsed.success) {

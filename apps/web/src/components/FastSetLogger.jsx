@@ -50,15 +50,18 @@ export function FastSetLogger({
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 text-slate-100 shadow-lg">
-      <div className="flex justify-between items-center mb-3">
-        <h3 className="font-semibold text-lg text-slate-100">{exerciseName}</h3>
-        <label className="flex items-center space-x-2 text-sm text-slate-400 cursor-pointer">
+    <div className="bg-white border-2 border-stone-900 rounded-[24px] p-5 text-stone-900 shadow-sm">
+      <div className="flex justify-between items-center mb-4">
+        <div>
+          <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">Fast Logger</span>
+          <h3 className="font-extrabold text-base text-stone-900">{exerciseName}</h3>
+        </div>
+        <label className="flex items-center space-x-2 text-xs font-semibold text-stone-600 cursor-pointer bg-stone-100 px-3 py-1.5 rounded-full hover:bg-stone-200 transition">
           <input
             type="checkbox"
             checked={isWarmup}
             onChange={(e) => setIsWarmup(e.target.checked)}
-            className="rounded border-slate-700 bg-slate-800 text-amber-500 focus:ring-0"
+            className="rounded border-stone-400 text-[#D95338] focus:ring-0"
             aria-label="Warmup set toggle"
           />
           <span>Warm-up</span>
@@ -68,28 +71,28 @@ export function FastSetLogger({
       <div className="grid grid-cols-2 gap-4 mb-4">
         {/* Weight Input */}
         <div>
-          <label className="block text-xs font-medium text-slate-400 mb-1">Weight (kg)</label>
-          <div className="flex items-center space-x-1">
+          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Weight (kg)</label>
+          <div className="flex items-center space-x-1.5">
             <button
               type="button"
               onClick={() => setWeightKg((w) => Math.max(0, Math.round((w - 2.5) * 10) / 10))}
-              className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded text-slate-200 font-bold"
+              className="w-9 h-9 flex items-center justify-center bg-stone-100 hover:bg-stone-200 active:bg-stone-300 rounded-xl text-stone-800 font-extrabold transition text-base"
               aria-label="Decrease weight"
             >
-              -
+              −
             </button>
             <input
               type="number"
               step="0.5"
               value={weightKg}
               onChange={(e) => setWeightKg(parseFloat(e.target.value) || 0)}
-              className="w-full text-center py-1.5 bg-slate-800 border border-slate-700 rounded text-slate-100 font-bold focus:outline-none focus:border-emerald-500"
+              className="w-full text-center py-2 bg-stone-50 border border-stone-300 rounded-xl text-stone-900 font-mono font-bold text-base focus:outline-none focus:ring-2 focus:ring-stone-900 focus:bg-white"
               aria-label="Weight in kilograms"
             />
             <button
               type="button"
               onClick={() => setWeightKg((w) => Math.round((w + 2.5) * 10) / 10)}
-              className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded text-slate-200 font-bold"
+              className="w-9 h-9 flex items-center justify-center bg-stone-100 hover:bg-stone-200 active:bg-stone-300 rounded-xl text-stone-800 font-extrabold transition text-base"
               aria-label="Increase weight"
             >
               +
@@ -99,27 +102,27 @@ export function FastSetLogger({
 
         {/* Reps Input */}
         <div>
-          <label className="block text-xs font-medium text-slate-400 mb-1">Reps</label>
-          <div className="flex items-center space-x-1">
+          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Reps</label>
+          <div className="flex items-center space-x-1.5">
             <button
               type="button"
               onClick={() => setReps((r) => Math.max(1, r - 1))}
-              className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded text-slate-200 font-bold"
+              className="w-9 h-9 flex items-center justify-center bg-stone-100 hover:bg-stone-200 active:bg-stone-300 rounded-xl text-stone-800 font-extrabold transition text-base"
               aria-label="Decrease reps"
             >
-              -
+              −
             </button>
             <input
               type="number"
               value={reps}
               onChange={(e) => setReps(parseInt(e.target.value, 10) || 0)}
-              className="w-full text-center py-1.5 bg-slate-800 border border-slate-700 rounded text-slate-100 font-bold focus:outline-none focus:border-emerald-500"
+              className="w-full text-center py-2 bg-stone-50 border border-stone-300 rounded-xl text-stone-900 font-mono font-bold text-base focus:outline-none focus:ring-2 focus:ring-stone-900 focus:bg-white"
               aria-label="Number of reps"
             />
             <button
               type="button"
               onClick={() => setReps((r) => r + 1)}
-              className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded text-slate-200 font-bold"
+              className="w-9 h-9 flex items-center justify-center bg-stone-100 hover:bg-stone-200 active:bg-stone-300 rounded-xl text-stone-800 font-extrabold transition text-base"
               aria-label="Increase reps"
             >
               +
@@ -128,13 +131,13 @@ export function FastSetLogger({
         </div>
       </div>
 
-      <div className="flex space-x-2">
+      <div className="flex flex-col sm:flex-row gap-2 pt-1">
         {previousSet && (
           <button
             type="button"
             onClick={handleRepeatPrevious}
             disabled={disabled}
-            className="flex-1 py-2.5 px-3 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 border border-slate-700 text-slate-200 text-sm font-semibold rounded-lg transition"
+            className="flex-1 py-3 px-4 bg-stone-100 hover:bg-stone-200 active:bg-stone-300 border border-stone-300 text-stone-800 text-xs sm:text-sm font-bold rounded-xl transition"
           >
             Repeat Set ({previousSet.weightKg}kg × {previousSet.reps})
           </button>
@@ -143,9 +146,10 @@ export function FastSetLogger({
           type="button"
           onClick={handleLog}
           disabled={disabled}
-          className="flex-1 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow transition"
+          aria-label="Log Set"
+          className="flex-1 py-3 px-4 bg-[#D95338] hover:bg-[#C2432B] active:bg-[#A6331E] text-white text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-[#D95338]/20 transition"
         >
-          Log Set
+          ✓ Log Set
         </button>
       </div>
     </div>

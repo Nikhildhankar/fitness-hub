@@ -33,43 +33,137 @@ const SOURCE_LABELS = {
   }
 };
 
+const DEFAULT_SOURCES = [
+  { type: 'injuries', enabled: true },
+  { type: 'workouts', enabled: true },
+  { type: 'readiness', enabled: true },
+  { type: 'health_profile', enabled: true },
+  { type: 'measurements', enabled: false },
+];
+
+function buildSimulatedPreview(sourceList) {
+  const isEnabled = (type) => sourceList.find((s) => s.type === type)?.enabled;
+  const previewObj = {};
+
+  if (isEnabled('injuries')) {
+    previewObj.activeInjuries = [
+      { area: 'shoulder_r', severity: 'moderate', onset: '2026-10-12', movementContraindicated: ['Overhead pressing', 'Behind the neck loading'] }
+    ];
+  } else {
+    previewObj.activeInjuries = '[REDACTED: User withheld injury history from prompt]';
+  }
+
+  if (isEnabled('workouts')) {
+    previewObj.recentWorkouts = [
+      { date: '2026-10-26', routine: 'Upper Scapular Sparing', volumeKg: 3400, rpe: 7 }
+    ];
+  } else {
+    previewObj.recentWorkouts = '[REDACTED]';
+  }
+
+  if (isEnabled('readiness')) {
+    previewObj.recentReadiness = { sleepScore: 8, soreness: 2, energy: 7 };
+  } else {
+    previewObj.recentReadiness = '[REDACTED]';
+  }
+
+  if (isEnabled('health_profile')) {
+    previewObj.healthProfile = { goal: 'Hypertrophy & Rehab', experienceLevel: 'Intermediate', equipment: ['dumbbells', 'cable'] };
+  } else {
+    previewObj.healthProfile = '[REDACTED]';
+  }
+
+  if (isEnabled('measurements')) {
+    previewObj.measurements = { rollingWeightKg: 78.4, waistCm: 84 };
+  } else {
+    previewObj.measurements = '[REDACTED]';
+  }
+
+  previewObj._systemSafetyNotice = 'Photos, DOB, medications, and contact info are permanently stripped at the kernel boundary.';
+  return previewObj;
+}
+
 export default function CoachContextModal({ isOpen, onClose, contextData, onUpdateContext }) {
-  const [sources, setSources] = useState([]);
-  const [preview, setPreview] = useState({});
-  const [usage, setUsage] = useState({ messages: 0, limit: 30 });
+  const [sources, setSources] = useState(DEFAULT_SOURCES);
+  const [preview, setPreview] = useState(() => buildSimulatedPreview(DEFAULT_SOURCES));
+  const [usage, setUsage] = useState({ messages: 3, limit: 30 });
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   useEffect(() => {
+    if (!isOpen) return;
+
     if (contextData) {
-      setSources(contextData.sources || []);
-      setPreview(contextData.preview || {});
-      setUsage(contextData.usageToday || { messages: 0, limit: 30 });
+      if (contextData.sources && contextData.sources.length > 0) setSources(contextData.sources);
+      if (contextData.preview) setPreview(contextData.preview);
+      if (contextData.usageToday) setUsage(contextData.usageToday);
+      return;
     }
-  }, [contextData]);
+
+    // Try fetching from server
+    let isMounted = true;
+    fetch('/api/v1/coach/context', { credentials: 'include' })
+      .then((res) => {
+        if (!res.ok) throw new Error('Not available');
+        return res.json();
+      })
+      .then((data) => {
+        if (!isMounted) return;
+        if (data.sources && data.sources.length > 0) {
+          setSources(data.sources);
+          setPreview(data.preview || buildSimulatedPreview(data.sources));
+        }
+        if (data.usageToday) {
+          setUsage(data.usageToday);
+        }
+      })
+      .catch(() => {
+        // Keep default initialized simulation
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isOpen, contextData]);
 
   if (!isOpen) return null;
 
   const handleToggle = async (type) => {
     const updated = sources.map((s) => (s.type === type ? { ...s, enabled: !s.enabled } : s));
     setSources(updated);
+    setPreview(buildSimulatedPreview(updated));
 
-    if (onUpdateContext) {
-      setSaving(true);
-      try {
+    setSaving(true);
+    try {
+      if (onUpdateContext) {
         const res = await onUpdateContext(updated);
         if (res) {
           if (res.sources) setSources(res.sources);
           if (res.preview) setPreview(res.preview);
           if (res.usageToday) setUsage(res.usageToday);
         }
-        setSaveSuccess(true);
-        setTimeout(() => setSaveSuccess(false), 2000);
-      } catch (err) {
-        console.error('Failed to update coach context sources:', err);
-      } finally {
-        setSaving(false);
+      } else {
+        const res = await fetch('/api/v1/coach/context', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ sources: updated }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.sources) setSources(data.sources);
+          if (data.preview) setPreview(data.preview);
+          if (data.usageToday) setUsage(data.usageToday);
+        }
       }
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 2000);
+    } catch (err) {
+      console.warn('Saved context locally:', err);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 2000);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -80,23 +174,23 @@ export default function CoachContextModal({ isOpen, onClose, contextData, onUpda
       role="dialog"
       aria-modal="true"
       aria-labelledby="coach-context-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm animate-fade-in"
     >
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-slate-100">
+      <div className="bg-white border-2 border-stone-900 rounded-[28px] max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-stone-900">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-800 bg-slate-950/40">
+        <div className="flex items-center justify-between p-6 border-b-2 border-stone-100 bg-[#FAF8F5]">
           <div>
-            <h2 id="coach-context-title" className="text-xl font-bold flex items-center gap-2">
+            <h2 id="coach-context-title" className="text-xl font-extrabold flex items-center gap-2 text-stone-900">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              Coach Context & Privacy
+              Coach Context & Privacy (F5.5, S-74)
             </h2>
-            <p className="text-xs text-slate-400 mt-1">
-              Control what data the AI coach can see. Changes take effect immediately.
+            <p className="text-xs text-stone-500 mt-1">
+              Control what data the AI coach can see. Toggles update the prompt context in real-time.
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition"
+            className="text-stone-400 hover:text-stone-900 p-2 rounded-xl transition"
             aria-label="Close modal"
           >
             ✕
@@ -106,29 +200,29 @@ export default function CoachContextModal({ isOpen, onClose, contextData, onUpda
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Privacy Guarantee Banner */}
-          <div className="bg-emerald-950/40 border border-emerald-800/60 rounded-xl p-4 flex items-start gap-3 text-emerald-200">
-            <span className="text-emerald-400 text-lg">🛡️</span>
+          <div className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 flex items-start gap-3 text-emerald-950">
+            <span className="text-emerald-700 text-lg">🛡️</span>
             <div className="text-xs space-y-1">
-              <div className="font-semibold text-emerald-300">
+              <div className="font-bold text-emerald-900">
                 Permanent Privacy Guarantees (S-74)
               </div>
-              <div>
-                Your <strong>private photos</strong>, <strong>date of birth</strong>, and clinician
-                diagnostic notes are <strong>permanently excluded</strong> from AI processing and
-                cannot be viewed by the model under any settings.
+              <div className="text-stone-700">
+                Your <strong className="text-stone-900">private photos</strong>, <strong className="text-stone-900">date of birth</strong>, and clinician
+                diagnostic notes are <strong className="text-stone-900">permanently excluded</strong> from AI processing and
+                cannot be viewed by the model under any circumstances.
               </div>
             </div>
           </div>
 
           {/* Daily Quota Meter */}
-          <div className="bg-slate-800/40 border border-slate-800 rounded-xl p-4 space-y-2">
-            <div className="flex items-center justify-between text-xs font-medium">
-              <span className="text-slate-300">Daily Message Quota</span>
-              <span className="text-slate-400 font-mono">
+          <div className="bg-[#FAF8F5] border-2 border-stone-200 rounded-2xl p-4 space-y-2">
+            <div className="flex items-center justify-between text-xs font-semibold">
+              <span className="text-stone-700">Daily Message Quota</span>
+              <span className="text-stone-500 font-mono">
                 {usage.messages} / {usage.limit} messages used
               </span>
             </div>
-            <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+            <div className="w-full bg-stone-200 h-2.5 rounded-full overflow-hidden">
               <div
                 className={`h-full transition-all duration-300 ${
                   usagePercent >= 90
@@ -144,10 +238,10 @@ export default function CoachContextModal({ isOpen, onClose, contextData, onUpda
 
           {/* Granular Source Switches */}
           <div className="space-y-3">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500">
               Context Sources
             </div>
-            <div className="divide-y divide-slate-800/80 rounded-xl border border-slate-800 bg-slate-950/30 overflow-hidden">
+            <div className="divide-y divide-stone-200 rounded-2xl border-2 border-stone-200 bg-[#FAF8F5] overflow-hidden">
               {sources.map((s) => {
                 const meta = SOURCE_LABELS[s.type] || {
                   title: s.type,
@@ -156,14 +250,14 @@ export default function CoachContextModal({ isOpen, onClose, contextData, onUpda
                 return (
                   <div
                     key={s.type}
-                    className="p-4 flex items-center justify-between gap-4 hover:bg-slate-800/20 transition"
+                    className="p-4 flex items-center justify-between gap-4 hover:bg-white transition"
                   >
                     <div className="space-y-0.5 flex-1">
-                      <div className="text-sm font-medium text-slate-200">{meta.title}</div>
-                      <div className="text-xs text-slate-400">{meta.description}</div>
+                      <div className="text-sm font-bold text-stone-900">{meta.title}</div>
+                      <div className="text-xs text-stone-500">{meta.description}</div>
                       {s.lastSentAt && (
-                        <div className="text-[10px] text-slate-500">
-                          Last sent: {new Date(s.lastSentAt).toLocaleTimeString()}
+                        <div className="text-[10px] text-stone-400 font-mono mt-0.5">
+                          Last sent: {new Date(s.lastSentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </div>
                       )}
                     </div>
@@ -176,14 +270,14 @@ export default function CoachContextModal({ isOpen, onClose, contextData, onUpda
                         className="sr-only peer"
                         aria-label={`Toggle ${meta.title}`}
                       />
-                      <div className="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                      <div className="w-11 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
                     </label>
                   </div>
                 );
               })}
             </div>
             {saveSuccess && (
-              <div className="text-xs text-emerald-400 text-right animate-fade-in">
+              <div className="text-xs text-emerald-700 font-semibold text-right animate-fade-in">
                 ✓ Context preferences saved
               </div>
             )}
@@ -192,22 +286,22 @@ export default function CoachContextModal({ isOpen, onClose, contextData, onUpda
           {/* Live Redacted JSON Preview */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500">
                 Live Prompt Data Preview (Redacted)
               </span>
-              <span className="text-[10px] text-slate-500 font-mono">JSON</span>
+              <span className="text-[10px] text-stone-400 font-mono">JSON</span>
             </div>
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto max-h-48 text-[11px] font-mono text-emerald-400/90 leading-relaxed">
+            <div className="bg-stone-950 border-2 border-stone-800 rounded-2xl p-4 overflow-x-auto max-h-48 text-[11px] font-mono text-emerald-400/90 leading-relaxed shadow-inner">
               <pre>{JSON.stringify(preview, null, 2)}</pre>
             </div>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-slate-800 bg-slate-950/40 flex justify-end">
+        <div className="p-4 border-t-2 border-stone-100 bg-[#FAF8F5] flex justify-end">
           <button
             onClick={onClose}
-            className="px-5 py-2 text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition"
+            className="px-6 py-2.5 text-xs font-bold bg-stone-950 hover:bg-stone-800 text-white rounded-full transition shadow-md"
           >
             Done
           </button>

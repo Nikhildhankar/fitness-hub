@@ -50,9 +50,10 @@ const envSchema = z.object({
     .default('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'),
 
   // AI Configuration & Safeguards (S-40, S-45, S-75)
-  AI_PROVIDER: z.enum(['mock', 'openai', 'anthropic', 'gemini']).default('mock'),
+  AI_PROVIDER: z.enum(['mock', 'openai', 'anthropic', 'gemini', 'groq', 'openrouter', 'custom']).default('mock'),
   AI_API_KEY: z.string().default(''),
   AI_MODEL: z.string().default('gpt-4o'),
+  AI_CUSTOM_BASE_URL: z.string().default(''),
   AI_DAILY_USER_MESSAGE_LIMIT: z.coerce.number().default(30),
   AI_MONTHLY_TOKEN_BUDGET: z.coerce.number().default(10000000),
   AI_TIMEOUT_MS: z.coerce.number().default(30000)

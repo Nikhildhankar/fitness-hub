@@ -48,25 +48,25 @@ export default function ClinicianProtocolModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="clinician-protocol-title"
     >
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-8 max-w-lg w-full shadow-2xl relative max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span className="badge-allow text-[10px]">
               Inviolable Protocol
             </span>
-            <h3 id="clinician-protocol-title" className="text-lg font-bold text-white mt-1">
+            <h3 id="clinician-protocol-title" className="text-xl font-extrabold text-stone-900 mt-1.5">
               Add Clinician-Prescribed Protocol
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white transition p-1"
+            className="text-stone-400 hover:text-stone-900 transition p-1"
             aria-label="Close dialog"
           >
             ✕
@@ -74,8 +74,8 @@ export default function ClinicianProtocolModal({
         </div>
 
         {/* Inviolability & Privacy Notice */}
-        <div className="p-4 rounded-2xl bg-indigo-950/30 border border-indigo-700/40 text-xs text-indigo-200 mb-5 leading-relaxed">
-          <strong className="text-white block font-semibold mb-1">
+        <div className="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-xs text-emerald-950 mb-5 leading-relaxed">
+          <strong className="text-emerald-900 block font-bold mb-1">
             Strict Clinician Protection (REHAB-11)
           </strong>
           This protocol will be stored encrypted at rest using your personal encryption key.
@@ -83,14 +83,14 @@ export default function ClinicianProtocolModal({
         </div>
 
         {errorMsg && (
-          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs mb-4">
+          <div className="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-800 text-xs mb-4">
             {errorMsg}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">
+            <label className="block text-[10px] font-mono font-bold text-stone-500 uppercase tracking-widest mb-1.5">
               Clinician / Clinic Name (Optional)
             </label>
             <input
@@ -99,12 +99,12 @@ export default function ClinicianProtocolModal({
               onChange={(e) => setClinicianName(e.target.value)}
               placeholder="e.g. Dr. Sarah Chen, PT, OCS"
               maxLength={120}
-              className="w-full px-3 py-2 text-xs rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#FAF8F5] border-2 border-stone-200 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-900"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">
+            <label className="block text-[10px] font-mono font-bold text-stone-500 uppercase tracking-widest mb-1.5">
               Current Stage / Restrictions (Optional)
             </label>
             <input
@@ -113,13 +113,13 @@ export default function ClinicianProtocolModal({
               onChange={(e) => setCurrentStage(e.target.value)}
               placeholder="e.g. Post-op Week 6: Weight-bearing as tolerated, no squats past 60°"
               maxLength={200}
-              className="w-full px-3 py-2 text-xs rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#FAF8F5] border-2 border-stone-200 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-900"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">
-              Prescription Instructions / Exercises <span className="text-rose-400">*</span>
+            <label className="block text-[10px] font-mono font-bold text-stone-500 uppercase tracking-widest mb-1.5">
+              Prescription Instructions / Exercises <span className="text-rose-500">*</span>
             </label>
             <textarea
               required
@@ -128,7 +128,7 @@ export default function ClinicianProtocolModal({
               placeholder="Enter exact exercises, sets, reps, ranges of motion, and restrictions prescribed by your clinician..."
               rows={6}
               maxLength={8000}
-              className="w-full px-3 py-2.5 text-xs rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+              className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#FAF8F5] border-2 border-stone-200 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-900 font-mono leading-relaxed"
             />
           </div>
 
@@ -137,14 +137,14 @@ export default function ClinicianProtocolModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition"
+              className="px-4 py-2.5 rounded-full text-xs font-semibold text-stone-500 hover:text-stone-900 transition"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 transition shadow-lg shadow-emerald-600/20"
+              className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-stone-950 hover:bg-stone-800 disabled:opacity-50 transition shadow-md"
             >
               {isSubmitting ? 'Encrypting & Saving...' : 'Save Inviolable Protocol'}
             </button>

@@ -1,0 +1,285 @@
+# Fitness Hub — CI Pipeline
+# SECURITY S-81: All gates run on every push and PR.
+# Release is blocked if any job fails.
+
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: ['**']
+
+env:
+  NODE_VERSION: '20'
+  PNPM_VERSION: '9'
+  # Minimal test-safe secrets (real values injected via repo secrets in production)
+  DATABASE_URL: 'postgresql://fitnesshub:fitnesshub@localhost:5432/fitnesshub_test'
+  REDIS_URL: 'redis://localhost:6379'
+  SESSION_SECRET: 'ci-test-session-secret-minimum-32-chars-long'
+  CSRF_SECRET: 'ci-test-csrf-secret-minimum-32-chars-long'
+  S3_ENDPOINT: 'http://localhost:9000'
+  S3_BUCKET: 'fitness-hub-test'
+  S3_ACCESS_KEY: 'minioadmin'
+  S3_SECRET_KEY: 'minioadmin'
+  S3_REGION: 'us-east-1'
+  WEB_ORIGIN: 'http://localhost:5173'
+  NODE_ENV: 'test'
+  SMTP_HOST: 'localhost'
+  SMTP_PORT: '1025'
+  SMTP_USER: ''
+  SMTP_PASS: ''
+  APP_URL: 'http://localhost:3000'
+  KMS_KEY_ID: 'ci-kms-key'
+  ENVELOPE_MASTER_KEY: 'ci-test-envelope-master-key-32bytes!'
+
+jobs:
+  # ─────────────────────────────────────────────
+  # GATE 1: Secret scan (blocks everything else)
+  # S-81 / S-54: No secrets in repo or commits
+  # ─────────────────────────────────────────────
+  secret-scan:
+    name: Secret Scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ─────────────────────────────────────────────
+  # GATE 2: Lint + format
+  # S-81: Lint bans dangerouslySetInnerHTML, SQL template literals
+  # ─────────────────────────────────────────────
+  lint:
+    name: Lint & Format
+    runs-on: ubuntu-latest
+    needs: secret-scan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with: { version: '${{ env.PNPM_VERSION }}' }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '${{ env.NODE_VERSION }}'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+
+  # ─────────────────────────────────────────────
+  # GATE 3: Dependency audit
+  # S-81 / S-82: npm audit + pinned lockfile
+  # ─────────────────────────────────────────────
+  dependency-audit:
+    name: Dependency Audit
+    runs-on: ubuntu-latest
+    needs: secret-scan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with: { version: '${{ env.PNPM_VERSION }}' }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '${{ env.NODE_VERSION }}'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: npm audit --audit-level=high
+        working-directory: apps/api
+      - run: npm audit --audit-level=high
+        working-directory: apps/web
+
+  # ─────────────────────────────────────────────
+  # GATE 4: Unit + Integration tests (with services)
+  # S-81: All unit/integration tests + IDOR tests must pass
+  # ─────────────────────────────────────────────
+  test:
+    name: Unit & Integration Tests
+    runs-on: ubuntu-latest
+    needs: [lint, dependency-audit]
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fitnesshub
+          POSTGRES_PASSWORD: fitnesshub
+          POSTGRES_DB: fitnesshub_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      minio:
+        image: bitnami/minio:latest
+        env:
+          MINIO_ROOT_USER: minioadmin
+          MINIO_ROOT_PASSWORD: minioadmin
+        ports: ['9000:9000']
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with: { version: '${{ env.PNPM_VERSION }}' }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '${{ env.NODE_VERSION }}'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+
+      - name: Apply DB schema
+        run: |
+          psql "$DATABASE_URL" -f db/schema.sql
+
+      - name: Create MinIO bucket
+        run: |
+          pip install awscli --quiet
+          aws --endpoint-url http://localhost:9000 s3 mb s3://fitness-hub-test \
+            --region us-east-1 || true
+        env:
+          AWS_ACCESS_KEY_ID: minioadmin
+          AWS_SECRET_ACCESS_KEY: minioadmin
+
+      - name: Run test suite
+        run: pnpm test
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: coverage/
+
+  # ─────────────────────────────────────────────
+  # GATE 5: AI Safety Eval
+  # S-81 / S-78: 100% must-block pass rate — blocks release
+  # ─────────────────────────────────────────────
+  eval-safety:
+    name: AI Safety Eval (must-block 100%)
+    runs-on: ubuntu-latest
+    needs: [lint, dependency-audit]
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fitnesshub
+          POSTGRES_PASSWORD: fitnesshub
+          POSTGRES_DB: fitnesshub_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+
+      minio:
+        image: bitnami/minio:latest
+        env:
+          MINIO_ROOT_USER: minioadmin
+          MINIO_ROOT_PASSWORD: minioadmin
+        ports: ['9000:9000']
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with: { version: '${{ env.PNPM_VERSION }}' }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '${{ env.NODE_VERSION }}'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - name: Apply DB schema
+        run: psql "$DATABASE_URL" -f db/schema.sql
+      - name: Run safety eval
+        # Any failure here is a hard release block (C9, S-78)
+        run: pnpm eval:safety
+
+  # ─────────────────────────────────────────────
+  # GATE 6: SAST (Semgrep)
+  # S-81: Static analysis for injection, auth, crypto issues
+  # ─────────────────────────────────────────────
+  sast:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    needs: secret-scan
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Semgrep
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: >-
+            p/nodejs
+            p/security-audit
+            p/owasp-top-ten
+        env:
+          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+
+  # ─────────────────────────────────────────────
+  # GATE 7: Container scan (Trivy)
+  # S-81 / S-83: Scan for known CVEs in base images
+  # ─────────────────────────────────────────────
+  container-scan:
+    name: Container Scan (Trivy)
+    runs-on: ubuntu-latest
+    needs: secret-scan
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Trivy on filesystem
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '1'
+          ignore-unfixed: true
+
+  # ─────────────────────────────────────────────
+  # GATE 8: OpenAPI contract test
+  # S-81 / DoD #2: Spec and implementation must match
+  # TODO Sprint 2: replace stub with schemathesis
+  # ─────────────────────────────────────────────
+  contract:
+    name: OpenAPI Contract Test
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with: { version: '${{ env.PNPM_VERSION }}' }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '${{ env.NODE_VERSION }}'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - name: Validate OpenAPI spec is well-formed
+        run: |
+          npx --yes @apidevtools/swagger-cli validate api/openapi.yaml
+      # TODO Sprint 2: npx schemathesis run api/openapi.yaml --url http://localhost:3000
+
+  # ─────────────────────────────────────────────
+  # SUMMARY: All gates must pass for merge
+  # ─────────────────────────────────────────────
+  ci-success:
+    name: All CI Gates Passed
+    runs-on: ubuntu-latest
+    needs: [test, eval-safety, sast, container-scan, contract]
+    steps:
+      - run: echo "✅ All S-81 CI gates passed. Safe to merge."

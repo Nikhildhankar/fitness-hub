@@ -1,6 +1,11 @@
+/** @vitest-environment jsdom */
 import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+
+afterEach(() => {
+  cleanup();
+});
 import AppShell from '../src/components/layout/AppShell.jsx';
 import ExerciseLibraryPage from '../src/pages/ExerciseLibraryPage.jsx';
 import { COMPREHENSIVE_EXERCISES, evaluateExerciseSafety } from '../src/data/exerciseLibraryData.js';

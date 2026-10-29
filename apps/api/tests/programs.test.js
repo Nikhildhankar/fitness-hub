@@ -16,7 +16,7 @@ describe('Program Library & Personal Copies API (WORK-12, WORK-13)', () => {
   let csrfA;
   let csrfB;
   let fullBodyProgram;
-  let upperLowerProgram;
+  let _upperLowerProgram;
   let startedUserProgramId;
 
   beforeAll(async () => {
@@ -70,7 +70,7 @@ describe('Program Library & Personal Copies API (WORK-12, WORK-13)', () => {
       `SELECT * FROM programs WHERE slug IN ('full-body-foundation', 'upper-lower-split')`
     );
     fullBodyProgram = progRes.rows.find(p => p.slug === 'full-body-foundation');
-    upperLowerProgram = progRes.rows.find(p => p.slug === 'upper-lower-split');
+    _upperLowerProgram = progRes.rows.find(p => p.slug === 'upper-lower-split');
   });
 
   afterAll(async () => {

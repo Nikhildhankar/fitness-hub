@@ -19,7 +19,7 @@ export default function WeeklyCheckinSection({ onOpenCheckInModal }) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left: Check-in Demo Card */}
+        {/* Left: Check-in Preview Card */}
         <div className="lg:col-span-6 bg-white border border-stone-300 rounded-[28px] p-6 sm:p-8 shadow-sm space-y-5">
           <div className="flex justify-between items-center pb-3 border-b border-stone-100">
             <h3 className="font-extrabold text-lg text-stone-900">Check-in</h3>

@@ -25,8 +25,8 @@ export async function createSession(executor, userId, req = {}) {
   const ipHash = crypto.createHash('sha256').update(ip).digest();
 
   const result = await sql`
-    INSERT INTO auth_sessions (user_id, token_hash, csrf_hash, user_agent, ip_hash, expires_at)
-    VALUES (${userId}, ${tokenHash}, ${csrfHash}, ${userAgent}, ${ipHash}, ${expiresAt})
+    INSERT INTO auth_sessions (user_id, token_hash, csrf_hash, user_agent, ip_hash, expires_at, reauth_at)
+    VALUES (${userId}, ${tokenHash}, ${csrfHash}, ${userAgent}, ${ipHash}, ${expiresAt}, now())
     RETURNING id
   `.execute(executor);
 

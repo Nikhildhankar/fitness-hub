@@ -249,7 +249,7 @@ export class AiClient {
   /**
    * Invokes an OpenAI-compatible completion endpoint (Groq, OpenRouter, Gemini, OpenAI, Ollama).
    */
-  async _invokeHttpProvider({ systemPrompt, messages, tools, context, signal }) {
+  async _invokeHttpProvider({ systemPrompt, messages, tools: _tools, context: _context, signal }) {
     let endpoint = 'https://api.openai.com/v1/chat/completions';
     let defaultModel = 'gpt-4o';
     const headers = {

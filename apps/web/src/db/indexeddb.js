@@ -1,6 +1,5 @@
 import { openDB } from 'idb';
 
-const DB_NAME = 'fitness-hub-db';
 const DB_VERSION = 1;
 
 let lastMs = 0;

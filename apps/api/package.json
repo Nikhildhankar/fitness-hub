@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node src/server.js",
+    "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "seed:exercises": "node src/exercises/ingest.js",
     "seed:programs": "node src/programs/ingest.js",

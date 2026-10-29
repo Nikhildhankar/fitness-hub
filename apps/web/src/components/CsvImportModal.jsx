@@ -75,50 +75,50 @@ export default function CsvImportModal({ isOpen, onClose, onImportCommitted }) {
       role="dialog"
       aria-modal="true"
       aria-label="Import Workouts CSV"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm animate-fade-in"
     >
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl text-slate-100 max-h-[90vh] flex flex-col">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800 shrink-0">
+      <div className="bg-white border-2 border-stone-900 rounded-[28px] max-w-2xl w-full p-6 sm:p-8 shadow-2xl text-stone-900 max-h-[90vh] flex flex-col">
+        <div className="flex items-center justify-between pb-4 border-b-2 border-stone-100 shrink-0">
           <div className="flex items-center gap-2">
-            <span className="text-xl">📥</span>
-            <h2 className="text-lg font-bold text-white">Import Workouts from CSV</h2>
+            <span className="badge-allow text-[10px]">PLAT-07</span>
+            <h2 className="text-xl font-extrabold text-stone-900">Import Workouts from CSV</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="text-slate-400 hover:text-white p-1 rounded-lg"
+            className="text-stone-400 hover:text-stone-900 p-1 rounded-lg transition"
           >
             ✕
           </button>
         </div>
 
         <div className="overflow-y-auto py-4 space-y-4 grow">
-          <p className="text-sm text-slate-300">
+          <p className="text-xs text-stone-600 leading-relaxed">
             Import past workout sets into your log. CSV should include columns:{' '}
-            <code className="text-blue-400 font-mono text-xs">
+            <code className="text-[#D95338] font-mono text-[11px] bg-[#FAF8F5] px-1.5 py-0.5 rounded border border-stone-200">
               date, exercise_name, set_number, weight_kg, reps, [rpe]
             </code>
           </p>
 
           {error && (
-            <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-sm text-red-400">
+            <div className="p-3.5 bg-rose-50 border-2 border-rose-300 rounded-2xl text-xs text-rose-800 font-medium">
               {error}
             </div>
           )}
 
           {success ? (
-            <div className="p-6 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-center space-y-3">
-              <span className="text-4xl">🎉</span>
-              <h3 className="text-lg font-semibold text-emerald-400">Import Completed!</h3>
-              <p className="text-sm text-slate-300">
-                Successfully imported <strong>{preview?.valid}</strong> workout sets into your
+            <div className="p-8 bg-emerald-50 border-2 border-emerald-300 rounded-2xl text-center space-y-3">
+              <span className="text-4xl block">🎉</span>
+              <h3 className="text-lg font-extrabold text-emerald-950">Import Completed!</h3>
+              <p className="text-xs text-stone-700">
+                Successfully imported <strong className="text-stone-950">{preview?.valid}</strong> workout sets into your
                 training history.
               </p>
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm rounded-lg"
+                className="mt-2 px-6 py-2.5 bg-stone-950 hover:bg-stone-800 text-white font-bold text-xs rounded-full transition shadow-md"
               >
                 Done
               </button>
@@ -126,7 +126,7 @@ export default function CsvImportModal({ isOpen, onClose, onImportCommitted }) {
           ) : (
             <>
               {/* Dropzone */}
-              <div className="border-2 border-dashed border-slate-700 hover:border-blue-500/60 rounded-xl p-6 text-center transition-colors">
+              <div className="border-2 border-dashed border-stone-300 hover:border-[#D95338] bg-[#FAF8F5] rounded-2xl p-8 text-center transition-colors">
                 <input
                   type="file"
                   id="csv-file-input"
@@ -136,16 +136,16 @@ export default function CsvImportModal({ isOpen, onClose, onImportCommitted }) {
                 />
                 <label htmlFor="csv-file-input" className="cursor-pointer block">
                   <span className="text-3xl block mb-2">📄</span>
-                  <p className="text-sm font-medium text-slate-200">
+                  <p className="text-sm font-bold text-stone-900">
                     {file ? file.name : 'Click to select or drop CSV workout file'}
                   </p>
-                  <p className="text-xs text-slate-500 mt-1">Up to 5 MB (50,000 rows max)</p>
+                  <p className="text-xs text-stone-500 mt-1">Up to 5 MB (50,000 rows max)</p>
                 </label>
               </div>
 
               {loading && (
-                <div className="flex items-center justify-center py-6 gap-2 text-slate-400 text-sm">
-                  <svg className="animate-spin h-5 w-5 text-blue-500" viewBox="0 0 24 24">
+                <div className="flex items-center justify-center py-6 gap-2 text-stone-600 text-xs font-medium">
+                  <svg className="animate-spin h-5 w-5 text-[#D95338]" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                   </svg>
@@ -157,33 +157,33 @@ export default function CsvImportModal({ isOpen, onClose, onImportCommitted }) {
                 <div className="space-y-4">
                   {/* Summary badges */}
                   <div className="grid grid-cols-3 gap-3">
-                    <div className="bg-slate-800/60 p-3 rounded-lg border border-slate-700/60 text-center">
-                      <p className="text-xs text-slate-400">Total Rows</p>
-                      <p className="text-xl font-bold text-white mt-1">{preview.rows}</p>
+                    <div className="bg-[#FAF8F5] p-3.5 rounded-2xl border-2 border-stone-200 text-center">
+                      <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500">Total Rows</p>
+                      <p className="text-xl font-extrabold text-stone-900 mt-1">{preview.rows}</p>
                     </div>
-                    <div className="bg-emerald-500/10 p-3 rounded-lg border border-emerald-500/20 text-center">
-                      <p className="text-xs text-emerald-400 font-medium">Valid Sets</p>
-                      <p className="text-xl font-bold text-emerald-400 mt-1">{preview.valid}</p>
+                    <div className="bg-emerald-50 p-3.5 rounded-2xl border-2 border-emerald-300 text-center">
+                      <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-800">Valid Sets</p>
+                      <p className="text-xl font-extrabold text-emerald-700 mt-1">{preview.valid}</p>
                     </div>
-                    <div className="bg-amber-500/10 p-3 rounded-lg border border-amber-500/20 text-center">
-                      <p className="text-xs text-amber-400 font-medium">Errors Flagged</p>
-                      <p className="text-xl font-bold text-amber-400 mt-1">{preview.errors.length}</p>
+                    <div className="bg-amber-50 p-3.5 rounded-2xl border-2 border-amber-300 text-center">
+                      <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-800">Errors</p>
+                      <p className="text-xl font-extrabold text-amber-700 mt-1">{preview.errors.length}</p>
                     </div>
                   </div>
 
                   {/* Errors table if any */}
                   {preview.errors.length > 0 && (
-                    <div className="border border-slate-800 rounded-lg overflow-hidden">
-                      <div className="bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-300">
+                    <div className="border-2 border-stone-200 rounded-2xl overflow-hidden">
+                      <div className="bg-[#FAF8F5] px-3.5 py-2 text-[11px] font-bold text-stone-700 border-b border-stone-200">
                         Row Validation Errors (these rows will be skipped):
                       </div>
-                      <div className="max-h-40 overflow-y-auto divide-y divide-slate-800/60 text-xs">
+                      <div className="max-h-40 overflow-y-auto divide-y divide-stone-100 text-xs">
                         {preview.errors.map((err, i) => (
-                          <div key={i} className="px-3 py-1.5 flex items-start gap-3 bg-slate-900/40">
-                            <span className="font-mono text-amber-400 shrink-0 font-medium">
+                          <div key={i} className="px-3.5 py-2 flex items-start gap-3 bg-white">
+                            <span className="font-mono text-amber-700 shrink-0 font-bold">
                               Row {err.row}
                             </span>
-                            <span className="text-slate-300">{err.issue}</span>
+                            <span className="text-stone-600">{err.issue}</span>
                           </div>
                         ))}
                       </div>
@@ -196,19 +196,19 @@ export default function CsvImportModal({ isOpen, onClose, onImportCommitted }) {
         </div>
 
         {!success && (
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-800 shrink-0">
+          <div className="flex justify-end gap-3 pt-4 border-t-2 border-stone-100 shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium rounded-lg"
+              className="px-5 py-2.5 bg-[#FAF8F5] hover:bg-stone-200 text-stone-600 text-xs font-semibold rounded-full transition"
             >
               Cancel
             </button>
             <button
-              type="button"
+              type="submit"
               onClick={handleCommit}
               disabled={committing || !preview || preview.valid === 0}
-              className="px-5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-sm font-medium rounded-lg shadow-sm"
+              className="px-6 py-2.5 bg-[#D95338] hover:bg-[#C2432B] disabled:opacity-50 text-white text-xs font-bold rounded-full shadow-md transition"
             >
               {committing
                 ? 'Importing...'

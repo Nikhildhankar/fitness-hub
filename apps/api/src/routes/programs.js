@@ -125,7 +125,7 @@ router.patch('/active', async (req, res, next) => {
  */
 router.get('/', async (req, res, next) => {
   try {
-    const { equipment, level, cursor, limit: limitQuery } = req.query;
+    const { equipment, level, cursor: _cursor, limit: limitQuery } = req.query;
     const limit = Math.min(100, Math.max(1, parseInt(limitQuery, 10) || 20));
 
     let query = `

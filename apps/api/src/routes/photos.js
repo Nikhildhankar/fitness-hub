@@ -3,6 +3,7 @@ import { z } from 'zod';
 import crypto from 'node:crypto';
 import { pool } from '../db/db.js';
 import { requireAuth } from '../middleware/auth.js';
+import { requireReauth } from '../middleware/reauth.js';
 import { requireConsent } from '../middleware/consent.js';
 import {
   getPresignedUploadUrl,
@@ -315,8 +316,9 @@ router.delete(['/:id', '/photos/:id'], requireAuth, async (req, res, next) => {
 /**
  * DELETE /photos
  * Deletes photos for a week, or all when all=true.
+ * SECURITY S-18: bulk delete (all=true) requires recent re-auth.
  */
-router.delete(['/', '/photos'], requireAuth, async (req, res, next) => {
+router.delete(['/', '/photos'], requireAuth, requireReauth(10), async (req, res, next) => {
   const { weekStart, all } = req.query;
 
   try {

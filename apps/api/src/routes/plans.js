@@ -593,7 +593,8 @@ router.post('/generate', async (req, res, next) => {
       injuries,
       libraryExercises,
       rules,
-      seed: body.seed || Math.floor(Math.random() * 100000),
+      // SECURITY S-55: use CSPRNG, never Math.random() for seeds/identifiers
+      seed: body.seed ?? crypto.randomBytes(4).readUInt32BE(0),
     });
 
     // Format into PlanInput sections

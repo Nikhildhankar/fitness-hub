@@ -66,48 +66,46 @@ export function ReadinessWidget({
   const getBadgeStyle = (rec) => {
     switch (rec) {
       case 'heavier':
-        return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+        return 'badge-allow';
       case 'lighter':
-        return 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+        return 'badge-warn';
       default:
-        return 'bg-sky-500/20 text-sky-300 border-sky-500/30';
+        return 'badge-modify';
     }
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+    <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 shadow-sm text-stone-900">
       <div className="flex justify-between items-center mb-4">
         <div>
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Daily Check-In</span>
-          <h3 className="text-base font-bold text-white">Daily Readiness</h3>
+          <span className="text-[10px] font-mono font-bold text-[#D95338] uppercase tracking-widest">Daily Check-In</span>
+          <h3 className="text-base font-extrabold text-stone-900">Daily Readiness</h3>
         </div>
         <div className="flex items-center gap-2">
           {savedSuccess && (
-            <span className="text-[10px] text-emerald-400 font-medium">Saved</span>
+            <span className="text-[10px] font-mono font-bold text-emerald-700">Saved ✓</span>
           )}
           <span
-            className={`text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${getBadgeStyle(
-              result?.recommendation
-            )}`}
+            className={getBadgeStyle(result?.recommendation)}
           >
             {result?.recommendation || 'Normal'} Day
           </span>
         </div>
       </div>
 
-      <p className="text-xs text-slate-300 mb-4 bg-slate-800/40 border border-slate-800 rounded-xl p-3">
+      <p className="text-xs text-stone-700 mb-4 bg-[#FAF8F5] border border-stone-200 rounded-2xl p-3.5 leading-relaxed">
         💡 {result?.reason}
       </p>
 
       {/* 3 Rapid Taps */}
-      <div className="space-y-3.5">
+      <div className="space-y-4">
         {/* Sleep (1-5) */}
         <div>
-          <div className="flex justify-between text-xs text-slate-300 mb-1 font-medium">
+          <div className="flex justify-between text-xs text-stone-700 mb-1.5 font-bold">
             <span>Sleep Quality</span>
-            <span className="text-slate-400">{sleep}/5</span>
+            <span className="font-mono text-stone-500">{sleep}/5</span>
           </div>
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-5 gap-2">
             {[1, 2, 3, 4, 5].map((lvl) => (
               <button
                 key={lvl}
@@ -116,10 +114,10 @@ export function ReadinessWidget({
                   setSleep(lvl);
                   handleUpdate(lvl, null, null);
                 }}
-                className={`py-1.5 text-xs font-bold rounded-lg border transition ${
+                className={`py-2 text-xs font-mono font-bold rounded-xl border transition ${
                   sleep === lvl
-                    ? 'bg-emerald-600 border-emerald-400 text-white'
-                    : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+                    ? 'bg-stone-900 border-stone-900 text-white shadow-sm'
+                    : 'bg-stone-50 border-stone-200 text-stone-700 hover:border-stone-400'
                 }`}
               >
                 {lvl}
@@ -130,11 +128,11 @@ export function ReadinessWidget({
 
         {/* Soreness (1-5) */}
         <div>
-          <div className="flex justify-between text-xs text-slate-300 mb-1 font-medium">
+          <div className="flex justify-between text-xs text-stone-700 mb-1.5 font-bold">
             <span>Muscle Soreness</span>
-            <span className="text-slate-400">{soreness === 1 ? 'None (1)' : soreness === 5 ? 'Severe (5)' : `${soreness}/5`}</span>
+            <span className="font-mono text-stone-500">{soreness === 1 ? 'None (1)' : soreness === 5 ? 'Severe (5)' : `${soreness}/5`}</span>
           </div>
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-5 gap-2">
             {[1, 2, 3, 4, 5].map((lvl) => (
               <button
                 key={lvl}
@@ -143,12 +141,12 @@ export function ReadinessWidget({
                   setSoreness(lvl);
                   handleUpdate(null, lvl, null);
                 }}
-                className={`py-1.5 text-xs font-bold rounded-lg border transition ${
+                className={`py-2 text-xs font-mono font-bold rounded-xl border transition ${
                   soreness === lvl
                     ? lvl >= 4
-                      ? 'bg-rose-600 border-rose-400 text-white'
-                      : 'bg-amber-600 border-amber-400 text-white'
-                    : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+                      ? 'bg-[#D95338] border-[#D95338] text-white shadow-sm'
+                      : 'bg-amber-600 border-amber-600 text-white shadow-sm'
+                    : 'bg-stone-50 border-stone-200 text-stone-700 hover:border-stone-400'
                 }`}
               >
                 {lvl}
@@ -159,11 +157,11 @@ export function ReadinessWidget({
 
         {/* Energy (1-5) */}
         <div>
-          <div className="flex justify-between text-xs text-slate-300 mb-1 font-medium">
+          <div className="flex justify-between text-xs text-stone-700 mb-1.5 font-bold">
             <span>Energy Level</span>
-            <span className="text-slate-400">{energy}/5</span>
+            <span className="font-mono text-stone-500">{energy}/5</span>
           </div>
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-5 gap-2">
             {[1, 2, 3, 4, 5].map((lvl) => (
               <button
                 key={lvl}
@@ -172,10 +170,10 @@ export function ReadinessWidget({
                   setEnergy(lvl);
                   handleUpdate(null, null, lvl);
                 }}
-                className={`py-1.5 text-xs font-bold rounded-lg border transition ${
+                className={`py-2 text-xs font-mono font-bold rounded-xl border transition ${
                   energy === lvl
-                    ? 'bg-emerald-600 border-emerald-400 text-white'
-                    : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+                    ? 'bg-stone-900 border-stone-900 text-white shadow-sm'
+                    : 'bg-stone-50 border-stone-200 text-stone-700 hover:border-stone-400'
                 }`}
               >
                 {lvl}

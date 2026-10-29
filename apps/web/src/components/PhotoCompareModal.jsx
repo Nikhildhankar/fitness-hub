@@ -60,23 +60,23 @@ export function PhotoCompareModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="compare-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-md"
     >
-      <div className="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="bg-white border-2 border-stone-900 rounded-[28px] max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden text-stone-900">
         {/* Header */}
-        <div className="p-5 border-b border-slate-800 flex flex-wrap justify-between items-center gap-3">
+        <div className="p-5 border-b border-stone-100 flex flex-wrap justify-between items-center gap-3">
           <div>
-            <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">
+            <span className="text-[10px] font-mono font-bold text-[#D95338] uppercase tracking-widest">
               Visual Progression
             </span>
-            <h2 id="compare-title" className="text-lg font-bold text-white">
+            <h2 id="compare-title" className="text-lg font-extrabold text-stone-900">
               Week {a?.weekStart} vs Week {b?.weekStart}
             </h2>
           </div>
 
           <div className="flex items-center gap-2">
             {/* View Mode Switcher */}
-            <div className="flex bg-slate-800 rounded-xl p-1 border border-slate-700 text-xs">
+            <div className="flex bg-stone-100 rounded-full p-1 border border-stone-200 text-xs">
               {[
                 { id: 'side_by_side', label: 'Side by Side' },
                 { id: 'slider', label: 'Split Slider' },
@@ -86,10 +86,10 @@ export function PhotoCompareModal({
                   key={m.id}
                   type="button"
                   onClick={() => setMode(m.id)}
-                  className={`px-3 py-1.5 rounded-lg font-medium transition ${
+                  className={`px-3.5 py-1.5 rounded-full font-bold transition ${
                     mode === m.id
-                      ? 'bg-emerald-600 text-white shadow'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-stone-900 text-white shadow-sm'
+                      : 'text-stone-600 hover:text-stone-900'
                   }`}
                 >
                   {m.label}
@@ -100,7 +100,7 @@ export function PhotoCompareModal({
             <button
               type="button"
               onClick={onClose}
-              className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 ml-2"
+              className="text-stone-400 hover:text-stone-900 p-2 rounded-full hover:bg-stone-100 ml-2 font-mono font-bold"
               aria-label="Close"
             >
               ✕
@@ -109,17 +109,17 @@ export function PhotoCompareModal({
         </div>
 
         {/* Angle Filter Buttons */}
-        <div className="px-6 py-2.5 bg-slate-950/60 border-b border-slate-800 flex justify-between items-center">
+        <div className="px-6 py-2.5 bg-[#FAF8F5] border-b border-stone-200 flex justify-between items-center">
           <div className="flex gap-2">
             {['front', 'side', 'back'].map(angle => (
               <button
                 key={angle}
                 type="button"
                 onClick={() => setSelectedAngle(angle)}
-                className={`text-xs px-3.5 py-1.5 rounded-lg font-bold uppercase transition ${
+                className={`text-xs px-3.5 py-1.5 rounded-full font-bold uppercase transition ${
                   selectedAngle === angle
-                    ? 'bg-slate-800 text-emerald-400 border border-emerald-500/30'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-stone-900 text-white shadow-sm'
+                    : 'text-stone-600 hover:text-stone-900 bg-white border border-stone-200'
                 }`}
               >
                 {angle} View
@@ -128,7 +128,7 @@ export function PhotoCompareModal({
           </div>
 
           {mode === 'overlay' && (
-            <div className="flex items-center gap-2 text-xs text-slate-300">
+            <div className="flex items-center gap-2 text-xs text-stone-700 font-bold">
               <span>Ghost Opacity:</span>
               <input
                 type="range"
@@ -137,7 +137,7 @@ export function PhotoCompareModal({
                 step="0.05"
                 value={overlayOpacity}
                 onChange={(e) => setOverlayOpacity(parseFloat(e.target.value))}
-                className="w-24 accent-emerald-500 cursor-pointer"
+                className="w-24 accent-[#D95338] cursor-pointer"
               />
             </div>
           )}
@@ -149,32 +149,32 @@ export function PhotoCompareModal({
           {mode === 'side_by_side' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full h-full max-w-3xl">
               {/* Week A */}
-              <div className="flex flex-col items-center bg-slate-950 border border-slate-800 rounded-2xl p-4">
-                <span className="text-xs font-bold text-slate-300 mb-2">Week {a?.weekStart} (Before)</span>
-                <div className="relative w-full h-80 bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center border border-slate-800">
+              <div className="flex flex-col items-center bg-[#FAF8F5] border-2 border-stone-200 rounded-2xl p-4">
+                <span className="text-xs font-bold text-stone-700 mb-2">Week {a?.weekStart} (Before)</span>
+                <div className="relative w-full h-80 bg-stone-900 rounded-xl overflow-hidden flex items-center justify-center border border-stone-800 shadow-inner">
                   {urlA ? (
                     <img src={urlA} alt={`Week ${a?.weekStart} ${selectedAngle}`} className="max-h-full max-w-full object-contain" />
                   ) : (
-                    <span className="text-xs text-slate-500">No {selectedAngle} photo recorded</span>
+                    <span className="text-xs text-stone-500">No {selectedAngle} photo recorded</span>
                   )}
                 </div>
                 {notes?.a && (
-                  <p className="text-[11px] text-slate-400 mt-2 italic text-center">"{notes.a}"</p>
+                  <p className="text-[11px] text-stone-500 mt-2 italic text-center">"{notes.a}"</p>
                 )}
               </div>
 
               {/* Week B */}
-              <div className="flex flex-col items-center bg-slate-950 border border-slate-800 rounded-2xl p-4">
-                <span className="text-xs font-bold text-emerald-400 mb-2">Week {b?.weekStart} (After)</span>
-                <div className="relative w-full h-80 bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center border border-slate-800">
+              <div className="flex flex-col items-center bg-[#FAF8F5] border-2 border-stone-200 rounded-2xl p-4">
+                <span className="text-xs font-bold text-[#D95338] mb-2">Week {b?.weekStart} (After)</span>
+                <div className="relative w-full h-80 bg-stone-900 rounded-xl overflow-hidden flex items-center justify-center border border-stone-800 shadow-inner">
                   {urlB ? (
                     <img src={urlB} alt={`Week ${b?.weekStart} ${selectedAngle}`} className="max-h-full max-w-full object-contain" />
                   ) : (
-                    <span className="text-xs text-slate-500">No {selectedAngle} photo recorded</span>
+                    <span className="text-xs text-stone-500">No {selectedAngle} photo recorded</span>
                   )}
                 </div>
                 {notes?.b && (
-                  <p className="text-[11px] text-slate-400 mt-2 italic text-center">"{notes.b}"</p>
+                  <p className="text-[11px] text-stone-500 mt-2 italic text-center">"{notes.b}"</p>
                 )}
               </div>
             </div>
@@ -183,7 +183,7 @@ export function PhotoCompareModal({
           {/* 2. Split Slider Mode */}
           {mode === 'slider' && (
             <div className="flex flex-col items-center w-full max-w-xl">
-              <div className="relative w-full h-96 bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 select-none">
+              <div className="relative w-full h-96 bg-stone-950 rounded-2xl overflow-hidden border-2 border-stone-900 select-none shadow-inner">
                 {urlA && (
                   <img src={urlA} alt="Before" className="absolute inset-0 w-full h-full object-contain pointer-events-none" />
                 )}
@@ -198,16 +198,16 @@ export function PhotoCompareModal({
 
                 {/* Divider Line */}
                 <div
-                  className="absolute top-0 bottom-0 w-0.5 bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)] cursor-ew-resize pointer-events-none"
+                  className="absolute top-0 bottom-0 w-0.5 bg-[#D95338] shadow-[0_0_10px_rgba(217,83,56,0.8)] cursor-ew-resize pointer-events-none"
                   style={{ left: `${sliderPos}%` }}
                 >
-                  <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white shadow flex items-center justify-center text-[10px] text-black font-bold">
+                  <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-[#D95338] border-2 border-white shadow flex items-center justify-center text-[10px] text-white font-bold">
                     ⬌
                   </div>
                 </div>
               </div>
 
-              <div className="w-full mt-4 flex items-center gap-4 text-xs text-slate-400">
+              <div className="w-full mt-4 flex items-center gap-4 text-xs text-stone-600 font-mono">
                 <span>Week {a?.weekStart}</span>
                 <input
                   type="range"
@@ -215,7 +215,7 @@ export function PhotoCompareModal({
                   max="100"
                   value={sliderPos}
                   onChange={(e) => setSliderPos(parseInt(e.target.value, 10))}
-                  className="flex-1 accent-emerald-500 cursor-ew-resize"
+                  className="flex-1 accent-[#D95338] cursor-ew-resize"
                 />
                 <span>Week {b?.weekStart}</span>
               </div>
@@ -225,7 +225,7 @@ export function PhotoCompareModal({
           {/* 3. Pose Alignment Overlay Mode */}
           {mode === 'overlay' && (
             <div className="flex flex-col items-center w-full max-w-xl">
-              <div className="relative w-full h-96 bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 flex items-center justify-center">
+              <div className="relative w-full h-96 bg-stone-950 rounded-2xl overflow-hidden border-2 border-stone-900 flex items-center justify-center shadow-inner">
                 {urlA && (
                   <img src={urlA} alt="Base" className="absolute max-h-full max-w-full object-contain" />
                 )}
@@ -238,7 +238,7 @@ export function PhotoCompareModal({
                   />
                 )}
               </div>
-              <p className="text-xs text-slate-400 mt-3 text-center">
+              <p className="text-xs text-stone-500 mt-3 text-center">
                 Adjust slider above to blend Week {b?.weekStart} over Week {a?.weekStart} to check silhouette changes.
               </p>
             </div>

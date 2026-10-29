@@ -107,19 +107,19 @@ export function ImageCropBlurCanvas({ imageSource, onProcessed, onCancel }) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-4 p-4 bg-slate-900 rounded-2xl border border-slate-800">
+    <div className="flex flex-col items-center gap-4 p-5 bg-white rounded-[28px] border-2 border-stone-900 shadow-xl">
       <div className="flex flex-wrap justify-between items-center w-full gap-2 text-xs">
-        <span className="font-semibold text-slate-300">
+        <span className="badge-skip text-[10px]">
           Device-Side Privacy Shield
         </span>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => setBlurActive(!blurActive)}
-            className={`px-3 py-1.5 rounded-lg border font-medium transition ${
+            className={`px-3.5 py-1.5 rounded-full border-2 text-xs font-bold transition ${
               blurActive
-                ? 'bg-rose-950/80 border-rose-500/50 text-rose-200'
-                : 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white'
+                ? 'bg-rose-50 border-rose-500 text-rose-950 shadow-sm'
+                : 'bg-[#FAF8F5] border-stone-200 text-stone-700 hover:border-stone-400'
             }`}
           >
             {blurActive ? '🛡️ Blur Tool Active (Tap image)' : '🛡️ Tap to Blur Face/Tattoo'}
@@ -128,7 +128,7 @@ export function ImageCropBlurCanvas({ imageSource, onProcessed, onCancel }) {
             <button
               type="button"
               onClick={() => setBlurRegions([])}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-700 text-slate-400 hover:text-white"
+              className="px-3.5 py-1.5 rounded-full border-2 border-stone-200 text-stone-600 font-bold hover:border-stone-400 transition"
             >
               Clear Blurs
             </button>
@@ -137,7 +137,7 @@ export function ImageCropBlurCanvas({ imageSource, onProcessed, onCancel }) {
       </div>
 
       {/* Canvas */}
-      <div className="relative max-h-[60vh] overflow-hidden rounded-xl border border-slate-700 bg-black flex items-center justify-center">
+      <div className="relative max-h-[60vh] overflow-hidden rounded-2xl border-2 border-stone-900 bg-stone-950 flex items-center justify-center shadow-inner">
         <canvas
           ref={canvasRef}
           onClick={handleCanvasClick}
@@ -151,14 +151,14 @@ export function ImageCropBlurCanvas({ imageSource, onProcessed, onCancel }) {
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white border border-slate-800"
+          className="px-5 py-2.5 rounded-full text-xs font-semibold text-stone-500 hover:text-stone-900 bg-[#FAF8F5] border border-stone-200 transition"
         >
           Cancel
         </button>
         <button
           type="button"
           onClick={handleExportClean}
-          className="px-6 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-900/40"
+          className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#D95338] hover:bg-[#C2432B] shadow-md transition"
         >
           Confirm & Upload Metadata-Free
         </button>

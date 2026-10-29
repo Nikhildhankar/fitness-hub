@@ -54,50 +54,53 @@ export default function DataExportCard({ onExportRequested }) {
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl text-slate-100">
+    <div className="bg-white border-2 border-stone-200 hover:border-stone-900 rounded-[28px] p-6 sm:p-7 shadow-sm text-stone-900 transition-all">
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+          <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
+            Data Portability
+          </span>
+          <h3 className="text-lg font-extrabold text-stone-900 flex items-center gap-2 mt-1">
             <span>📦</span> Export Your Data
           </h3>
-          <p className="text-sm text-slate-400 mt-1 max-w-xl">
+          <p className="text-xs text-stone-600 mt-1 max-w-xl leading-relaxed">
             Download a full, private archive of your account data: decrypted profile,
             all workout sets, pain logs, check-ins, and original progress photos in a ZIP bundle.
           </p>
         </div>
-        <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
+        <span className="badge-allow text-[10px]">
           24h Signed Link
         </span>
       </div>
 
       {error && (
-        <div className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-sm text-red-400">
+        <div className="mt-4 p-3.5 bg-rose-50 border-2 border-rose-300 rounded-2xl text-xs text-rose-800 font-medium">
           {error}
         </div>
       )}
 
       {job && (
-        <div className="mt-5 p-4 rounded-xl bg-slate-800/60 border border-slate-700/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="mt-5 p-4 rounded-2xl bg-[#FAF8F5] border-2 border-stone-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
               <span
                 className={`inline-block w-2.5 h-2.5 rounded-full ${
                   job.status === 'done'
-                    ? 'bg-emerald-400'
+                    ? 'bg-emerald-500'
                     : job.status === 'failed'
-                    ? 'bg-red-400'
-                    : 'bg-amber-400 animate-pulse'
+                    ? 'bg-rose-500'
+                    : 'bg-amber-500 animate-pulse'
                 }`}
               />
-              <span className="text-sm font-medium capitalize text-slate-200">
+              <span className="text-xs font-bold capitalize text-stone-900">
                 Status: {job.status}
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-1">
-              Job ID: <code className="text-slate-300 font-mono">{job.id}</code>
+            <p className="text-[11px] text-stone-500 mt-1">
+              Job ID: <code className="text-stone-800 font-mono">{job.id}</code>
             </p>
             {job.expiresAt && (
-              <p className="text-xs text-slate-400">
+              <p className="text-[11px] text-stone-500">
                 Link expires: {new Date(job.expiresAt).toLocaleString()}
               </p>
             )}
@@ -108,7 +111,7 @@ export default function DataExportCard({ onExportRequested }) {
               <a
                 href={job.downloadUrl}
                 download="fitness-hub-export.zip"
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+                className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-full shadow-md transition-colors flex items-center gap-1.5"
               >
                 <span>⬇️</span> Download ZIP Archive
               </a>
@@ -117,7 +120,7 @@ export default function DataExportCard({ onExportRequested }) {
                 type="button"
                 onClick={handleCheckStatus}
                 disabled={loading}
-                className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium rounded-lg transition-colors"
+                className="px-5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold rounded-full transition-colors"
               >
                 {loading ? 'Checking...' : 'Refresh Status'}
               </button>
@@ -132,7 +135,7 @@ export default function DataExportCard({ onExportRequested }) {
             type="button"
             onClick={handleRequestExport}
             disabled={loading}
-            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-medium text-sm rounded-lg shadow-md transition-all flex items-center gap-2"
+            className="px-6 py-2.5 bg-stone-950 hover:bg-stone-800 disabled:opacity-50 text-white font-bold text-xs rounded-full shadow-md transition-all flex items-center gap-2"
           >
             {loading ? (
               <>

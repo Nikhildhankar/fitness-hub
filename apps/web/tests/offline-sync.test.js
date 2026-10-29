@@ -2,8 +2,6 @@ import 'fake-indexeddb/auto';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   generateUuidV7,
-  getDb,
-  cacheSet,
   getCachedSets,
   getPendingTasks,
   clearSyncQueue,

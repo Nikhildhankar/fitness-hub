@@ -1,5 +1,4 @@
 import express from 'express';
-import { z } from 'zod';
 import { pool } from '../db/db.js';
 import { requireAuth } from '../middleware/auth.js';
 
