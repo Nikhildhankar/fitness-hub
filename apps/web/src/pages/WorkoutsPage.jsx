@@ -105,7 +105,7 @@ export const STARTER_ROUTINES = [
   },
 ];
 
-export default function WorkoutsPage() {
+export default function WorkoutsPage({ initialTab = 'my_plans' }) {
   const { navigate } = useRouter();
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -121,7 +121,14 @@ export default function WorkoutsPage() {
     }
   });
 
-  const [activePlanTab, setActivePlanTab] = useState('my_plans');
+  const [activePlanTab, setActivePlanTab] = useState(initialTab);
+
+  useEffect(() => {
+    if (initialTab) {
+      setActivePlanTab(initialTab);
+    }
+  }, [initialTab]);
+
   const [inspectingProgram, setInspectingProgram] = useState(null);
   const [programLevelFilter, setProgramLevelFilter] = useState('ALL');
   const [isBuilderOpen, setIsBuilderOpen] = useState(false);

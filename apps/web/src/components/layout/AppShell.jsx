@@ -16,14 +16,8 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
     { path: '/history', label: 'History', icon: '📊', description: 'Calendar, sessions & PRs' },
     { path: '/injuries', label: 'Injuries', icon: '🩹', description: 'Active flags & rehab' },
     { path: '/progress', label: 'Progress', icon: '📈', description: 'Check-ins & photo log' },
-    { path: '/exercises', label: 'Library', icon: '📚', description: '150+ movements & safety' },
+    { path: '/exercises', label: 'Library', icon: '📚', description: 'Movement library & cues' },
     { path: '/settings', label: 'Settings', icon: '⚙️', description: 'Profile, security & data' }
-  ];
-
-  // Specialized Direct Destinations
-  const specializedItems = [
-    { path: '/rehab', label: 'Physio Rehab', icon: '🩺', description: 'Phased recovery & protocols' },
-    { path: '/check-ins', label: 'Weekly Check-In', icon: '📝', description: 'Weight, metrics & photos' }
   ];
 
   // Mobile Bottom Bar (5 items: 4 primary + Menu)
@@ -72,34 +66,6 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
                   key={item.path}
                   onClick={() => navigate(item.path)}
                   className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition text-left ${
-                    isActive
-                      ? 'bg-stone-900 text-white shadow-sm'
-                      : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100'
-                  }`}
-                >
-                  <span className="text-base">{item.icon}</span>
-                  <div className="flex-1 overflow-hidden">
-                    <span className="block font-bold">{item.label}</span>
-                    <span
-                      className={`block text-[10px] truncate ${isActive ? 'text-stone-300' : 'text-stone-400'}`}
-                    >
-                      {item.description}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-
-            <div className="text-[10px] font-mono font-bold tracking-widest text-stone-400 px-3 uppercase mb-2 mt-4">
-              Clinical & Check-Ins
-            </div>
-            {specializedItems.map((item) => {
-              const isActive = currentPath === item.path;
-              return (
-                <button
-                  key={item.path}
-                  onClick={() => navigate(item.path)}
-                  className={`w-full flex items-center space-x-3 px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition text-left ${
                     isActive
                       ? 'bg-stone-900 text-white shadow-sm'
                       : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100'
@@ -293,30 +259,6 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
                     className={`w-full flex items-center space-x-3 text-sm font-semibold p-3 rounded-2xl transition ${
                       currentPath === m.path ||
                       (m.path !== '/today' && currentPath.startsWith(m.path))
-                        ? 'bg-stone-900 text-white'
-                        : 'text-stone-700 hover:text-stone-950 hover:bg-stone-100'
-                    }`}
-                  >
-                    <span className="text-lg">{m.icon}</span>
-                    <div className="text-left">
-                      <div className="font-bold">{m.label}</div>
-                      <div className="text-[10px] text-stone-400 font-normal">{m.description}</div>
-                    </div>
-                  </button>
-                ))}
-
-                <div className="text-[10px] font-mono font-bold tracking-widest text-stone-400 px-3 uppercase pt-2 pb-1">
-                  Clinical & Check-Ins
-                </div>
-                {specializedItems.map((m) => (
-                  <button
-                    key={m.path}
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      navigate(m.path);
-                    }}
-                    className={`w-full flex items-center space-x-3 text-sm font-semibold p-3 rounded-2xl transition ${
-                      currentPath === m.path
                         ? 'bg-stone-900 text-white'
                         : 'text-stone-700 hover:text-stone-950 hover:bg-stone-100'
                     }`}

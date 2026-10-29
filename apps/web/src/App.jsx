@@ -137,22 +137,18 @@ function AppContent() {
   return (
     <AppShell
       pageTitle={
-        currentPath === '/workouts'
-          ? 'Workouts & Routine Builder'
+        currentPath === '/workouts' || currentPath === '/plan'
+          ? 'Workout Plan & Builder'
           : currentPath === '/programs'
-          ? 'Programs Library'
+          ? 'Workout Plan & Builder'
           : currentPath === '/history'
           ? 'Activity & Workout History'
           : currentPath === '/exercises'
           ? 'Exercise Library'
-          : currentPath === '/injuries'
-          ? 'Injury Profile'
-          : currentPath === '/rehab'
-          ? 'Physio Rehab & Mobility'
-          : currentPath === '/check-ins'
-          ? 'Weekly Check-In & Metrics'
-          : currentPath === '/progress'
-          ? 'Progress Photos Studio'
+          : currentPath === '/injuries' || currentPath === '/rehab'
+          ? 'Injuries & Physio Rehab'
+          : currentPath === '/progress' || currentPath === '/check-ins'
+          ? 'Progress & Check-Ins'
           : currentPath === '/settings'
           ? 'Settings & Data Ownership'
           : 'Today Dashboard'
@@ -167,20 +163,26 @@ function AppContent() {
         />
       )}
 
-      {currentPath === '/workouts' && <WorkoutsPage />}
+      {(currentPath === '/workouts' || currentPath === '/plan') && <WorkoutsPage />}
 
-      {currentPath === '/programs' && <ProgramsPage />}
+      {currentPath === '/programs' && <WorkoutsPage initialTab="programs" />}
 
       {currentPath === '/history' && <ActivityHistoryPage />}
 
       {currentPath === '/exercises' && <ExerciseLibraryPage />}
 
       {currentPath === '/injuries' && (
-        <InjuriesPage onOpenNewInjuryModal={() => setIsFlareUpOpen(true)} />
+        <InjuriesPage
+          initialTab="injuries"
+          onOpenFlareUp={() => setIsFlareUpOpen(true)}
+          onOpenClinicianProtocol={() => setIsClinicianProtocolOpen(true)}
+          onOpenRehabLogger={() => setIsRehabLoggerOpen(true)}
+        />
       )}
 
       {currentPath === '/rehab' && (
-        <RehabPage
+        <InjuriesPage
+          initialTab="rehab"
           onOpenFlareUp={() => setIsFlareUpOpen(true)}
           onOpenClinicianProtocol={() => setIsClinicianProtocolOpen(true)}
           onOpenRehabLogger={() => setIsRehabLoggerOpen(true)}
@@ -188,11 +190,17 @@ function AppContent() {
       )}
 
       {currentPath === '/check-ins' && (
-        <CheckInsPage onOpenWeeklyCheckIn={() => setIsWeeklyCheckInOpen(true)} />
+        <ProgressPage
+          initialTab="checkins"
+          onOpenWeeklyCheckIn={() => setIsWeeklyCheckInOpen(true)}
+        />
       )}
 
       {currentPath === '/progress' && (
-        <ProgressPage />
+        <ProgressPage
+          initialTab="photos"
+          onOpenWeeklyCheckIn={() => setIsWeeklyCheckInOpen(true)}
+        />
       )}
 
       {currentPath === '/settings' && (

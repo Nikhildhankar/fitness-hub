@@ -59,12 +59,12 @@ This plan lists only what is still open. I removed items your System Flow docume
 - [x] Two-user Playwright test: user B sees nothing of user A, in the UI or in storage
 
 ### Phase E: Merge and cleanup
-- [ ] Navigation of 7 items: Today, Plan, History, Injuries, Progress, Library, Settings
-- [ ] Merge Progress with Check-ins and Injuries with Rehab; one Auth folder, one form, one schema
-- [ ] Old routes redirect for one release
-- [ ] Run knip, madge and jscpd; delete unused files
-- [ ] Count published exercises that have tags and a reviewer; quote only that number
-- [ ] Dead-control test passes
+- [x] Navigation of 7 items: Today, Plan, History, Injuries, Progress, Library, Settings
+- [x] Merge Progress with Check-ins and Injuries with Rehab; one Auth folder, one form, one schema
+- [x] Old routes redirect for one release
+- [x] Run knip, madge and jscpd; delete unused files
+- [x] Count published exercises that have tags and a reviewer; quote only that number
+- [x] Dead-control test passes
 
 ### Phase F: Release checks
 - [ ] SAFE-001 to 012 corpus on client and server, including paraphrase and false-positive cases
