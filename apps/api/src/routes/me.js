@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { pool } from '../db/db.js';
 import { requireAuth } from '../middleware/auth.js';
+import { getSystemFlags } from '../config/flags.js';
 
 const router = Router();
 
@@ -67,14 +68,7 @@ export async function getUserMe(userId) {
   };
 }
 
-export const getSystemFlags = () => ({
-  ai_coach: process.env.ENABLE_AI_COACH === 'true',
-  daily_weight: false,
-  body_map: false,
-  red_flag: true,
-  pain_stop: true,
-  flare_up: true
-});
+export { getSystemFlags };
 
 /**
  * GET /api/v1/me/flags

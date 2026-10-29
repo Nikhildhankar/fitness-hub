@@ -5,7 +5,7 @@ import React, { useState } from 'react';
  *
  * User-entered external clinician / physio / surgeon protocol.
  * Inviolable: stored encrypted with user DEK and treated as read-only.
- * The AI and rules engine never alter clinician prescriptions.
+ * The rules engine never alters clinician prescriptions.
  */
 export default function ClinicianProtocolModal({
   isOpen,
@@ -93,7 +93,7 @@ export default function ClinicianProtocolModal({
             Strict Clinician Protection (REHAB-11)
           </strong>
           This protocol will be stored encrypted at rest using your personal encryption key.
-          The app and AI treat this prescription as <strong>read-only and inviolable</strong> — it will never be modified or replaced by automated rules.
+          The app treats this prescription as <strong>read-only and inviolable</strong> — it will never be modified or replaced by automated rules.
         </div>
 
         {errorMsg && (

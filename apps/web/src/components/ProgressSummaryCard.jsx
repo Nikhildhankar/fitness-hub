@@ -35,7 +35,7 @@ export function ProgressSummaryCard({
           </span>
           <h2 className="text-xl font-extrabold text-stone-900 tracking-tight">Is It Working?</h2>
           <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
-            Objective numbers and habits only — zero AI judgment of physique or photos.
+            Objective numbers and habits only — zero automated judgment of physique or photos.
           </p>
         </div>
 

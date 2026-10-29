@@ -13,7 +13,7 @@ export default function WeeklyCheckinSection({ onOpenCheckInModal }) {
           Once a week. Weight, <br className="hidden sm:inline" /> photos, pain.
         </h2>
         <p className="text-stone-600 text-base sm:text-lg max-w-2xl leading-relaxed">
-          Photos are your choice, private by default, never judged by AI, and deletable any time.
+          Photos are your choice, private by default, never judged or scored, and deletable any time.
           Prefer no numbers? Mindset mode hides them.
         </p>
       </div>

@@ -31,7 +31,7 @@ export default function HowItWorks() {
           </div>
           <h3 className="text-xl font-bold text-stone-900">Train safely</h3>
           <p className="text-stone-600 text-sm leading-relaxed">
-            Every plan, program and AI suggestion skips or swaps what could aggravate it, and tells you why.
+            Every plan and program skips or swaps what could aggravate it, and tells you why.
           </p>
         </div>
 

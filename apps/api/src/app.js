@@ -34,6 +34,7 @@ import returnStagesRouter from './routes/return-stages.js';
 import reportsRouter from './routes/reports.js';
 import { authenticate } from './middleware/auth.js';
 import { csrfProtection } from './middleware/csrf.js';
+import { isFlagEnabled } from './config/flags.js';
 
 export const app = express();
 
@@ -154,7 +155,7 @@ app.use('/imports', importsRouter);
 
 // Feature Flag Guard: AI Coach (default off in this release, PRD Section 3, Brief Section 5)
 const aiCoachGuard = (_req, res, next) => {
-  if (process.env.ENABLE_AI_COACH === 'true') {
+  if (isFlagEnabled('ai_coach')) {
     return next();
   }
   return res.status(404).json({

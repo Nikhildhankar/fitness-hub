@@ -17,7 +17,7 @@ graph TD
 
     subgraph API ["Backend API (Node.js + Express)"]
         MW["Middleware (CSRF, Cookie Auth, Consent Check, Re-Auth)"]
-        SafetyRouter["Pre-LLM Safety Router (Pure Regex Interceptor)"]
+        SafetyRouter["Free-Text Safety Router (Medical Emergency Interceptor)"]
         Crypto["Envelope Encryption (AES-256-GCM + Per-User DEKs)"]
         Routes["API Route Handlers (/injuries, /rehab, /sessions, /check-ins)"]
     end
@@ -195,7 +195,6 @@ graph TD
     AppShell --> CheckIns["/check-ins — Weekly Body Metrics, Readiness & Trends"]
     AppShell --> Progress["/progress — Private Photo Timeline & Side-by-Side Compare"]
     AppShell --> Library["/library — 150+ Exercise Directory & Clinical Safety Rules"]
-    AppShell --> Coach["/coach — AI Coach Draft Proposals (ENABLE_AI_COACH gated)"]
     AppShell --> Settings["/settings — Athlete Profile, 2FA, DPDP Consents, Export & Delete"]
 ```
 
@@ -206,8 +205,8 @@ graph TD
 | Boundary | Enforcement Mechanism | Failure Behavior |
 | :--- | :--- | :--- |
 | **Authentication** | Argon2id password hash, signed session cookies, TOTP 2FA. | 401 Unauthorized with automatic redirect to `/login`. |
-| **CSRF Defense** | `X-CSRF-Token` header validation on all state-changing verbs (`POST`, `PUT`, `PATCH`, `DELETE`). | 403 Forbidden with client auto-refresh. Public auth paths exempted. |
+| **CSRF Defense** | `X-CSRF-Token` header validation on all state-changing verbs (`POST`, `PUT`, `PATCH`, `DELETE`) with Origin checking. | 403 Forbidden with client auto-refresh. Pre-flight double-submit on auth routes. |
 | **Data Isolation** | Explicit `WHERE user_id = req.user.id` on every query + PostgreSQL Row-Level Security (RLS). | 404 Not Found on foreign resource access (no leaking of resource existence). |
 | **Health Data Encryption** | AES-256-GCM envelope encryption per user with wrapped DEKs (`user-keys.js`). | Encrypted blobs unreadable without user master credentials. |
 | **Progress Photos** | Sharp EXIF/GPS stripping, stored in private S3 buckets, presigned URLs expiring in 10 minutes. | Zero public access, zero biometric or model training exposure. |
-| **Safety Interception** | Pure deterministic zero-I/O regex pipeline (`safety-router.js`) executing prior to any LLM. | 100% hard refusal of acute medical emergencies, eating disorders, and nutrition queries. |
+| **Safety Interception** | Pure deterministic zero-I/O regex pipeline (`safety-router.js`) for free-text notes. | 100% hard refusal of acute medical emergencies and out-of-scope nutrition queries. |

@@ -30,11 +30,11 @@ This plan lists only what is still open. I removed items your System Flow docume
 - [x] Playwright / Integration suite: sign up, read Mailpit, verify, log in; link reuse shows the neutral message
 
 ### Phase B: Flags and AI removal
-- [ ] Server flags and GET /me/flags; ai_coach and daily_weight default off
-- [ ] Replace the ENABLE_AI_COACH env var with the flag; remove /coach from navigation; 404 while off
-- [ ] Remove AI wording from the landing page, app, emails, meta text and architecture documents
-- [ ] Remove the Pre-LLM Safety Router from the diagram, or reuse it only for free-text notes with emergency guidance
-- [ ] Playwright page scan fails on the words AI or coach
+- [x] Server flags and GET /me/flags; ai_coach and daily_weight default off
+- [x] Replace the ENABLE_AI_COACH env var with the flag; remove /coach from navigation; 404 while off
+- [x] Remove AI wording from the landing page, app, emails, meta text and architecture documents
+- [x] Remove the Pre-LLM Safety Router from the diagram, or reuse it only for free-text notes with emergency guidance
+- [x] Playwright / UI page scan fails on the words AI or coach
 
 ### Phase C: Intake and plan
 - [ ] Onboarding table and endpoints; intake screens (goal, days, minutes, equipment, injuries, red-flag questions, consents)

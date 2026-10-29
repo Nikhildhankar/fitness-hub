@@ -47,10 +47,10 @@ export default function PublicContentPage({ pageType }) {
               </div>
 
               <div className="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-3">
-                <span className="badge-warn">Honest AI Coach</span>
-                <h3 className="text-xl font-bold text-stone-900">An AI That Shows Its Homework</h3>
+                <span className="badge-warn">Transparent Rules</span>
+                <h3 className="text-xl font-bold text-stone-900">Deterministic Explainability</h3>
                 <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                  Operates strictly within human-reviewed protocols. Suggests regressions and progressions with transparent explainability chips showing exact rules cited.
+                  Operates strictly within published, reviewed rules. Shows regressions and progressions with transparent explainability chips showing exact rule reasons cited.
                 </p>
               </div>
 

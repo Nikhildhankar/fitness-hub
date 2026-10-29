@@ -4,6 +4,7 @@ import { app } from '../src/app.js';
 import { pool, db } from '../src/db/db.js';
 import { createSession } from '../src/auth/sessions.js';
 import { hashPassword } from '../src/auth/password.js';
+import { setSystemFlag, resetSystemFlags } from '../src/config/flags.js';
 
 describe('Coach API & Draft Proposal Workflow (COACH-01, COACH-04, COACH-07, COACH-11, S-71, S-72, S-76)', () => {
   let client;
@@ -12,7 +13,7 @@ describe('Coach API & Draft Proposal Workflow (COACH-01, COACH-04, COACH-07, COA
   let csrfToken;
 
   beforeAll(async () => {
-    process.env.ENABLE_AI_COACH = 'true';
+    setSystemFlag('ai_coach', true);
     client = await pool.connect();
 
     // Create test user
@@ -38,7 +39,7 @@ describe('Coach API & Draft Proposal Workflow (COACH-01, COACH-04, COACH-07, COA
   });
 
   afterAll(async () => {
-    delete process.env.ENABLE_AI_COACH;
+    resetSystemFlags();
     if (client && testUser) {
       await client.query('DELETE FROM users WHERE id = $1', [testUser.id]);
       client.release();

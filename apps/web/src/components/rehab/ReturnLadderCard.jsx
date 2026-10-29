@@ -4,7 +4,7 @@ import React, { useState } from 'react';
  * ReturnLadderCard (REHAB-14, H10)
  *
  * Return-to-training ladder tracking user- or clinician-entered functional milestones.
- * Strictly inviolable: the app and AI NEVER invent criteria.
+ * Strictly inviolable: the app NEVER invents criteria.
  * Stages unlock only upon explicit confirmation.
  */
 export default function ReturnLadderCard({

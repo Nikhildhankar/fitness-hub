@@ -39,7 +39,7 @@ export default function SafetyPrivacySection({ onStartApp }) {
               Yours alone
             </h3>
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Opt-in, encrypted, never shared by link, never analysed by AI, and gone the moment you delete them.
+              Opt-in, encrypted, never shared by link, never analysed or scanned, and gone the moment you delete them.
             </p>
           </div>
         </div>

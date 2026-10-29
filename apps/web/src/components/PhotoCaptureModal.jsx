@@ -158,7 +158,7 @@ export function PhotoCaptureModal({
                   • Stored in a private, non-public bucket with signed links that strictly expire in 10 minutes.
                 </p>
                 <p>
-                  • Progress photos never appear in emails, notifications, logs, or AI requests.
+                  • Progress photos never appear in emails, notifications, or logs.
                 </p>
               </div>
             </div>
