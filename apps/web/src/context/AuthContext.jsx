@@ -105,6 +105,9 @@ export function AuthProvider({ children }) {
         const res = await fetch('/api/v1/session/me', { credentials: 'include' });
         if (res.ok) {
           const remoteData = await res.json();
+          if (remoteData?.csrfToken) {
+            localStorage.setItem('fh_csrf_token', remoteData.csrfToken);
+          }
           if (remoteData?.user) {
             setUser((prev) => ({
               ...BASE_USER_TEMPLATE,
@@ -143,6 +146,9 @@ export function AuthProvider({ children }) {
       }
 
       if (data.code === 'AUTHENTICATED') {
+        if (data.csrfToken) {
+          localStorage.setItem('fh_csrf_token', data.csrfToken);
+        }
         const authenticatedUser = {
           ...BASE_USER_TEMPLATE,
           ...data.user,
@@ -178,6 +184,10 @@ export function AuthProvider({ children }) {
       throw new Error(data.message || 'Invalid two-factor code');
     }
 
+    if (data.csrfToken) {
+      localStorage.setItem('fh_csrf_token', data.csrfToken);
+    }
+
     const authenticatedUser = {
       ...BASE_USER_TEMPLATE,
       ...data.user,
@@ -208,6 +218,10 @@ export function AuthProvider({ children }) {
       err.code = data.code;
       err.status = res.status;
       throw err;
+    }
+
+    if (data.csrfToken) {
+      localStorage.setItem('fh_csrf_token', data.csrfToken);
     }
 
     // Auto-login if registration returned user and created session
@@ -250,6 +264,7 @@ export function AuthProvider({ children }) {
     if (currentId) {
       await deleteUserDb(currentId);
     }
+    localStorage.removeItem('fh_csrf_token');
     purgeClientUserData();
     setUser(null);
     setIsOnboarded(false);

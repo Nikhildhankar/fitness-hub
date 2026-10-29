@@ -249,7 +249,7 @@ authRouter.post('/register', async (req, res, next) => {
 
     // 5. Create session immediately and set session cookie
     const { sessionToken, csrfToken } = await createSession(db, userId, req);
-    setSessionCookie(res, sessionToken);
+    setSessionCookie(res, sessionToken, csrfToken);
 
     // 6. Optionally trigger welcome email in background (non-blocking)
     try {

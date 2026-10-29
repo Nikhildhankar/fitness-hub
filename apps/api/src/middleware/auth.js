@@ -65,9 +65,9 @@ export function requireRole(allowedRoles) {
 }
 
 /**
- * Helper to set secure session cookie.
+ * Helper to set secure session cookie and client-readable csrf_token cookie.
  */
-export function setSessionCookie(res, sessionToken) {
+export function setSessionCookie(res, sessionToken, csrfToken = null) {
   const isProd = config.NODE_ENV === 'production';
   res.cookie(COOKIE_NAME, sessionToken, {
     httpOnly: true,
@@ -76,12 +76,23 @@ export function setSessionCookie(res, sessionToken) {
     path: '/',
     maxAge: 14 * 24 * 60 * 60 * 1000
   });
+
+  if (csrfToken) {
+    res.cookie('csrf_token', csrfToken, {
+      httpOnly: false,
+      secure: isProd,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 14 * 24 * 60 * 60 * 1000
+    });
+  }
 }
 
 /**
- * Helper to clear session cookie.
+ * Helper to clear session cookie and csrf cookie.
  */
 export function clearSessionCookie(res) {
   res.clearCookie(COOKIE_NAME, { path: '/' });
   res.clearCookie('session_id', { path: '/' });
+  res.clearCookie('csrf_token', { path: '/' });
 }

@@ -3,6 +3,10 @@ import ReactDOM from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App.jsx';
 import './index.css';
+import { setupFetchCsrfInterceptor } from './api/csrf.js';
+
+// Setup global fetch interceptor to attach X-CSRF-Token on state-changing requests
+setupFetchCsrfInterceptor();
 
 const queryClient = new QueryClient({
   defaultOptions: {

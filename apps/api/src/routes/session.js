@@ -1,6 +1,8 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import { db, sql } from '../db/db.js';
+import { config } from '../config/env.js';
 import { verifyPassword, dummyHash } from '../auth/password.js';
 import {
   createSession,
@@ -74,7 +76,7 @@ sessionRouter.post('/login', async (req, res, next) => {
 
     // Create session (SECURITY S-12)
     const { sessionToken, csrfToken } = await createSession(db, user.id, req);
-    setSessionCookie(res, sessionToken);
+    setSessionCookie(res, sessionToken, csrfToken);
 
     return res.status(200).json({
       code: 'AUTHENTICATED',
@@ -109,10 +111,35 @@ sessionRouter.post('/logout', async (req, res, next) => {
 });
 
 // GET /api/v1/session/me
-sessionRouter.get('/me', requireAuth, (req, res) => {
-  return res.status(200).json({
-    user: req.user
-  });
+sessionRouter.get('/me', requireAuth, async (req, res, next) => {
+  try {
+    let csrfToken = req.cookies?.csrf_token;
+    if (!csrfToken && req.session) {
+      csrfToken = crypto.randomBytes(32).toString('hex');
+      const csrfHash = crypto.createHash('sha256').update(csrfToken).digest();
+      await sql`
+        UPDATE auth_sessions
+        SET csrf_hash = ${csrfHash}
+        WHERE id = ${req.session.id}
+      `.execute(db);
+
+      const isProd = config.NODE_ENV === 'production';
+      res.cookie('csrf_token', csrfToken, {
+        httpOnly: false,
+        secure: isProd,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 14 * 24 * 60 * 60 * 1000
+      });
+    }
+
+    return res.status(200).json({
+      user: req.user,
+      csrfToken: csrfToken || null
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // GET /api/v1/session/sessions
