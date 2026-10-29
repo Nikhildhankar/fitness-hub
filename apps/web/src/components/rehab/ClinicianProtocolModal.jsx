@@ -12,12 +12,23 @@ export default function ClinicianProtocolModal({
   onClose,
   injury,
   onSubmit,
+  onSaveProtocol,
+  initialClinicianName = '',
+  initialProtocolText = '',
 }) {
-  const [clinicianName, setClinicianName] = useState('');
-  const [protocolText, setProtocolText] = useState('');
+  const [clinicianName, setClinicianName] = useState(initialClinicianName);
+  const [protocolText, setProtocolText] = useState(initialProtocolText);
   const [currentStage, setCurrentStage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
+  // Sync initial values when modal opens
+  React.useEffect(() => {
+    if (isOpen) {
+      if (initialClinicianName) setClinicianName(initialClinicianName);
+      if (initialProtocolText) setProtocolText(initialProtocolText);
+    }
+  }, [isOpen, initialClinicianName, initialProtocolText]);
 
   if (!isOpen) return null;
 
@@ -32,12 +43,15 @@ export default function ClinicianProtocolModal({
     setErrorMsg('');
 
     try {
-      await onSubmit({
-        injuryId: injury?.id,
-        clinicianName: clinicianName.trim() || undefined,
-        protocolText: protocolText.trim(),
-        currentStage: currentStage.trim() || undefined,
-      });
+      const saveFn = onSubmit || onSaveProtocol;
+      if (saveFn) {
+        await saveFn({
+          injuryId: injury?.id,
+          clinicianName: clinicianName.trim() || undefined,
+          protocolText: protocolText.trim(),
+          currentStage: currentStage.trim() || undefined,
+        });
+      }
       onClose();
     } catch (err) {
       setErrorMsg(err.message || 'Failed to save clinician protocol.');

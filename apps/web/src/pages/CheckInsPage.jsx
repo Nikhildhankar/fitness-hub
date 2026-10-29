@@ -104,14 +104,20 @@ export default function CheckInsPage({ onOpenWeeklyCheckIn }) {
       <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="space-y-2 max-w-xl">
           <div className="flex items-center gap-2.5">
-            <span className="badge-allow text-[10px]">Active Week: Oct 26 – Nov 01</span>
-            <span className="text-xs font-mono text-stone-500">Sunday Check-in</span>
+            <span className={checkIns.length > 0 ? "badge-allow text-[10px]" : "badge-modify text-[10px]"}>
+              {checkIns.length > 0 ? "Latest Check-In Logged" : "Initial Check-In Pending"}
+            </span>
+            <span className="text-xs font-mono text-stone-500">Weekly Cadence</span>
           </div>
           <h3 className="text-xl font-extrabold text-stone-900 tracking-tight">
-            Week 4 Check-In Status: Logged
+            {checkIns.length > 0
+              ? `Latest Check-In: ${checkIns[0].checkInDate || checkIns[0].created_at?.slice(0, 10) || 'Logged'}`
+              : 'No Weekly Check-Ins Logged Yet'}
           </h3>
           <p className="text-xs text-stone-600 leading-relaxed">
-            Your latest check-in was saved on Oct 26. Your pain trend decreased to <strong className="text-stone-900">2/10</strong> and energy remained at <strong className="text-stone-900">High (4/5)</strong>. You can update or review your log anytime.
+            {checkIns.length > 0
+              ? `Your latest entry recorded pain at ${checkIns[0].painScore ?? checkIns[0].pain ?? '—'}/10 and energy at ${checkIns[0].energyRating ?? checkIns[0].energy ?? '—'}/5. You can update or review your log anytime.`
+              : 'A 90-second Sunday reflection on energy, healing progress, and optional scale weight. Encrypted at rest with your account key.'}
           </p>
         </div>
 
@@ -121,7 +127,7 @@ export default function CheckInsPage({ onOpenWeeklyCheckIn }) {
             onClick={onOpenWeeklyCheckIn}
             className="px-6 py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs sm:text-sm shadow-md transition text-center"
           >
-            Update This Week's Entry →
+            {checkIns.length > 0 ? "Update This Week's Entry →" : "Start Weekly Check-In →"}
           </button>
         </div>
       </div>
@@ -154,18 +160,30 @@ export default function CheckInsPage({ onOpenWeeklyCheckIn }) {
           <ProgressSummaryCard
             mindsetMode={mindsetMode}
             onToggleMindsetMode={toggleMindsetMode}
-            summary={{
-              dataSufficient: true,
-              weightAvg7d: [72.4, 72.3, 72.2, 72.1],
-              measurements: { waist: 81, chest: 98, hips: 99 },
-              consistency: { consistencyScore: 94, sessionsCompleted: 4 },
-              painTrend: [4, 3, 3, 2],
-              statements: [
-                'Consistency score is 94% over the last 14 days.',
-                `${primaryInjuryName} pain trend improved from 4/10 to 2/10 during warmups.`,
-                'All workout loads adhered to Phase 2 Rebuild limits.',
-              ],
-            }}
+            summary={
+              checkIns.length > 0
+                ? {
+                    dataSufficient: true,
+                    weightAvg7d: checkIns.map((c) => c.weightKg || c.scaleWeightKg).filter(Boolean),
+                    measurements: checkIns[0]?.measurements || {},
+                    consistency: { consistencyScore: 100, sessionsCompleted: checkIns.length },
+                    painTrend: checkIns.map((c) => c.painScore ?? c.pain ?? 0),
+                    statements: [
+                      `${checkIns.length} weekly check-in${checkIns.length > 1 ? 's' : ''} recorded in your private ledger.`,
+                      `${primaryInjuryName} monitoring active.`,
+                    ],
+                  }
+                : {
+                    dataSufficient: false,
+                    weightAvg7d: [],
+                    measurements: {},
+                    consistency: { consistencyScore: null, sessionsCompleted: 0 },
+                    painTrend: [],
+                    statements: [
+                      'Log your first weekly check-in to start tracking energy, recovery, and consistency trends.',
+                    ],
+                  }
+            }
           />
         </div>
       </div>

@@ -9,33 +9,15 @@ export default function InjuriesPage() {
   const { user, updateInjuries } = useAuth();
   const { showToast } = useToast();
 
-  const [injuries, setInjuries] = useState(
-    user?.activeInjuries || [
-      {
-        id: 'inj-knee-1',
-        area: 'knee_r',
-        name: 'Right Knee (Patellar Tendon)',
-        severity: 4,
-        status: 'recovering',
-        clinicianConfirmed: true,
-        onsetDate: '2026-08-15',
-        cause: 'High volume on walking lunges and box jumps.',
-        diagnosis: 'Patellar Tendinopathy',
-      },
-    ]
-  );
+  const [injuries, setInjuries] = useState(user?.activeInjuries || []);
+  const [resolvedInjuries, setResolvedInjuries] = useState([]);
 
-  const [resolvedInjuries, setResolvedInjuries] = useState([
-    {
-      id: 'inj-wrist-old',
-      area: 'wrist_hand_r',
-      name: 'Right Wrist Sprain',
-      severity: 1,
-      status: 'resolved',
-      resolvedDate: '2026-09-30',
-      preventionWeeksLeft: 4,
-    },
-  ]);
+  // Sync when user context updates
+  React.useEffect(() => {
+    if (user?.activeInjuries) {
+      setInjuries(user.activeInjuries);
+    }
+  }, [user?.activeInjuries]);
 
   const [isIntakeOpen, setIsIntakeOpen] = useState(false);
 

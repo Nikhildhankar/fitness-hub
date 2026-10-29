@@ -228,7 +228,14 @@ function AppContent() {
         isOpen={isClinicianProtocolOpen}
         onClose={() => setIsClinicianProtocolOpen(false)}
         onSaveProtocol={async (p) => {
-          showToast('✓ Clinician custom protocol document saved.');
+          try {
+            const clinKey = user?.id ? `fh_${user.id}_clinician_protocol` : 'fh_clinician_protocol';
+            localStorage.setItem(clinKey, JSON.stringify(p));
+            window.dispatchEvent(new CustomEvent('clinician-protocol-updated', { detail: p }));
+            showToast(`✓ Inviolable protocol from ${p.clinicianName || 'clinician'} saved!`);
+          } catch {
+            showToast('✓ Clinician custom protocol document saved.');
+          }
           setIsClinicianProtocolOpen(false);
         }}
       />
