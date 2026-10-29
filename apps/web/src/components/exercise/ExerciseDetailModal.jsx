@@ -14,17 +14,20 @@ export default function ExerciseDetailModal({ exercise, safety, onClose, onAddTo
                 {exercise.category} • {exercise.pattern}
               </span>
               {safety && (
-                <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
-                  (safety.status || '').toLowerCase() === 'block' || (safety.status || '').toLowerCase() === 'skip'
-                    ? 'bg-rose-100 text-rose-800 border border-rose-200'
-                    : (safety.status || '').toLowerCase() === 'modify'
-                    ? 'bg-amber-100 text-amber-800 border border-amber-200'
-                    : (safety.status || '').toLowerCase() === 'warn'
-                    ? 'bg-orange-100 text-orange-800 border border-orange-200'
-                    : (safety.status || '').toLowerCase() === 'review_required'
-                    ? 'bg-purple-100 text-purple-800 border border-purple-200'
-                    : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                }`}>
+                <span
+                  className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
+                    (safety.status || '').toLowerCase() === 'block' ||
+                    (safety.status || '').toLowerCase() === 'skip'
+                      ? 'bg-rose-100 text-rose-800 border border-rose-200'
+                      : (safety.status || '').toLowerCase() === 'modify'
+                        ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                        : (safety.status || '').toLowerCase() === 'warn'
+                          ? 'bg-orange-100 text-orange-800 border border-orange-200'
+                          : (safety.status || '').toLowerCase() === 'review_required'
+                            ? 'bg-purple-100 text-purple-800 border border-purple-200'
+                            : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                  }`}
+                >
                   {safety.status?.replace('_', ' ')}
                 </span>
               )}
@@ -52,24 +55,28 @@ export default function ExerciseDetailModal({ exercise, safety, onClose, onAddTo
         <div className="p-6 overflow-y-auto space-y-5 text-xs sm:text-sm">
           {/* Safety Evaluation Card */}
           {safety && (safety.status || '').toLowerCase() !== 'allow' && (
-            <div className={`p-4 rounded-2xl border ${
-              (safety.status || '').toLowerCase() === 'block' || (safety.status || '').toLowerCase() === 'skip'
-                ? 'bg-rose-50 border-rose-200 text-rose-950'
-                : (safety.status || '').toLowerCase() === 'review_required'
-                ? 'bg-purple-50 border-purple-200 text-purple-950'
-                : (safety.status || '').toLowerCase() === 'warn'
-                ? 'bg-orange-50 border-orange-200 text-orange-950'
-                : 'bg-amber-50 border-amber-200 text-amber-950'
-            }`}>
+            <div
+              className={`p-4 rounded-2xl border ${
+                (safety.status || '').toLowerCase() === 'block' ||
+                (safety.status || '').toLowerCase() === 'skip'
+                  ? 'bg-rose-50 border-rose-200 text-rose-950'
+                  : (safety.status || '').toLowerCase() === 'review_required'
+                    ? 'bg-purple-50 border-purple-200 text-purple-950'
+                    : (safety.status || '').toLowerCase() === 'warn'
+                      ? 'bg-orange-50 border-orange-200 text-orange-950'
+                      : 'bg-amber-50 border-amber-200 text-amber-950'
+              }`}
+            >
               <div className="font-bold flex items-center space-x-1.5 mb-1">
                 <span>
-                  {(safety.status || '').toLowerCase() === 'block' || (safety.status || '').toLowerCase() === 'skip'
+                  {(safety.status || '').toLowerCase() === 'block' ||
+                  (safety.status || '').toLowerCase() === 'skip'
                     ? '🚫 Skipped / Blocked by Safety Rule'
                     : (safety.status || '').toLowerCase() === 'review_required'
-                    ? '🩺 Physio Clinical Review Required'
-                    : (safety.status || '').toLowerCase() === 'warn'
-                    ? '⚠️ Caution: Submaximal Load Only'
-                    : '⚡ Technique Modification Recommended'}
+                      ? '🩺 Physio Clinical Review Required'
+                      : (safety.status || '').toLowerCase() === 'warn'
+                        ? '⚠️ Caution: Submaximal Load Only'
+                        : '⚡ Technique Modification Recommended'}
                 </span>
               </div>
               <p className="text-xs leading-relaxed">{safety.reason}</p>
@@ -89,12 +96,16 @@ export default function ExerciseDetailModal({ exercise, safety, onClose, onAddTo
               </div>
 
               <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1">
-                <span className="font-bold text-stone-900 block text-xs">Execution / Bar Path:</span>
+                <span className="font-bold text-stone-900 block text-xs">
+                  Execution / Bar Path:
+                </span>
                 <p className="text-xs text-stone-600 leading-relaxed">{exercise.cues.execution}</p>
               </div>
 
               <div className="p-3.5 rounded-xl bg-rose-50/50 border border-rose-100 space-y-1">
-                <span className="font-bold text-rose-900 block text-xs">Common Mistake to Avoid:</span>
+                <span className="font-bold text-rose-900 block text-xs">
+                  Common Mistake to Avoid:
+                </span>
                 <p className="text-xs text-rose-800 leading-relaxed">{exercise.cues.mistake}</p>
               </div>
             </div>

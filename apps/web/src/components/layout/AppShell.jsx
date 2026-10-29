@@ -17,7 +17,7 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
     { path: '/injuries', label: 'Injuries', icon: '🩹', description: 'Active flags & rehab' },
     { path: '/progress', label: 'Progress', icon: '📈', description: 'Check-ins & photo log' },
     { path: '/exercises', label: 'Library', icon: '📚', description: '150+ movements & safety' },
-    { path: '/settings', label: 'Settings', icon: '⚙️', description: 'Profile, security & data' },
+    { path: '/settings', label: 'Settings', icon: '⚙️', description: 'Profile, security & data' }
   ];
 
   // Mobile Bottom Bar (5 items: 4 primary + Menu)
@@ -26,7 +26,7 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
     { path: '/workouts', label: 'Plan', icon: '🏋️' },
     { path: '/history', label: 'History', icon: '📊' },
     { path: '/injuries', label: 'Injuries', icon: '🩹' },
-    { action: 'menu', label: 'Menu', icon: '☰' },
+    { action: 'menu', label: 'Menu', icon: '☰' }
   ];
 
   return (
@@ -43,7 +43,9 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
               ~
             </div>
             <div>
-              <span className="font-extrabold text-lg tracking-tight text-stone-900">Fitness Hub</span>
+              <span className="font-extrabold text-lg tracking-tight text-stone-900">
+                Fitness Hub
+              </span>
               <span className="block text-[10px] font-mono font-bold tracking-wider text-[#D95338] uppercase">
                 Injury-Aware
               </span>
@@ -56,7 +58,9 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
               Primary Navigation
             </div>
             {navItems.map((item) => {
-              const isActive = currentPath === item.path || (item.path !== '/today' && currentPath.startsWith(item.path));
+              const isActive =
+                currentPath === item.path ||
+                (item.path !== '/today' && currentPath.startsWith(item.path));
               return (
                 <button
                   key={item.path}
@@ -70,7 +74,9 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
                   <span className="text-base">{item.icon}</span>
                   <div className="flex-1 overflow-hidden">
                     <span className="block font-bold">{item.label}</span>
-                    <span className={`block text-[10px] truncate ${isActive ? 'text-stone-300' : 'text-stone-400'}`}>
+                    <span
+                      className={`block text-[10px] truncate ${isActive ? 'text-stone-300' : 'text-stone-400'}`}
+                    >
                       {item.description}
                     </span>
                   </div>
@@ -87,14 +93,18 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
             className="flex items-center space-x-2.5 overflow-hidden cursor-pointer hover:opacity-80 transition"
           >
             <div className="w-8 h-8 rounded-full bg-stone-900 border border-stone-900 flex items-center justify-center text-white font-bold text-xs shrink-0">
-              {user?.displayName?.slice(0, 1).toUpperCase() || user?.email?.slice(0, 1).toUpperCase() || 'U'}
+              {user?.displayName?.slice(0, 1).toUpperCase() ||
+                user?.email?.slice(0, 1).toUpperCase() ||
+                'U'}
             </div>
             <div className="overflow-hidden">
               <div className="text-xs font-bold text-stone-900 truncate">
                 {user?.displayName || user?.email?.split('@')[0] || 'Athlete'}
               </div>
               <div className="text-[10px] font-mono text-stone-400 truncate">
-                {user?.activeInjuries?.length ? `${user.activeInjuries[0].name}` : '⚙ Profile & Settings'}
+                {user?.activeInjuries?.length
+                  ? `${user.activeInjuries[0].name}`
+                  : '⚙ Profile & Settings'}
               </div>
             </div>
           </div>
@@ -125,7 +135,9 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
               <div className="w-7 h-7 rounded-lg bg-stone-900 flex items-center justify-center text-white font-black text-xs">
                 ~
               </div>
-              <span className="font-extrabold text-base tracking-tight text-stone-900">Fitness Hub</span>
+              <span className="font-extrabold text-base tracking-tight text-stone-900">
+                Fitness Hub
+              </span>
             </div>
 
             <div className="hidden md:block">
@@ -195,7 +207,10 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
         <div className="flex items-center justify-around text-[10px] font-mono font-bold tracking-wider">
           {mobileBottomItems.map((item, idx) => {
             const isMenu = item.action === 'menu';
-            const isActive = !isMenu && (currentPath === item.path || (item.path !== '/today' && currentPath.startsWith(item.path)));
+            const isActive =
+              !isMenu &&
+              (currentPath === item.path ||
+                (item.path !== '/today' && currentPath.startsWith(item.path)));
             return (
               <button
                 key={idx}
@@ -242,7 +257,8 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
                       navigate(m.path);
                     }}
                     className={`w-full flex items-center space-x-3 text-sm font-semibold p-3 rounded-2xl transition ${
-                      currentPath === m.path || (m.path !== '/today' && currentPath.startsWith(m.path))
+                      currentPath === m.path ||
+                      (m.path !== '/today' && currentPath.startsWith(m.path))
                         ? 'bg-stone-900 text-white'
                         : 'text-stone-700 hover:text-stone-950 hover:bg-stone-100'
                     }`}

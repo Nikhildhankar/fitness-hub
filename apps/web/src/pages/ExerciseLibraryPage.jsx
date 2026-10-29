@@ -4,14 +4,23 @@ import { COMPREHENSIVE_EXERCISES, evaluateExerciseSafety } from '../data/exercis
 import ExerciseDetailModal from '../components/exercise/ExerciseDetailModal.jsx';
 import CustomExerciseModal from '../components/exercise/CustomExerciseModal.jsx';
 
-const CATEGORIES = ['ALL', 'Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core', 'Mobility & Rehab'];
+const CATEGORIES = [
+  'ALL',
+  'Chest',
+  'Back',
+  'Legs',
+  'Shoulders',
+  'Arms',
+  'Core',
+  'Mobility & Rehab'
+];
 const SAFETY_FILTERS = [
   { id: 'ALL', label: 'All Safety Levels' },
   { id: 'allow', label: 'Safe / Allowed (Green)' },
   { id: 'modify', label: 'Needs Modification (Amber)' },
   { id: 'warn', label: 'Caution / Submaximal (Orange)' },
   { id: 'block', label: 'Skipped / Blocked (Red)' },
-  { id: 'review_required', label: 'Physio Review Required (Purple)' },
+  { id: 'review_required', label: 'Physio Review Required (Purple)' }
 ];
 
 export default function ExerciseLibraryPage() {
@@ -62,7 +71,14 @@ export default function ExerciseLibraryPage() {
 
       return true;
     });
-  }, [exercises, searchTerm, selectedCategory, selectedSafety, selectedEquipment, user?.activeInjuries]);
+  }, [
+    exercises,
+    searchTerm,
+    selectedCategory,
+    selectedSafety,
+    selectedEquipment,
+    user?.activeInjuries
+  ]);
 
   const handleCustomCreated = (newEx) => {
     setExercises((prev) => [newEx, ...prev]);
@@ -80,7 +96,8 @@ export default function ExerciseLibraryPage() {
             Exercise Technique & Safety Library
           </h2>
           <p className="text-sm text-stone-600 mt-1">
-            Every movement evaluated against your active injuries. Shows exact joint-friendly cues and alternatives.
+            Every movement evaluated against your active injuries. Shows exact joint-friendly cues
+            and alternatives.
           </p>
         </div>
 
@@ -189,15 +206,16 @@ export default function ExerciseLibraryPage() {
                   </span>
                   <span
                     className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
-                      (safety.status || '').toLowerCase() === 'block' || (safety.status || '').toLowerCase() === 'skip'
+                      (safety.status || '').toLowerCase() === 'block' ||
+                      (safety.status || '').toLowerCase() === 'skip'
                         ? 'bg-rose-100 text-rose-800 border border-rose-200'
                         : (safety.status || '').toLowerCase() === 'modify'
-                        ? 'bg-amber-100 text-amber-800 border border-amber-200'
-                        : (safety.status || '').toLowerCase() === 'warn'
-                        ? 'bg-orange-100 text-orange-800 border border-orange-200'
-                        : (safety.status || '').toLowerCase() === 'review_required'
-                        ? 'bg-purple-100 text-purple-800 border border-purple-200'
-                        : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                          ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                          : (safety.status || '').toLowerCase() === 'warn'
+                            ? 'bg-orange-100 text-orange-800 border border-orange-200'
+                            : (safety.status || '').toLowerCase() === 'review_required'
+                              ? 'bg-purple-100 text-purple-800 border border-purple-200'
+                              : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                     }`}
                   >
                     {safety.status?.replace('_', ' ')}
@@ -211,7 +229,8 @@ export default function ExerciseLibraryPage() {
                 <p className="text-xs text-stone-600 line-clamp-2 leading-relaxed">
                   {(safety.status || '').toLowerCase() !== 'allow'
                     ? safety.reason
-                    : ex.cues?.execution || 'Click for complete form cues, setup points, and alternatives.'}
+                    : ex.cues?.execution ||
+                      'Click for complete form cues, setup points, and alternatives.'}
                 </p>
               </div>
 
@@ -231,7 +250,9 @@ export default function ExerciseLibraryPage() {
       {filteredExercises.length === 0 && (
         <div className="p-12 text-center bg-white rounded-3xl border border-stone-200 space-y-3">
           <div className="text-3xl">🔍</div>
-          <h4 className="font-extrabold text-stone-900 text-base">No exercises match your filters</h4>
+          <h4 className="font-extrabold text-stone-900 text-base">
+            No exercises match your filters
+          </h4>
           <p className="text-xs text-stone-500 max-w-sm mx-auto">
             Try resetting your search query or selecting "All Safety" / "All Equipment".
           </p>

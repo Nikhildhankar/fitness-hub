@@ -17,18 +17,16 @@ export function generateUuidV7() {
     now = lastMs;
   } else {
     lastMs = now;
-    seq = Math.floor(Math.random() * 0x800); // 11-bit initial offset to leave room for increment
+    // SECURITY S-55: use CSPRNG for sequence initial offset, never Math.random()
+    const seqBuf = new Uint16Array(1);
+    crypto.getRandomValues(seqBuf);
+    seq = seqBuf[0] & 0x7ff; // 11-bit initial offset
   }
 
   const bytes = new Uint8Array(16);
 
-  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
-    crypto.getRandomValues(bytes);
-  } else {
-    for (let i = 0; i < 16; i++) {
-      bytes[i] = Math.floor(Math.random() * 256);
-    }
-  }
+  // Always use CSPRNG (S-55) — crypto.getRandomValues is universally available
+  crypto.getRandomValues(bytes);
 
   // 48-bit timestamp
   bytes[0] = (now / 0x10000000000) & 0xff;
@@ -47,15 +45,30 @@ export function generateUuidV7() {
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
 
   // Format as hex string with hyphens
-  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+let currentUserId = null;
 let dbPromise = null;
 
-export function getDb() {
-  if (!dbPromise) {
-    dbPromise = openDB(DB_NAME, DB_VERSION, {
+export function setIndexedDbUser(userId) {
+  if (currentUserId !== userId) {
+    if (dbPromise) {
+      dbPromise.then((db) => db.close()).catch(() => {});
+      dbPromise = null;
+    }
+    currentUserId = userId || null;
+  }
+}
+
+export function getDb(userId) {
+  const effectiveUserId = userId || currentUserId;
+  const dbName = effectiveUserId ? `fh-${effectiveUserId}` : 'fh-guest';
+
+  if (!dbPromise || currentUserId !== effectiveUserId) {
+    currentUserId = effectiveUserId;
+    dbPromise = openDB(dbName, DB_VERSION, {
       upgrade(db) {
         if (!db.objectStoreNames.contains('active_session')) {
           db.createObjectStore('active_session', { keyPath: 'id' });
@@ -65,13 +78,37 @@ export function getDb() {
           setsStore.createIndex('sessionId', 'sessionId', { unique: false });
         }
         if (!db.objectStoreNames.contains('sync_queue')) {
-          const queueStore = db.createObjectStore('sync_queue', { keyPath: 'id', autoIncrement: true });
+          const queueStore = db.createObjectStore('sync_queue', {
+            keyPath: 'id',
+            autoIncrement: true
+          });
           queueStore.createIndex('timestamp', 'timestamp', { unique: false });
         }
-      },
+      }
     });
   }
   return dbPromise;
+}
+
+export async function deleteUserDb(userId) {
+  const targetId = userId || currentUserId;
+  const dbName = targetId ? `fh-${targetId}` : 'fh-guest';
+  if (dbPromise) {
+    try {
+      const db = await dbPromise;
+      db.close();
+    } catch (_err) {
+      // Ignore database closure errors during tear-down
+    }
+    dbPromise = null;
+  }
+  if (typeof indexedDB !== 'undefined') {
+    try {
+      indexedDB.deleteDatabase(dbName);
+    } catch (e) {
+      console.warn('Error deleting user database:', e);
+    }
+  }
 }
 
 export async function saveActiveSession(session) {
@@ -111,7 +148,7 @@ export async function enqueueTask(task) {
   const db = await getDb();
   const id = await db.add('sync_queue', {
     ...task,
-    timestamp: task.timestamp || Date.now(),
+    timestamp: task.timestamp || Date.now()
   });
   return id;
 }
