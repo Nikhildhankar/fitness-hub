@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter, Link } from '../router/Router.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { ensureCsrfToken } from '../api/csrf.js';
 
 export default function LoginPage() {
   const { navigate } = useRouter();
@@ -17,13 +18,14 @@ export default function LoginPage() {
   const [recoveryCode, setRecoveryCode] = useState('');
   const [useRecoveryCode, setUseRecoveryCode] = useState(false);
 
-  const [accountNotFound, setAccountNotFound] = useState(false);
+  useEffect(() => {
+    ensureCsrfToken();
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    setAccountNotFound(false);
 
     try {
       const res = await login(email, password);
@@ -38,14 +40,7 @@ export default function LoginPage() {
         navigate('/today');
       }
     } catch (err) {
-      if (err.code === 'ACCOUNT_NOT_FOUND' || err.status === 404) {
-        setAccountNotFound(true);
-        setError('No account found with this email address. Please create an account to get started.');
-      } else if (err.code === 'INVALID_PASSWORD') {
-        setError('Incorrect password. Please verify your password and try again.');
-      } else {
-        setError(err.message || 'Invalid email or password. Please check your credentials.');
-      }
+      setError(err.message || 'Invalid email or password. Please check your credentials.');
     } finally {
       setLoading(false);
     }
@@ -99,18 +94,8 @@ export default function LoginPage() {
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
         <div className="bg-white py-8 px-6 sm:px-10 border border-stone-200 rounded-[28px] shadow-xl space-y-6">
           {error && (
-            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold leading-relaxed space-y-2">
+            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold leading-relaxed">
               <p>{error}</p>
-              {accountNotFound && (
-                <div className="pt-1">
-                  <Link
-                    to="/signup"
-                    className="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[#D95338] hover:bg-[#C2432B] text-white font-bold text-[11px] shadow-sm transition"
-                  >
-                    Create Account Now →
-                  </Link>
-                </div>
-              )}
             </div>
           )}
 

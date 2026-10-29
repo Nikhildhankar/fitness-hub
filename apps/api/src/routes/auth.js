@@ -10,8 +10,24 @@ import { sendVerificationEmail, sendPasswordResetEmail } from '../mailer/mailer.
 import { requireAuth, setSessionCookie } from '../middleware/auth.js';
 import { handleReauth, requireReauth } from '../middleware/reauth.js';
 import { revokeAllUserSessions, createSession } from '../auth/sessions.js';
+import { handleLogin, handleLogout, handleCsrfToken } from './session.js';
+import {
+  registerLimiter,
+  loginLimiter,
+  forgotPasswordLimiter,
+  resendVerificationLimiter
+} from '../middleware/rate-limit.js';
 
 export const authRouter = Router();
+
+// GET /api/v1/auth/csrf — Pre-flight CSRF token cookie & payload
+authRouter.get('/csrf', handleCsrfToken);
+
+// POST /api/v1/auth/login — OpenAPI contract parity
+authRouter.post('/login', loginLimiter, handleLogin);
+
+// POST /api/v1/auth/logout — OpenAPI contract parity
+authRouter.post('/logout', handleLogout);
 
 // POST /api/v1/auth/reauth — SECURITY S-18: re-authenticate before sensitive actions
 authRouter.post('/reauth', requireAuth, handleReauth);
@@ -194,7 +210,7 @@ function calculateAge(dobStr) {
 }
 
 // POST /api/v1/auth/register
-authRouter.post('/register', async (req, res, next) => {
+authRouter.post('/register', registerLimiter, async (req, res, next) => {
   try {
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -314,7 +330,7 @@ const resendVerificationSchema = z.object({
 });
 
 // POST /api/v1/auth/resend-verification — PRD F1.2, Brief Phase 1
-authRouter.post('/resend-verification', async (req, res, next) => {
+authRouter.post('/resend-verification', resendVerificationLimiter, async (req, res, next) => {
   try {
     const parsed = resendVerificationSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -346,7 +362,7 @@ authRouter.post('/resend-verification', async (req, res, next) => {
 });
 
 // POST /api/v1/auth/forgot-password
-authRouter.post('/forgot-password', async (req, res, next) => {
+authRouter.post('/forgot-password', forgotPasswordLimiter, async (req, res, next) => {
   try {
     const parsed = forgotPasswordSchema.safeParse(req.body);
     if (!parsed.success) {

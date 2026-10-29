@@ -1,0 +1,100 @@
+# Fitness Hub: Implementation Plan
+28 Oct 2026 · @Nikhil
+
+## 1. Open work only
+This plan lists only what is still open. I removed items your System Flow document says are already built: per-user offline storage (fh-{userId} in IndexedDB with UUIDv7 ids), the history calendar and exercise tracker, the 150+ exercise library, email verification pages, envelope encryption, row-level security, the CSRF header. Verify each in the audit before you trust it; if one fails, put it back.
+
+| Phase | Delivers | Size | Needs | Done when |
+| :--- | :--- | :--- | :--- | :--- |
+| **A. Access** | Sign-up and login confirmed working; real email through Mailpit; demo removed; safer sessions | M | Nothing | New email goes sign-up, verify, login in one test run; no-demo scan passes |
+| **B. Flags and AI removal** | GET /me/flags; coach gone from nav, routes 404; AI wording removed | S | A | Page scan finds no AI or coach text |
+| **C. Intake and plan** | First-login intake; updated engine; fail-closed; server recheck; rehab state machine fixed | L | A, B | Knee injury severity 5 or more removes deep-knee-load exercises; blocked write returns 422 |
+| **D. Plan area and sync** | Programs, My Plans and Builder split; sync handles rejections and deletes; check-in fixes | L | C | Builder cannot edit a program; a rejected offline set is kept and flagged |
+| **E. Merge and cleanup** | Seven-item navigation; merged files; verified exercise count | M | D | Dead-control test passes; old routes redirect |
+| **F. Release checks** | SAFE corpus, end-to-end suite, wording audit, legal text | M | E | Gates R1 to R4 in the Master PRD pass |
+
+*Size is relative (S, M, L), not days; set dates after the audit. Phases A and B can overlap.*
+
+---
+
+## 2. Tasks by phase
+
+### Phase A: Access
+- [x] Audit: confirm whether sign-up and login work now; if not, record status codes, bodies and server log lines
+- [x] Fix the root cause (dev cookie name, Vite proxy, env checks, shared schema)
+- [x] Mailpit in docker compose; verification and resend emails read there
+- [x] Fetch a CSRF token before login and register; stop exempting auth paths; keep SameSite and an Origin check
+- [x] Server-side session store so logout and password change end the session
+- [x] Rate limits and lockout on login, register and resend; same response for any email
+- [x] Delete demo buttons, users, seeds, env vars and README steps; add the CI no-demo scan
+- [x] Playwright / Integration suite: sign up, read Mailpit, verify, log in; link reuse shows the neutral message
+
+### Phase B: Flags and AI removal
+- [ ] Server flags and GET /me/flags; ai_coach and daily_weight default off
+- [ ] Replace the ENABLE_AI_COACH env var with the flag; remove /coach from navigation; 404 while off
+- [ ] Remove AI wording from the landing page, app, emails, meta text and architecture documents
+- [ ] Remove the Pre-LLM Safety Router from the diagram, or reuse it only for free-text notes with emergency guidance
+- [ ] Playwright page scan fails on the words AI or coach
+
+### Phase C: Intake and plan
+- [ ] Onboarding table and endpoints; intake screens (goal, days, minutes, equipment, injuries, red-flag questions, consents)
+- [ ] Engine outcomes: block, modify, warn, allow, review_required; rename SKIP to block everywhere
+- [ ] Fail closed: if rules or content cannot load, no plan and a visible notice
+- [ ] Server rechecks every plan and session write; blocked items return 422 rule_violation
+- [ ] Plan drafts store profile, rule and content versions; stale drafts cannot start
+- [ ] A plain reason shown for each hidden or changed exercise
+- [ ] Red-flag screen in the intake and on the Pain button, with emergency guidance
+- [ ] A user-entered clinician protocol can never override red-flag screening, pain stop or a block
+- [ ] Rehab state machine: add not_started, paused, needs_review, completed; step back after pain above threshold in 2 consecutive sessions, including from Return; criteria checklist before advancing
+- [ ] Replace "peer-reviewed" and "evidence-based" with "based on published research" until a named physiotherapist signs off; show reviewer, credential, source and date
+- [ ] Tests: knee severity 5 or more, unknown severity as high, two injuries, too few safe exercises
+
+### Phase D: Plan area and sync
+- [ ] Bring Programs into the Plan area: Programs (read-only), My Plans, Builder, Quick plan
+- [ ] Use this program copies into My Plans; builder edits only copies; session snapshot at start
+- [ ] Sync queue handles 409 and 422 replies: keep the set, flag it for the user, no blind retries
+- [ ] Offline: create the session first; queue edits and deletes as tombstones
+- [ ] Confirm fh_workout_history is gone and nothing reads it
+- [ ] Check-in: pain per injured region, user-chosen weekday instead of Sunday, separate photo consent, upload then server re-encode
+- [ ] Two-user Playwright test: user B sees nothing of user A, in the UI or in storage
+
+### Phase E: Merge and cleanup
+- [ ] Navigation of 7 items: Today, Plan, History, Injuries, Progress, Library, Settings
+- [ ] Merge Progress with Check-ins and Injuries with Rehab; one Auth folder, one form, one schema
+- [ ] Old routes redirect for one release
+- [ ] Run knip, madge and jscpd; delete unused files
+- [ ] Count published exercises that have tags and a reviewer; quote only that number
+- [ ] Dead-control test passes
+
+### Phase F: Release checks
+- [ ] SAFE-001 to 012 corpus on client and server, including paraphrase and false-positive cases
+- [ ] End-to-end suite, accessibility pass, backup restore test, export and delete tested
+- [ ] Wording audit of every privacy and security claim: server-held keys are not end-to-end encryption; photos are "never used for training or analysis in this release"; remove "100%" and "0ms"
+- [ ] Database application role is not the table owner, so row-level security cannot be bypassed
+- [ ] Privacy policy, terms and health disclaimer in place
+- [ ] Master PRD gates R1 to R4 pass
+
+---
+
+## 3. Decisions still needed
+
+| Decision | Needed by | Why it blocks |
+| :--- | :--- | :--- |
+| **Email provider and sending domain** | Phase A for production | Real verification cannot be tested end to end without it; Mailpit covers local work |
+| **Reviewing physiotherapist and launch rehab areas** | Phase C | Rehab content and reviewer fields cannot be published without a named reviewer |
+| **Daily weight off at launch** | Phase B | Sets the flag default |
+| **Body map or list at launch** | Phase C | Changes the intake screen |
+| **Revisit or drop the AI coach** | After launch | The flag stays off until then |
+
+*Cut first if time is short: the body map, the 300-exercise target and cosmetic file merges. Do not cut login, the skip engine tests, the reviewer requirement or consent.*
+
+---
+
+## 4. Rules for every pull request
+1. One phase area per pull request. Small enough to review; one revert undoes it.
+2. Tests first for safety code. A change to the rules package needs its fixture case added in the same pull request.
+3. No weakened rules to pass a test. If a safety test fails, fix the code or raise it; never edit the expectation.
+4. No invented data. No sample users, sample weights or placeholder charts; empty states instead.
+5. Contract stays in sync. Change openapi.yaml and schema.sql first, regenerate types, and let CI fail on drift.
+6. Report after each phase in this shape: Working, Partial, Missing, Broken, with one line of evidence each, and the test run that proves it.
+7. Update this plan. Tick the checklist items and record any change of order in the same pull request.

@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter, Link } from '../router/Router.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { ensureCsrfToken } from '../api/csrf.js';
 
 export default function SignupPage() {
   const { navigate } = useRouter();
@@ -14,6 +15,10 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState(null);
   const [registeredSuccess, setRegisteredSuccess] = useState(false);
+
+  useEffect(() => {
+    ensureCsrfToken();
+  }, []);
 
   const [consents, setConsents] = useState({
     health_data: true,

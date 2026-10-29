@@ -13,6 +13,7 @@ import {
   setSessionCookie,
   clearSessionCookie
 } from '../middleware/auth.js';
+import { loginLimiter } from '../middleware/rate-limit.js';
 
 export const sessionRouter = Router();
 
@@ -21,8 +22,27 @@ const loginSchema = z.object({
   password: z.string().min(1)
 });
 
-// POST /api/v1/session/login
-sessionRouter.post('/login', async (req, res, next) => {
+/**
+ * Generates and issues pre-flight CSRF token cookie and response payload.
+ */
+export function handleCsrfToken(req, res) {
+  const csrfToken = crypto.randomBytes(32).toString('hex');
+  const isProd = config.NODE_ENV === 'production';
+  res.cookie('csrf_token', csrfToken, {
+    httpOnly: false,
+    secure: isProd,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 14 * 24 * 60 * 60 * 1000
+  });
+
+  return res.status(200).json({ csrfToken });
+}
+
+/**
+ * Unified login handler with Zero-Enumeration (SECURITY S-14) and Argon2id verification.
+ */
+export async function handleLogin(req, res, next) {
   try {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -42,9 +62,9 @@ sessionRouter.post('/login', async (req, res, next) => {
 
     if (result.rows.length === 0) {
       await dummyHash();
-      return res.status(404).json({
-        code: 'ACCOUNT_NOT_FOUND',
-        message: 'No account found with this email address. Please sign up.'
+      return res.status(401).json({
+        code: 'INVALID_CREDENTIALS',
+        message: 'Invalid email or password'
       });
     }
 
@@ -53,8 +73,8 @@ sessionRouter.post('/login', async (req, res, next) => {
 
     if (!isPasswordValid) {
       return res.status(401).json({
-        code: 'INVALID_PASSWORD',
-        message: 'Incorrect password. Please try again.'
+        code: 'INVALID_CREDENTIALS',
+        message: 'Invalid email or password'
       });
     }
 
@@ -91,10 +111,12 @@ sessionRouter.post('/login', async (req, res, next) => {
   } catch (err) {
     next(err);
   }
-});
+}
 
-// POST /api/v1/session/logout
-sessionRouter.post('/logout', async (req, res, next) => {
+/**
+ * Revokes current session and clears auth cookies.
+ */
+export async function handleLogout(req, res, next) {
   try {
     if (req.session) {
       await revokeSession(db, req.session.id, req.user.id);
@@ -108,7 +130,16 @@ sessionRouter.post('/logout', async (req, res, next) => {
   } catch (err) {
     next(err);
   }
-});
+}
+
+// GET /api/v1/session/csrf
+sessionRouter.get('/csrf', handleCsrfToken);
+
+// POST /api/v1/session/login
+sessionRouter.post('/login', loginLimiter, handleLogin);
+
+// POST /api/v1/session/logout
+sessionRouter.post('/logout', handleLogout);
 
 // GET /api/v1/session/me
 sessionRouter.get('/me', requireAuth, async (req, res, next) => {

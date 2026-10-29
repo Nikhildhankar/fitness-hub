@@ -19,20 +19,47 @@ export function getCsrfToken() {
   }
 }
 
+export async function ensureCsrfToken() {
+  const existing = getCsrfToken();
+  if (existing) return existing;
+
+  try {
+    const rawFetch = window.__fh_raw_fetch || window.fetch;
+    const res = await rawFetch('/api/v1/auth/csrf', { credentials: 'include' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.csrfToken) {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('fh_csrf_token', data.csrfToken);
+        }
+        return data.csrfToken;
+      }
+    }
+  } catch {
+    // Non-blocking fallback
+  }
+  return null;
+}
+
 export function setupFetchCsrfInterceptor() {
   if (typeof window === 'undefined' || !window.fetch) return;
   if (window.__fh_csrf_interceptor_installed) return;
   window.__fh_csrf_interceptor_installed = true;
 
   const originalFetch = window.fetch;
+  window.__fh_raw_fetch = originalFetch;
 
-  window.fetch = function (resource, init = {}) {
+  window.fetch = async function (resource, init = {}) {
     const isRequestInstance = typeof Request !== 'undefined' && resource instanceof Request;
     const method = (init.method || (isRequestInstance ? resource.method : 'GET') || 'GET').toUpperCase();
     const isStateChanging = !['GET', 'HEAD', 'OPTIONS'].includes(method);
 
     if (isStateChanging) {
-      const token = getCsrfToken();
+      let token = getCsrfToken();
+      if (!token && typeof resource === 'string' && !resource.includes('/api/v1/auth/csrf')) {
+        token = await ensureCsrfToken();
+      }
+
       if (token) {
         if (isRequestInstance && !init.headers) {
           try {
@@ -66,3 +93,4 @@ export function setupFetchCsrfInterceptor() {
     return originalFetch.call(this, resource, init);
   };
 }
+

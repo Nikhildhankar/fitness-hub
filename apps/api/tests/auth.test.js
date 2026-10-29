@@ -101,7 +101,7 @@ describe('Authentication & Zero-Enumeration Routes (PLAT-02, PLAT-03, SECURITY S
     expect(res.body.user.email).toBe(testEmail);
   });
 
-  it('returns 404 ACCOUNT_NOT_FOUND when logging in with non-existent email', async () => {
+  it('returns 401 INVALID_CREDENTIALS when logging in with non-existent email (zero enumeration S-14)', async () => {
     const res = await request(app)
       .post('/api/v1/session/login')
       .send({
@@ -109,11 +109,11 @@ describe('Authentication & Zero-Enumeration Routes (PLAT-02, PLAT-03, SECURITY S
         password: 'SomePassword123!'
       });
 
-    expect(res.status).toBe(404);
-    expect(res.body.code).toBe('ACCOUNT_NOT_FOUND');
+    expect(res.status).toBe(401);
+    expect(res.body.code).toBe('INVALID_CREDENTIALS');
   });
 
-  it('returns 401 INVALID_PASSWORD when password is wrong', async () => {
+  it('returns 401 INVALID_CREDENTIALS when password is wrong (zero enumeration S-14)', async () => {
     const res = await request(app)
       .post('/api/v1/session/login')
       .send({
@@ -122,7 +122,26 @@ describe('Authentication & Zero-Enumeration Routes (PLAT-02, PLAT-03, SECURITY S
       });
 
     expect(res.status).toBe(401);
-    expect(res.body.code).toBe('INVALID_PASSWORD');
+    expect(res.body.code).toBe('INVALID_CREDENTIALS');
+  });
+
+  it('provides CSRF pre-flight token on GET /api/v1/auth/csrf and supports POST /api/v1/auth/login', async () => {
+    const csrfRes = await request(app).get('/api/v1/auth/csrf');
+    expect(csrfRes.status).toBe(200);
+    expect(csrfRes.body.csrfToken).toBeDefined();
+    expect(typeof csrfRes.body.csrfToken).toBe('string');
+    expect(csrfRes.headers['set-cookie']).toBeDefined();
+
+    const loginRes = await request(app)
+      .post('/api/v1/auth/login')
+      .send({
+        email: testEmail,
+        password: 'InitialPassword123!'
+      });
+
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body.code).toBe('AUTHENTICATED');
+    expect(loginRes.body.user.email).toBe(testEmail);
   });
 
   it('verifies email with a valid single-use token', async () => {
