@@ -10,27 +10,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [unverifiedEmail, setUnverifiedEmail] = useState(false);
-  const [resending, setResending] = useState(false);
-  const [resendSuccess, setResendSuccess] = useState(false);
-
-  const handleResendEmail = async () => {
-    if (!email) return;
-    setResending(true);
-    try {
-      await fetch('/api/v1/auth/resend-verification', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim() }),
-      });
-      setResendSuccess(true);
-    } catch {
-      // ignore
-    } finally {
-      setResending(false);
-    }
-  };
-
   // TOTP Challenge State
   const [totpRequired, setTotpRequired] = useState(false);
   const [totpUserId, setTotpUserId] = useState(null);
@@ -45,7 +24,6 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     setAccountNotFound(false);
-    setUnverifiedEmail(false);
 
     try {
       const res = await login(email, password);
@@ -136,40 +114,6 @@ export default function LoginPage() {
             </div>
           )}
 
-          {unverifiedEmail && (
-            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 space-y-3 text-xs">
-              <div className="font-bold flex items-center space-x-1.5">
-                <span>✉</span>
-                <span>Email Verification Required</span>
-              </div>
-              <p className="text-amber-800 leading-relaxed">
-                Your account has been created, but your email address has not been verified yet. Check your inbox for the activation link.
-              </p>
-              {resendSuccess ? (
-                <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium text-center">
-                  ✓ Verification email resent! Check your inbox or Mailpit.
-                </div>
-              ) : (
-                <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleResendEmail}
-                    disabled={resending}
-                    className="flex-1 py-2 px-3 rounded-xl bg-amber-700 hover:bg-amber-800 disabled:opacity-50 text-white font-bold transition shadow-sm"
-                  >
-                    {resending ? 'Sending...' : 'Resend Email'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/verify-email')}
-                    className="py-2 px-3 rounded-xl border border-amber-300 bg-white hover:bg-amber-50 text-amber-900 font-bold transition"
-                  >
-                    Enter Token →
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
 
           {/* Regular Login Form */}
           {!totpRequired ? (

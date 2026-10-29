@@ -17,9 +17,8 @@ export default function SignupPage() {
 
   const [consents, setConsents] = useState({
     health_data: true,
-    ai_coach: true,
     photos: false,
-    reminders: false,
+    reminders: true,
   });
 
   const checkAge = (dateStr) => {
@@ -213,11 +212,11 @@ export default function SignupPage() {
                   <label className="flex items-start space-x-2 text-xs text-stone-700 cursor-pointer">
                     <input
                       type="checkbox"
-                      checked={consents.ai_coach}
-                      onChange={(e) => setConsents({ ...consents, ai_coach: e.target.checked })}
+                      checked={consents.reminders}
+                      onChange={(e) => setConsents({ ...consents, reminders: e.target.checked })}
                       className="mt-0.5 rounded text-[#D95338]"
                     />
-                    <span>I consent to AI Coach workout suggestions within rule bounds.</span>
+                    <span>I consent to training and weekly check-in reminders.</span>
                   </label>
                 </div>
 

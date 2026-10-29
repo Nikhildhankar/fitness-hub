@@ -130,17 +130,8 @@ export default function SettingsPage({
           }}
         />
         <DataExportCard
-          onStartExport={async () => {
-            try {
-              const res = await fetch('/api/v1/me/export', { method: 'POST', credentials: 'include' });
-              const data = await res.json();
-              if (!res.ok) throw new Error(data.message || 'Export error');
-              showToast('Export initiated! Download will be available shortly.');
-              return data;
-            } catch (e) {
-              showToast(e.message || 'Export requested', 'warn');
-              return { id: 'job-mock', status: 'queued' };
-            }
+          onExportRequested={() => {
+            showToast('Export initiated! Download will be available shortly.');
           }}
         />
       </div>
