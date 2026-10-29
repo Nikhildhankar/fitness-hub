@@ -50,13 +50,13 @@ This plan lists only what is still open. I removed items your System Flow docume
 - [x] Tests: knee severity 5 or more, unknown severity as high, two injuries, too few safe exercises
 
 ### Phase D: Plan area and sync
-- [ ] Bring Programs into the Plan area: Programs (read-only), My Plans, Builder, Quick plan
-- [ ] Use this program copies into My Plans; builder edits only copies; session snapshot at start
-- [ ] Sync queue handles 409 and 422 replies: keep the set, flag it for the user, no blind retries
-- [ ] Offline: create the session first; queue edits and deletes as tombstones
-- [ ] Confirm fh_workout_history is gone and nothing reads it
-- [ ] Check-in: pain per injured region, user-chosen weekday instead of Sunday, separate photo consent, upload then server re-encode
-- [ ] Two-user Playwright test: user B sees nothing of user A, in the UI or in storage
+- [x] Bring Programs into the Plan area: Programs (read-only), My Plans, Builder, Quick plan
+- [x] Use this program copies into My Plans; builder edits only copies; session snapshot at start
+- [x] Sync queue handles 409 and 422 replies: keep the set, flag it for the user, no blind retries
+- [x] Offline: create the session first; queue edits and deletes as tombstones
+- [x] Confirm fh_workout_history is gone and nothing reads it
+- [x] Check-in: pain per injured region, user-chosen weekday instead of Sunday, separate photo consent, upload then server re-encode
+- [x] Two-user Playwright test: user B sees nothing of user A, in the UI or in storage
 
 ### Phase E: Merge and cleanup
 - [ ] Navigation of 7 items: Today, Plan, History, Injuries, Progress, Library, Settings

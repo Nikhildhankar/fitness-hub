@@ -138,6 +138,11 @@ export async function getCachedSets(sessionId) {
   return await index.getAll(sessionId);
 }
 
+export async function getCachedSet(clientId) {
+  const db = await getDb();
+  return await db.get('sets_cache', clientId);
+}
+
 export async function removeCachedSet(clientId) {
   const db = await getDb();
   await db.delete('sets_cache', clientId);

@@ -49,6 +49,12 @@ export function WeeklyCheckInModal({
     );
   };
 
+  const handleInjurySeverityChange = (injuryId, newSeverity) => {
+    setInjuryStatuses(prev =>
+      prev.map(i => (i.injuryId === injuryId ? { ...i, severity: newSeverity } : i))
+    );
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -178,36 +184,55 @@ export function WeeklyCheckInModal({
             />
           </div>
 
-          {/* Injury Status Review */}
+          {/* Injury Status Review & Pain per Injured Region */}
           {injuryStatuses.length > 0 && (
             <div className="space-y-3">
               <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500">
-                Injury Status Review
+                Injury Status & Pain by Region
               </label>
               {injuryStatuses.map(inj => (
-                <div key={inj.injuryId} className="bg-[#FAF8F5] border-2 border-stone-200 rounded-2xl p-3.5 flex justify-between items-center">
-                  <span className="text-xs font-bold text-stone-900 capitalize">
-                    {inj.area.replace('_', ' ')}
-                  </span>
-                  <div className="flex gap-1.5">
-                    {['active', 'recovering', 'resolved'].map(statusOption => (
-                      <button
-                        key={statusOption}
-                        type="button"
-                        onClick={() => handleInjuryStatusChange(inj.injuryId, statusOption)}
-                        className={`text-[11px] px-3 py-1 rounded-full border-2 font-bold capitalize transition ${
-                          inj.status === statusOption
-                            ? statusOption === 'resolved'
-                              ? 'bg-emerald-600 border-emerald-600 text-white'
-                              : statusOption === 'recovering'
-                              ? 'bg-amber-600 border-amber-600 text-white'
-                              : 'bg-rose-600 border-rose-600 text-white'
-                            : 'bg-white border-stone-200 text-stone-500 hover:border-stone-400'
-                        }`}
-                      >
-                        {statusOption}
-                      </button>
-                    ))}
+                <div key={inj.injuryId} className="bg-[#FAF8F5] border-2 border-stone-200 rounded-2xl p-4 space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-extrabold text-stone-900 capitalize">
+                      {inj.area.replace('_', ' ')}
+                    </span>
+                    <div className="flex gap-1.5">
+                      {['active', 'recovering', 'resolved'].map(statusOption => (
+                        <button
+                          key={statusOption}
+                          type="button"
+                          onClick={() => handleInjuryStatusChange(inj.injuryId, statusOption)}
+                          className={`text-[11px] px-3 py-1 rounded-full border-2 font-bold capitalize transition ${
+                            inj.status === statusOption
+                              ? statusOption === 'resolved'
+                                ? 'bg-emerald-600 border-emerald-600 text-white'
+                                : statusOption === 'recovering'
+                                ? 'bg-amber-600 border-amber-600 text-white'
+                                : 'bg-rose-600 border-rose-600 text-white'
+                              : 'bg-white border-stone-200 text-stone-500 hover:border-stone-400'
+                          }`}
+                        >
+                          {statusOption}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between items-center mb-1 text-[11px]">
+                      <span className="font-semibold text-stone-600">Pain Level:</span>
+                      <span className={`font-mono font-bold ${inj.severity === 0 ? 'text-emerald-700' : inj.severity <= 3 ? 'text-amber-700' : 'text-rose-700'}`}>
+                        {inj.severity} / 10 {inj.severity === 0 ? '(None)' : inj.severity <= 3 ? '(Mild)' : inj.severity <= 6 ? '(Moderate)' : '(Severe)'}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="10"
+                      value={inj.severity ?? 3}
+                      onChange={(e) => handleInjurySeverityChange(inj.injuryId, parseInt(e.target.value, 10))}
+                      className="w-full accent-[#D95338] bg-stone-200 rounded-lg cursor-pointer h-2"
+                    />
                   </div>
                 </div>
               ))}

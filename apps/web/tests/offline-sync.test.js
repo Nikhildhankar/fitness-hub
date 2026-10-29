@@ -3,11 +3,18 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   generateUuidV7,
   getCachedSets,
+  getCachedSet,
   getPendingTasks,
   clearSyncQueue,
   closeDb,
 } from '../src/db/indexeddb.js';
-import { logSetOptimistic, drainSyncQueue } from '../src/sync/engine.js';
+import {
+  logSetOptimistic,
+  createSessionOptimistic,
+  editSetOptimistic,
+  deleteSetOptimistic,
+  drainSyncQueue,
+} from '../src/sync/engine.js';
 
 describe('Offline Session Logging & Sync Protocol (WORK-07)', () => {
   beforeEach(async () => {
@@ -141,6 +148,123 @@ describe('Offline Session Logging & Sync Protocol (WORK-07)', () => {
 
       const pending = await getPendingTasks();
       expect(pending.length).toBe(0);
+    });
+  });
+
+  describe('Phase D: Resilient Sync Queue, 409 & 422 Handling, and Tombstones', () => {
+    it('enqueues session creation BEFORE sets in offline FIFO queue', async () => {
+      const sessionId = generateUuidV7();
+
+      // 1. Start session offline
+      await createSessionOptimistic(
+        { clientId: sessionId, planId: generateUuidV7() },
+        { isOffline: true }
+      );
+
+      // 2. Log two sets offline
+      await logSetOptimistic(
+        { sessionId, exerciseId: generateUuidV7(), setIndex: 0, reps: 10, weightKg: 80, rpe: 8 },
+        { isOffline: true }
+      );
+      await logSetOptimistic(
+        { sessionId, exerciseId: generateUuidV7(), setIndex: 1, reps: 10, weightKg: 80, rpe: 8 },
+        { isOffline: true }
+      );
+
+      // 3. Inspect FIFO tasks in queue
+      const tasks = await getPendingTasks();
+      expect(tasks.length).toBe(3);
+      expect(tasks[0].url).toBe('/api/v1/sessions');
+      expect(tasks[0].method).toBe('POST');
+      expect(tasks[1].url).toBe(`/api/v1/sessions/${sessionId}/sets`);
+      expect(tasks[2].url).toBe(`/api/v1/sessions/${sessionId}/sets`);
+    });
+
+    it('handles 409 conflict gracefully: marks set synced and removes from queue without retrying', async () => {
+      const sessionId = generateUuidV7();
+      const set = await logSetOptimistic(
+        { sessionId, exerciseId: generateUuidV7(), setIndex: 0, reps: 8, weightKg: 100, rpe: 8.5 },
+        { isOffline: true }
+      );
+
+      // Mock fetch returning 409 Conflict (e.g. duplicate UUID already logged)
+      const mockFetch409 = async () => ({
+        status: 409,
+        json: async () => ({ code: 'CONFLICT', message: 'Set already logged' }),
+      });
+
+      const drainResult = await drainSyncQueue(mockFetch409);
+      expect(drainResult.drainedCount).toBe(1);
+      expect(drainResult.remainingCount).toBe(0);
+
+      // Task must be dequeued (no blind retry loop)
+      const pending = await getPendingTasks();
+      expect(pending.length).toBe(0);
+
+      // Set in cache marked as synced
+      const cached = await getCachedSet(set.clientId);
+      expect(cached.status).toBe('synced');
+    });
+
+    it('handles 422 rule violation: preserves set in cache, flags for user, and stops blind retry', async () => {
+      const sessionId = generateUuidV7();
+      const set = await logSetOptimistic(
+        { sessionId, exerciseId: generateUuidV7(), setIndex: 0, reps: 5, weightKg: 140, rpe: 9 },
+        { isOffline: true }
+      );
+
+      // Mock fetch returning 422 Unprocessable Entity (e.g. active injury rule violation)
+      const mockFetch422 = async () => ({
+        status: 422,
+        json: async () => ({ code: 'RULE_VIOLATION', message: 'Exercise contraindicated for acute lumbar strain' }),
+      });
+
+      const drainResult = await drainSyncQueue(mockFetch422);
+      expect(drainResult.drainedCount).toBe(1);
+      expect(drainResult.remainingCount).toBe(0);
+
+      // Task must be dequeued so we do not retry blindly
+      const pending = await getPendingTasks();
+      expect(pending.length).toBe(0);
+
+      // Set remains in cache, flagged for user attention
+      const cached = await getCachedSet(set.clientId);
+      expect(cached).toBeDefined();
+      expect(cached.status).toBe('rejected');
+      expect(cached.flagged).toBe(true);
+      expect(cached.syncError).toContain('lumbar strain');
+    });
+
+    it('queues edits and preserves tombstones on delete', async () => {
+      const sessionId = generateUuidV7();
+      const set = await logSetOptimistic(
+        { sessionId, exerciseId: generateUuidV7(), setIndex: 0, reps: 10, weightKg: 75, rpe: 7 },
+        { isOffline: true }
+      );
+
+      // Edit set offline
+      await editSetOptimistic(
+        { clientId: set.clientId, sessionId, reps: 12, weightKg: 75, rpe: 7.5 },
+        { isOffline: true }
+      );
+
+      let cached = await getCachedSet(set.clientId);
+      expect(cached.reps).toBe(12);
+
+      // Delete set offline
+      await deleteSetOptimistic(set.clientId, sessionId, { isOffline: true });
+
+      // In cache: tombstone preserved with deleted: true
+      cached = await getCachedSet(set.clientId);
+      expect(cached.deleted).toBe(true);
+      expect(cached.status).toBe('deleted');
+      expect(cached.deletedAt).toBeDefined();
+
+      // In queue: tasks include POST, PATCH, DELETE
+      const tasks = await getPendingTasks();
+      expect(tasks.length).toBe(3);
+      expect(tasks[1].method).toBe('PATCH');
+      expect(tasks[2].method).toBe('DELETE');
     });
   });
 });

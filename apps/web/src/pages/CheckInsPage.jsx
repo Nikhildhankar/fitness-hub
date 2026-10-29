@@ -117,7 +117,7 @@ export default function CheckInsPage({ onOpenWeeklyCheckIn }) {
           <p className="text-xs text-stone-600 leading-relaxed">
             {checkIns.length > 0
               ? `Your latest entry recorded pain at ${checkIns[0].painScore ?? checkIns[0].pain ?? '—'}/10 and energy at ${checkIns[0].energyRating ?? checkIns[0].energy ?? '—'}/5. You can update or review your log anytime.`
-              : 'A 90-second Sunday reflection on energy, healing progress, and optional scale weight. Encrypted at rest with your account key.'}
+              : 'A 90-second weekly reflection on energy, healing progress, and optional scale weight. Encrypted at rest with your account key.'}
           </p>
         </div>
 

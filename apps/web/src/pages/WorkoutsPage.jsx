@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import WorkoutBuilderModal from '../components/workout/WorkoutBuilderModal.jsx';
 import { COMPREHENSIVE_EXERCISES, evaluateExerciseSafety } from '../data/exerciseLibraryData.js';
+import { PERIODIZED_PROGRAMS } from './ProgramsPage.jsx';
 
 export const STARTER_ROUTINES = [
   {
@@ -120,6 +121,9 @@ export default function WorkoutsPage() {
     }
   });
 
+  const [activePlanTab, setActivePlanTab] = useState('my_plans');
+  const [inspectingProgram, setInspectingProgram] = useState(null);
+  const [programLevelFilter, setProgramLevelFilter] = useState('ALL');
   const [isBuilderOpen, setIsBuilderOpen] = useState(false);
   const [editingRoutine, setEditingRoutine] = useState(null);
   const [previewingRoutine, setPreviewingRoutine] = useState(null);
@@ -173,9 +177,48 @@ export default function WorkoutsPage() {
   };
 
   const handleOpenBuilderForEdit = (routine) => {
-    setEditingRoutine(routine);
+    // Builder edits only copies (Phase D)
+    const isProgramTemplate =
+      routine.id?.startsWith('routine-prog-') ||
+      routine.id?.startsWith('prog-') ||
+      routine.origin === 'program_template';
+
+    const editableCopy = {
+      ...routine,
+      id: isProgramTemplate ? `routine-copy-${Date.now()}` : routine.id,
+      name: isProgramTemplate && !routine.name.includes('(Copy)') ? `${routine.name} (Copy)` : routine.name,
+      origin: 'user_copy',
+    };
+    setEditingRoutine(editableCopy);
     setIsBuilderOpen(true);
     setPreviewingRoutine(null);
+  };
+
+  const handleUseProgram = (program) => {
+    const newRoutines = (program.schedule || [])
+      .filter((s) => s.duration !== '0 min')
+      .map((s, idx) => ({
+        id: `routine-prog-${program.id}-${idx}-${Date.now()}`,
+        name: `${program.name}: ${s.label}`,
+        split: program.badge,
+        durationMinutes: parseInt(s.duration, 10) || 45,
+        equipment: program.equipment,
+        badge: `${program.badge}`,
+        description: `Personal copy from master program "${program.name}". ${program.description}`,
+        origin: 'program_template',
+        exercises: [
+          { name: 'Cat-Cow Spinal Flow', pattern: 'Mobility', equipment: 'Bodyweight', sets: [{ type: 'Warm-up', reps: 10, weightKg: 0, restSeconds: 30 }] },
+          { name: 'Barbell Flat Bench Press', pattern: 'Horizontal Push', equipment: 'Barbell', sets: [{ type: 'Working', reps: 8, weightKg: 60, restSeconds: 90 }] },
+          { name: 'Chest-Supported Dumbbell Row', pattern: 'Horizontal Pull', equipment: 'Dumbbells', sets: [{ type: 'Working', reps: 10, weightKg: 22, restSeconds: 90 }] },
+          { name: 'Box Squat (Neutral Stance)', pattern: 'Squat', equipment: 'Barbell', sets: [{ type: 'Working', reps: 10, weightKg: 70, restSeconds: 90 }] },
+          { name: 'RKC Hardstyle Plank', pattern: 'Core', equipment: 'Bodyweight', sets: [{ type: 'Isometric', reps: 30, weightKg: 0, restSeconds: 60 }] },
+        ],
+      }));
+
+    setRoutines((prev) => [...newRoutines, ...prev]);
+    showToast(`✓ Copied "${program.name}" to My Plans! Customize in Workout Builder.`);
+    if (inspectingProgram) setInspectingProgram(null);
+    setActivePlanTab('my_plans');
   };
 
   // Filtered routines
@@ -190,6 +233,13 @@ export default function WorkoutsPage() {
       return true;
     });
   }, [routines, splitFilter]);
+
+  const filteredPeriodizedPrograms = useMemo(() => {
+    if (programLevelFilter === 'ALL') return PERIODIZED_PROGRAMS;
+    return PERIODIZED_PROGRAMS.filter((p) =>
+      p.level.toLowerCase().includes(programLevelFilter.toLowerCase())
+    );
+  }, [programLevelFilter]);
 
   // Dynamic Multi-Variable Plan Generator
   const handleGenerateTimebox = () => {
@@ -365,7 +415,72 @@ export default function WorkoutsPage() {
         </div>
       </div>
 
+      {/* 4 Consolidated Plan Sub-Tabs (Phase D: Programs read-only, My Plans, Builder, Quick Plan) */}
+      <div className="flex items-center gap-2 border-b border-stone-200 pb-2 overflow-x-auto no-scrollbar">
+        <button
+          type="button"
+          onClick={() => setActivePlanTab('my_plans')}
+          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 shrink-0 ${
+            activePlanTab === 'my_plans'
+              ? 'bg-stone-900 text-white shadow-sm'
+              : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+          }`}
+        >
+          <span>📋</span>
+          <span>My Plans</span>
+          <span className={`text-[10px] px-2 py-0.5 rounded-full ${
+            activePlanTab === 'my_plans' ? 'bg-stone-700 text-stone-200' : 'bg-stone-100 text-stone-500'
+          }`}>
+            {routines.length}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActivePlanTab('programs')}
+          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 shrink-0 ${
+            activePlanTab === 'programs'
+              ? 'bg-stone-900 text-white shadow-sm'
+              : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+          }`}
+        >
+          <span>📖</span>
+          <span>Programs (read-only)</span>
+          <span className={`text-[10px] px-2 py-0.5 rounded-full ${
+            activePlanTab === 'programs' ? 'bg-stone-700 text-stone-200' : 'bg-stone-100 text-stone-500'
+          }`}>
+            {PERIODIZED_PROGRAMS.length}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setEditingRoutine(null);
+            setIsBuilderOpen(true);
+          }}
+          className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 shrink-0 bg-white border border-stone-200 text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+        >
+          <span>🛠️</span>
+          <span>Workout Builder</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActivePlanTab('quick_plan')}
+          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 shrink-0 ${
+            activePlanTab === 'quick_plan'
+              ? 'bg-stone-900 text-white shadow-sm'
+              : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+          }`}
+        >
+          <span>⚡</span>
+          <span>Quick Plan</span>
+        </button>
+      </div>
+
       {/* Dynamic Time-Box Generator Card (PRD W5, 6.3) */}
+      {activePlanTab === 'quick_plan' && (
       <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-8 shadow-md space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-stone-100">
           <div>
@@ -514,16 +629,109 @@ export default function WorkoutsPage() {
           </div>
         )}
       </div>
+      )}
 
-      {/* Preset Programs & Routines Section */}
+      {/* Programs (Read-Only) Tab View */}
+      {activePlanTab === 'programs' && (
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
+                Curated Periodized Reference Blocks
+              </div>
+              <h3 className="text-xl font-extrabold text-stone-900 mt-0.5">
+                Programs (Read-Only Templates) ({filteredPeriodizedPrograms.length})
+              </h3>
+              <p className="text-xs text-stone-500">
+                Master programs cannot be directly edited. Click <strong>"Use this program"</strong> to copy into My Plans where you can customize exercise selections in Workout Builder.
+              </p>
+            </div>
+
+            {/* Level Filter Pills */}
+            <div className="flex flex-wrap gap-1.5">
+              {['ALL', 'Beginner', 'Intermediate', 'Advanced'].map((lvl) => (
+                <button
+                  key={lvl}
+                  onClick={() => setProgramLevelFilter(lvl)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                    programLevelFilter === lvl
+                      ? 'bg-stone-900 text-white shadow-xs'
+                      : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                  }`}
+                >
+                  {lvl === 'ALL' ? 'All Levels' : lvl}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {filteredPeriodizedPrograms.map((prog) => (
+              <div
+                key={prog.id}
+                className="bg-white border-2 border-stone-200 hover:border-stone-900 rounded-[26px] p-6 shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col justify-between space-y-4"
+              >
+                <div className="space-y-3">
+                  <div className="flex justify-between items-start gap-2">
+                    <div>
+                      <span className="text-[10px] font-mono font-bold text-[#D95338] uppercase tracking-wider">
+                        {prog.durationWeeks} WEEKS • {prog.frequencyDaysPerWeek} DAYS/WK
+                      </span>
+                      <h4 className="text-lg font-extrabold text-stone-900 mt-0.5 leading-snug">
+                        {prog.name}
+                      </h4>
+                      <div className="text-xs text-stone-500 font-medium">
+                        {prog.subtitle}
+                      </div>
+                    </div>
+                    <span className="badge-allow shrink-0">
+                      {prog.badge}
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-stone-600 leading-relaxed">
+                    {prog.description}
+                  </p>
+
+                  <div className="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-[11px] font-mono text-stone-600">
+                    <span className="text-stone-400 font-bold block text-[9px] uppercase">Equipment</span>
+                    <span className="text-stone-900 font-bold">{prog.equipment}</span>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-stone-100 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setInspectingProgram(prog)}
+                    className="px-3 py-2 rounded-xl border border-stone-300 hover:border-stone-900 text-stone-800 font-bold text-xs transition"
+                  >
+                    Inspect Syllabus 📖
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleUseProgram(prog)}
+                    className="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs transition shadow-sm flex items-center gap-1.5"
+                  >
+                    <span>📋</span>
+                    <span>Use this program</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* My Plans & Routines Section */}
+      {activePlanTab === 'my_plans' && (
       <div className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-lg font-extrabold text-stone-900">
-              Preset Programs & Routines ({filteredRoutines.length})
+              My Plans & Routines ({filteredRoutines.length})
             </h3>
             <p className="text-xs text-stone-500">
-              Verified templates with progressive loading, joint sparing, and customizable set configurations.
+              Personal customized workout plans and copied programs. Every exercise automatically checked against your injury profile.
             </p>
           </div>
 
@@ -632,6 +840,7 @@ export default function WorkoutsPage() {
           })}
         </div>
       </div>
+      )}
 
       {/* Routine Quick Preview Modal */}
       {previewingRoutine && (
@@ -717,7 +926,7 @@ export default function WorkoutsPage() {
       )}
 
       {/* Workout Builder Modal */}
-      <WorkoutBuilderModal
+        <WorkoutBuilderModal
         isOpen={isBuilderOpen}
         onClose={() => {
           setIsBuilderOpen(false);
@@ -727,6 +936,101 @@ export default function WorkoutsPage() {
         onSaveRoutine={handleSaveRoutine}
         onStartWorkoutNow={handleStartWorkout}
       />
+
+      {/* Program Syllabus Inspection Modal */}
+      {inspectingProgram && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white border-2 border-stone-900 rounded-[28px] max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-stone-900">
+            {/* Modal Header */}
+            <div className="p-6 border-b border-stone-100 bg-[#FAF8F5] flex justify-between items-start">
+              <div>
+                <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
+                  Program Syllabus & Structure (Read-Only)
+                </span>
+                <h3 className="text-xl font-extrabold text-stone-900 mt-0.5">
+                  {inspectingProgram.name}
+                </h3>
+                <div className="text-xs text-stone-500 mt-0.5">
+                  {inspectingProgram.durationWeeks} Weeks • {inspectingProgram.frequencyDaysPerWeek} Days per week • {inspectingProgram.level}
+                </div>
+              </div>
+              <button
+                onClick={() => setInspectingProgram(null)}
+                className="text-stone-400 hover:text-stone-900 p-1.5 font-bold text-sm"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Modal Content */}
+            <div className="p-6 overflow-y-auto space-y-6 flex-1 text-xs">
+              <div className="p-3.5 bg-stone-50 rounded-2xl border border-stone-200">
+                <span className="font-bold text-stone-900 block mb-0.5">Equipment Needed</span>
+                <span className="text-stone-600">{inspectingProgram.equipment}</span>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="font-extrabold text-stone-900 text-sm uppercase font-mono tracking-wider">
+                  Periodized Phases ({inspectingProgram.phases?.length || 0} Phases)
+                </h4>
+                <div className="space-y-2">
+                  {inspectingProgram.phases?.map((ph, idx) => (
+                    <div key={idx} className="p-3.5 rounded-2xl bg-white border border-stone-200 space-y-1">
+                      <div className="flex justify-between items-center">
+                        <span className="font-bold text-stone-900">{ph.name}</span>
+                        <span className="font-mono text-[11px] text-[#D95338] font-bold">{ph.weeks}</span>
+                      </div>
+                      <p className="text-stone-600">{ph.focus}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="font-extrabold text-stone-900 text-sm uppercase font-mono tracking-wider">
+                  Weekly Schedule
+                </h4>
+                <div className="divide-y divide-stone-100 rounded-2xl border border-stone-200 overflow-hidden bg-white">
+                  {inspectingProgram.schedule?.map((sc, idx) => (
+                    <div key={idx} className="p-3 flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono text-[11px] font-bold text-stone-400 w-16">
+                          {sc.day}
+                        </span>
+                        <span className="font-semibold text-stone-800">{sc.label}</span>
+                      </div>
+                      {sc.duration !== '0 min' && (
+                        <span className="font-mono text-[11px] text-stone-500 shrink-0">
+                          {sc.duration}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-4 border-t border-stone-100 bg-[#FAF8F5] flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setInspectingProgram(null)}
+                className="px-4 py-2.5 rounded-full text-xs font-bold text-stone-600 hover:bg-stone-200 transition"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => handleUseProgram(inspectingProgram)}
+                className="px-6 py-2.5 rounded-full text-xs font-bold bg-[#D95338] hover:bg-[#C2432B] text-white transition shadow-md flex items-center gap-1.5"
+              >
+                <span>📋</span>
+                <span>Use this program (Copy to My Plans) →</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

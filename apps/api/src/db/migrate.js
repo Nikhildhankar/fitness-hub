@@ -129,10 +129,30 @@ export async function migrate() {
       );
       await client.query('COMMIT');
       logger.info('Migration 004_plan_versions applied successfully.');
-      return { applied: true, version: '004_plan_versions' };
     }
 
-    return { applied: false, version: '004_plan_versions' };
+    // Migration 005: session snapshot at start (Phase D, PRD 6.3)
+    const mig005 = await client.query(
+      'SELECT version FROM schema_migrations WHERE version = $1',
+      ['005_session_snapshot']
+    );
+
+    if (mig005.rows.length === 0) {
+      logger.info('Applying migration 005_session_snapshot...');
+      await client.query('BEGIN');
+      await client.query(`
+        ALTER TABLE workout_sessions ADD COLUMN IF NOT EXISTS plan_snapshot jsonb;
+      `);
+      await client.query(
+        'INSERT INTO schema_migrations (version) VALUES ($1)',
+        ['005_session_snapshot']
+      );
+      await client.query('COMMIT');
+      logger.info('Migration 005_session_snapshot applied successfully.');
+      return { applied: true, version: '005_session_snapshot' };
+    }
+
+    return { applied: false, version: '005_session_snapshot' };
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
     logger.error({ err }, 'Database migration failed');

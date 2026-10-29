@@ -13,6 +13,7 @@ const sessionInputSchema = z.object({
   planId: z.string().uuid().nullable().optional(),
   startedAt: z.string().datetime(),
   localDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  planSnapshot: z.record(z.any()).nullable().optional(),
 });
 
 const sessionPatchSchema = z.object({
@@ -88,6 +89,7 @@ router.get('/', async (req, res, next) => {
       SELECT id, client_id AS "clientId", plan_id AS "planId", status,
              started_at AS "startedAt", finished_at AS "finishedAt",
              local_date AS "localDate", perceived_effort AS "perceivedEffort",
+             plan_snapshot AS "planSnapshot",
              updated_at AS "updatedAt"
       FROM workout_sessions
       WHERE user_id = $1
@@ -160,7 +162,8 @@ router.post('/', async (req, res, next) => {
     const { rows: existingRows } = await pool.query(
       `SELECT id, client_id AS "clientId", plan_id AS "planId", status,
               started_at AS "startedAt", finished_at AS "finishedAt",
-              local_date AS "localDate", perceived_effort AS "perceivedEffort"
+              local_date AS "localDate", perceived_effort AS "perceivedEffort",
+              plan_snapshot AS "planSnapshot"
        FROM workout_sessions
        WHERE user_id = $1 AND client_id = $2`,
       [req.user.id, clientId]
@@ -228,13 +231,47 @@ router.post('/', async (req, res, next) => {
       }
     }
 
+    let planSnapshot = parsed.data.planSnapshot || null;
+    if (planId && !planSnapshot) {
+      const { rows: pRows } = await pool.query(
+        `SELECT wp.id, wp.name, wp.origin,
+                COALESCE(
+                  json_agg(
+                    json_build_object(
+                      'id', pi.id,
+                      'exerciseId', pi.exercise_id,
+                      'customExerciseId', pi.custom_exercise_id,
+                      'section', pi.section,
+                      'position', pi.position,
+                      'prescription', pi.prescription
+                    ) ORDER BY pi.section, pi.position
+                  ) FILTER (WHERE pi.id IS NOT NULL), '[]'
+                ) as items
+         FROM workout_plans wp
+         LEFT JOIN plan_items pi ON wp.id = pi.plan_id
+         WHERE wp.id = $1 AND wp.user_id = $2
+         GROUP BY wp.id`,
+        [planId, req.user.id]
+      );
+      if (pRows.length > 0) {
+        planSnapshot = {
+          planId: pRows[0].id,
+          name: pRows[0].name,
+          origin: pRows[0].origin,
+          items: pRows[0].items,
+          snapshottedAt: new Date().toISOString(),
+        };
+      }
+    }
+
     const { rows: newRows } = await pool.query(
-      `INSERT INTO workout_sessions (user_id, client_id, plan_id, status, started_at, local_date)
-       VALUES ($1, $2, $3, 'in_progress', $4, $5)
+      `INSERT INTO workout_sessions (user_id, client_id, plan_id, status, started_at, local_date, plan_snapshot)
+       VALUES ($1, $2, $3, 'in_progress', $4, $5, $6)
        RETURNING id, client_id AS "clientId", plan_id AS "planId", status,
                  started_at AS "startedAt", finished_at AS "finishedAt",
-                 local_date AS "localDate", perceived_effort AS "perceivedEffort"`,
-      [req.user.id, clientId, planId || null, startedAt, localDate]
+                 local_date AS "localDate", perceived_effort AS "perceivedEffort",
+                 plan_snapshot AS "planSnapshot"`,
+      [req.user.id, clientId, planId || null, startedAt, localDate, planSnapshot ? JSON.stringify(planSnapshot) : null]
     );
 
     const created = { ...newRows[0], sets: [] };
@@ -269,6 +306,7 @@ router.get('/:id', async (req, res, next) => {
       `SELECT id, client_id AS "clientId", plan_id AS "planId", status,
               started_at AS "startedAt", finished_at AS "finishedAt",
               local_date AS "localDate", perceived_effort AS "perceivedEffort",
+              plan_snapshot AS "planSnapshot",
               notes_enc
        FROM workout_sessions
        WHERE id = $1 AND user_id = $2`,
@@ -316,6 +354,7 @@ router.get('/:id', async (req, res, next) => {
       finishedAt: session.finishedAt,
       localDate: session.localDate,
       perceivedEffort: session.perceivedEffort,
+      planSnapshot: session.planSnapshot || null,
       notes,
       sets: formattedSets,
     });

@@ -376,6 +376,7 @@ CREATE TABLE workout_sessions (
   local_date  date NOT NULL,                                 -- the day the session started in the user's time zone
   perceived_effort smallint CHECK (perceived_effort BETWEEN 1 AND 10),
   notes_enc   bytea,
+  plan_snapshot jsonb,
   updated_at  timestamptz NOT NULL DEFAULT now(),
   UNIQUE (user_id, client_id)
 );

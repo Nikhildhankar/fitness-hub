@@ -37,6 +37,7 @@ export default function ProfileSettingsCard() {
   const [equipment, setEquipment] = useState(user?.equipment || ['barbell', 'dumbbell', 'bench']);
   const [maxSessions, setMaxSessions] = useState(user?.maxSessionsPerWeek || 4);
   const [weekStartsOn, setWeekStartsOn] = useState(user?.weekStartsOn ?? 1);
+  const [checkInDay, setCheckInDay] = useState(user?.checkInDay ?? 0);
   const [mindsetMode, setMindsetMode] = useState(Boolean(user?.mindsetMode));
   const [timezone, setTimezone] = useState(user?.timezone || 'Asia/Kolkata');
   const [locale, setLocale] = useState(user?.locale || 'en');
@@ -59,6 +60,7 @@ export default function ProfileSettingsCard() {
         equipment,
         maxSessionsPerWeek: Number(maxSessions),
         weekStartsOn: Number(weekStartsOn),
+        checkInDay: Number(checkInDay),
         mindsetMode,
         timezone,
         locale,
@@ -226,6 +228,22 @@ export default function ProfileSettingsCard() {
                   Sunday
                 </button>
               </div>
+            </div>
+            <div className="flex justify-between items-center text-[10px] text-stone-500 pt-1">
+              <span>Check-in Day:</span>
+              <select
+                value={checkInDay}
+                onChange={(e) => setCheckInDay(Number(e.target.value))}
+                className="bg-white border border-stone-200 rounded px-2 py-0.5 text-xs text-stone-800 font-bold"
+              >
+                <option value={0}>Sunday</option>
+                <option value={1}>Monday</option>
+                <option value={2}>Tuesday</option>
+                <option value={3}>Wednesday</option>
+                <option value={4}>Thursday</option>
+                <option value={5}>Friday</option>
+                <option value={6}>Saturday</option>
+              </select>
             </div>
           </div>
         </div>
