@@ -189,6 +189,15 @@ router.post('/complete', async (req, res, next) => {
        GROUP BY e.id`
     );
 
+    if (!libraryExercises || libraryExercises.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(503).json({
+        code: 'FAIL_CLOSED',
+        message: 'Exercise library is unavailable. Plan generation stopped to ensure safety.',
+        notice: 'Safety rules require published library exercises to construct a safe training plan. Please try again shortly or contact support.',
+      });
+    }
+
     const { rows: rules } = await client.query(
       `SELECT * FROM injury_rule WHERE status = 'published'`
     );
@@ -209,8 +218,8 @@ router.post('/complete', async (req, res, next) => {
     // 5. Save generated plan into workout_plans and plan_items
     const planName = `Starter ${body.minutes}m ${body.goal.replace(/_/g, ' ').toUpperCase()} Plan`;
     const planRes = await client.query(
-      `INSERT INTO workout_plans (user_id, name, is_template, origin, created_at, updated_at)
-       VALUES ($1, $2, false, 'time_box', now(), now())
+      `INSERT INTO workout_plans (user_id, name, is_template, origin, profile_version, rule_version, content_version, created_at, updated_at)
+       VALUES ($1, $2, false, 'time_box', 1, '1.0', '1.0', now(), now())
        RETURNING id, name, is_template, origin, created_at`,
       [req.user.id, planName]
     );
@@ -278,6 +287,8 @@ router.post('/complete', async (req, res, next) => {
         id: createdPlan.id,
         name: createdPlan.name,
         sections,
+        hasTooFewSafeExercises: generated.hasTooFewSafeExercises || false,
+        notice: generated.notice || null,
       },
       injury: createdInjury,
     });

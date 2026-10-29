@@ -1,13 +1,15 @@
 // Pure rehab criteria evaluator & phase transitions (zero I/O, deterministic)
 
 export const REHAB_PHASES_ORDER = ['phase_1', 'phase_2', 'phase_3', 'return', 'completed'];
+export const ALL_REHAB_STATES = ['not_started', 'phase_1', 'phase_2', 'phase_3', 'return', 'completed', 'paused', 'needs_review'];
 
 /**
  * Gets the next phase in progression
- * @param {string} currentPhase - e.g. 'phase_1'
+ * @param {string} currentPhase - e.g. 'not_started', 'phase_1'
  * @returns {string} next phase
  */
 export function getNextPhase(currentPhase) {
+  if (currentPhase === 'not_started') return 'phase_1';
   const idx = REHAB_PHASES_ORDER.indexOf(currentPhase);
   if (idx === -1 || idx >= REHAB_PHASES_ORDER.length - 1) {
     return currentPhase;
@@ -17,12 +19,18 @@ export function getNextPhase(currentPhase) {
 
 /**
  * Gets the previous phase in step-back
- * @param {string} currentPhase - e.g. 'phase_2'
- * @returns {string} previous phase (stays at phase_1 if already at phase_1)
+ * @param {string} currentPhase - e.g. 'phase_2', 'return'
+ * @returns {string} previous phase (stays at phase_1 if already at phase_1 or not_started)
  */
 export function getPreviousPhase(currentPhase) {
+  if (currentPhase === 'not_started' || currentPhase === 'phase_1') {
+    return 'phase_1';
+  }
+  if (currentPhase === 'return') {
+    return 'phase_3';
+  }
   const idx = REHAB_PHASES_ORDER.indexOf(currentPhase);
-  if (idx <= 0) {
+  if (idx <= 1) {
     return 'phase_1';
   }
   return REHAB_PHASES_ORDER[idx - 1];

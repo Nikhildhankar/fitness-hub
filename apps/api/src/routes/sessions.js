@@ -4,7 +4,7 @@ import { pool } from '../db/db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { getUserKey, createUserKey } from '../crypto/user-keys.js';
 import { encryptEnvelope, decryptEnvelope } from '../crypto/envelope.js';
-import { detectNewRecords, evaluatePainGuidance } from '@fitness-hub/rules';
+import { detectNewRecords, evaluatePainGuidance, classify } from '@fitness-hub/rules';
 
 const router = express.Router();
 
@@ -170,6 +170,62 @@ router.post('/', async (req, res, next) => {
       const existing = existingRows[0];
       const responseData = { ...existing, sets: [] };
       return res.status(201).json(responseData);
+    }
+
+    // Recheck plan safety before starting session (PRD 5.1, Task C)
+    if (planId) {
+      const { rows: planItemRows } = await pool.query(
+        `SELECT pi.exercise_id
+         FROM plan_items pi
+         WHERE pi.plan_id = $1 AND pi.user_id = $2 AND pi.exercise_id IS NOT NULL`,
+        [planId, req.user.id]
+      );
+
+      if (planItemRows.length > 0) {
+        const exIds = planItemRows.map((r) => r.exercise_id);
+        const { rows: exModels } = await pool.query(
+          `SELECT e.id, e.slug, e.name, e.difficulty, e.movement_pattern, e.is_loaded,
+                  COALESCE(
+                    json_agg(
+                      json_build_object('region', et.region, 'region_role', et.region_role)
+                    ) FILTER (WHERE et.region IS NOT NULL), '[]'
+                  ) as body_regions,
+                  COALESCE(
+                    array_agg(et.stress_tag) FILTER (WHERE et.stress_tag IS NOT NULL), '{}'
+                  ) as stress_tags
+           FROM exercises e
+           LEFT JOIN exercise_tag et ON e.id = et.exercise_id
+           WHERE e.id = ANY($1::uuid[])
+           GROUP BY e.id`,
+          [exIds]
+        );
+
+        const [injuriesRes, rulesRes] = await Promise.all([
+          pool.query(
+            `SELECT id, area, side, severity, status, clinician_confirmed, resolved_on
+             FROM injuries
+             WHERE user_id = $1 AND (status IN ('active', 'recovering') OR (status = 'resolved' AND resolved_on >= now() - interval '56 days'))`,
+            [req.user.id]
+          ),
+          pool.query(`SELECT * FROM injury_rule WHERE status = 'published'`),
+        ]);
+
+        const blockedList = [];
+        for (const model of exModels) {
+          const cls = classify(model, injuriesRes.rows, rulesRes.rows);
+          if (cls.action === 'block') {
+            blockedList.push({ exerciseId: model.id, reason: cls.reasons.join('; ') || 'Blocked by active injury' });
+          }
+        }
+
+        if (blockedList.length > 0) {
+          return res.status(422).json({
+            code: 'rule_violation',
+            message: 'Cannot start session: one or more exercises in this plan are blocked by active injury rules. Remove or substitute them before starting.',
+            blocked: blockedList,
+          });
+        }
+      }
     }
 
     const { rows: newRows } = await pool.query(
@@ -396,6 +452,48 @@ router.post('/:id/sets', async (req, res, next) => {
         rpe: s.rpe !== null ? parseFloat(s.rpe) : null,
       };
       return res.status(201).json(record);
+    }
+
+    // Server recheck: blocked exercises return 422 rule_violation (PRD 5.1, Task C)
+    if (exerciseId) {
+      const { rows: exRows } = await pool.query(
+        `SELECT e.id, e.slug, e.name, e.difficulty, e.movement_pattern, e.is_loaded,
+                COALESCE(
+                  json_agg(
+                    json_build_object('region', et.region, 'region_role', et.region_role)
+                  ) FILTER (WHERE et.region IS NOT NULL), '[]'
+                ) as body_regions,
+                COALESCE(
+                  array_agg(et.stress_tag) FILTER (WHERE et.stress_tag IS NOT NULL), '{}'
+                ) as stress_tags
+         FROM exercises e
+         LEFT JOIN exercise_tag et ON e.id = et.exercise_id
+         WHERE e.id = $1
+         GROUP BY e.id`,
+        [exerciseId]
+      );
+
+      if (exRows.length > 0) {
+        const exerciseModel = exRows[0];
+        const [injuriesRes, rulesRes] = await Promise.all([
+          pool.query(
+            `SELECT id, area, side, severity, status, clinician_confirmed, resolved_on
+             FROM injuries
+             WHERE user_id = $1 AND (status IN ('active', 'recovering') OR (status = 'resolved' AND resolved_on >= now() - interval '56 days'))`,
+            [req.user.id]
+          ),
+          pool.query(`SELECT * FROM injury_rule WHERE status = 'published'`),
+        ]);
+
+        const cls = classify(exerciseModel, injuriesRes.rows, rulesRes.rows);
+        if (cls.action === 'block') {
+          return res.status(422).json({
+            code: 'rule_violation',
+            message: `Exercise is blocked by an active injury rule: ${cls.reasons.join('; ')}`,
+            blocked: [{ exerciseId, reason: cls.reasons.join('; ') || 'Blocked by active injury' }],
+          });
+        }
+      }
     }
 
     const { rows: newRows } = await pool.query(

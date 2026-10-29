@@ -88,12 +88,17 @@ export default function ClinicianProtocolModal({
         </div>
 
         {/* Inviolability & Privacy Notice */}
-        <div className="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-xs text-emerald-950 mb-5 leading-relaxed">
-          <strong className="text-emerald-900 block font-bold mb-1">
-            Strict Clinician Protection (REHAB-11)
+        <div className="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-xs text-emerald-950 mb-5 leading-relaxed space-y-1.5">
+          <strong className="text-emerald-900 block font-bold">
+            Strict Clinician Protection & Safety Invariants (REHAB-11, S-20)
           </strong>
-          This protocol will be stored encrypted at rest using your personal encryption key.
-          The app treats this prescription as <strong>read-only and inviolable</strong> — it will never be modified or replaced by automated rules.
+          <p>
+            This protocol will be stored encrypted at rest using your personal encryption key.
+            The app treats this prescription as <strong>read-only and inviolable</strong> — it will never be modified or overwritten by automated rules.
+          </p>
+          <p className="text-[11px] text-emerald-800 font-semibold border-t border-emerald-200/80 pt-1.5">
+            Safety Invariant: A user-entered clinician protocol can never override red-flag emergency screening, pain threshold stops, or an active exercise safety block.
+          </p>
         </div>
 
         {errorMsg && (

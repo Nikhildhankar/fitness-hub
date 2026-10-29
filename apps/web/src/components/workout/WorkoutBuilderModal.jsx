@@ -310,14 +310,16 @@ export default function WorkoutBuilderModal({
                         <h5 className="font-extrabold text-stone-900 text-sm sm:text-base">{entry.name}</h5>
                         <span
                           className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase ${
-                            entry.safety.status === 'SKIP'
+                            entry.safety.status === 'block' || entry.safety.status === 'SKIP'
                               ? 'bg-rose-100 text-rose-800 border border-rose-200'
+                              : entry.safety.status === 'review_required'
+                              ? 'bg-purple-100 text-purple-800 border border-purple-200'
                               : entry.safety.status === 'MODIFY'
                               ? 'bg-amber-100 text-amber-800 border border-amber-200'
                               : 'bg-emerald-100 text-emerald-800'
                           }`}
                         >
-                          {entry.safety.status}
+                          {entry.safety.status === 'SKIP' ? 'BLOCK' : entry.safety.status}
                         </span>
 
                         {entry.isSuperset && (
@@ -552,7 +554,7 @@ export default function WorkoutBuilderModal({
               {COMPREHENSIVE_EXERCISES.filter((e) => {
                 const safety = evaluateExerciseSafety(e, user?.activeInjuries || []);
                 // PRD F2.2 / Audit Item 1: Blocked exercises are hidden everywhere, builder included
-                if (safety.status === 'SKIP') return false;
+                if (safety.status === 'block' || safety.status === 'SKIP' || safety.status === 'review_required') return false;
 
                 if (!pickerSearch) return true;
                 return (

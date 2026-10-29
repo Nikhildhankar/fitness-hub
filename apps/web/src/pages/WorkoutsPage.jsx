@@ -206,7 +206,7 @@ export default function WorkoutsPage() {
     // Run clinical safety filter on candidates
     const safeCandidates = equipmentMatches.filter((ex) => {
       const safety = evaluateExerciseSafety(ex, activeInjuries);
-      return safety.status !== 'SKIP'; // STRICT PRD I3 RULE: SKIP never appears in generator
+      return safety.status !== 'block' && safety.status !== 'SKIP' && safety.status !== 'review_required'; // STRICT PRD I3 RULE: blocked exercises never appear in generator
     });
 
     // Category bucketing
@@ -668,14 +668,16 @@ export default function WorkoutsPage() {
                           <span className="font-extrabold text-stone-900 text-sm">{ex.name}</span>
                           <span
                             className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase ${
-                              safety.status === 'SKIP'
+                              safety.status === 'block' || safety.status === 'SKIP'
                                 ? 'bg-rose-100 text-rose-800'
+                                : safety.status === 'review_required'
+                                ? 'bg-purple-100 text-purple-800'
                                 : safety.status === 'MODIFY'
                                 ? 'bg-amber-100 text-amber-800'
                                 : 'bg-emerald-100 text-emerald-800'
                             }`}
                           >
-                            {safety.status}
+                            {safety.status === 'SKIP' ? 'BLOCK' : safety.status}
                           </span>
                         </div>
                         {safety.status !== 'ALLOW' && (

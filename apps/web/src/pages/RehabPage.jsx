@@ -187,7 +187,7 @@ export default function RehabPage({
     try {
       localStorage.removeItem(clinKey);
       setUserClinicianProtocol(null);
-      showToast('Cleared personal clinician protocol. Switched back to evidence-based template.');
+      showToast('Cleared personal clinician protocol. Switched back to template based on published research.');
     } catch {
       setUserClinicianProtocol(null);
     }
@@ -357,7 +357,7 @@ export default function RehabPage({
           ) : (
             <div className="text-sm text-stone-600 mt-1 flex flex-wrap items-center gap-2">
               <span className="badge-modify text-[10px]">
-                Evidence-Based
+                Based on Published Research
               </span>
               <span>
                 Source: {activeProto.clinicalSource}
@@ -492,7 +492,7 @@ export default function RehabPage({
               </div>
               <div className="flex justify-between">
                 <span className="font-bold text-stone-700">Prescribing Clinician:</span>
-                <span className="font-mono text-stone-900">{userClinicianProtocol?.clinicianName || 'Self-Directed / Evidence-Based'}</span>
+                <span className="font-mono text-stone-900">{userClinicianProtocol?.clinicianName || 'Self-Directed / Published Research'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="font-bold text-stone-700">Privacy Guarantee:</span>

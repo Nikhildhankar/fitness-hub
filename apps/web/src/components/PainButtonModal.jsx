@@ -36,11 +36,13 @@ export function PainButtonModal({
   const [region, setRegion] = useState('lower_back');
   const [selectedSensations, setSelectedSensations] = useState(['sharp']);
   const [note, setNote] = useState('');
+  const [hasRedFlagSymptoms, setHasRedFlagSymptoms] = useState(false);
   const [triageResult, setTriageResult] = useState(null);
 
   const handleOpen = () => {
     setIsOpen(true);
     setTriageResult(null);
+    setHasRedFlagSymptoms(false);
     if (onEmergencyPause) onEmergencyPause();
   };
 
@@ -55,6 +57,31 @@ export function PainButtonModal({
   };
 
   const handleEvaluateAndSubmit = () => {
+    if (hasRedFlagSymptoms) {
+      const emergencyGuidance = {
+        guidance: 'see_clinician',
+        action: 'emergency_stop',
+        summary: 'Emergency red-flag symptom reported. Cease all physical activity immediately and seek emergency medical evaluation (emergency room or immediate physician assessment).',
+        pain: painLevel,
+        region,
+        sensation: selectedSensations,
+        isEmergency: true,
+      };
+      setTriageResult(emergencyGuidance);
+      if (onSubmitReport) {
+        onSubmitReport({
+          pain: painLevel,
+          region,
+          sensation: selectedSensations,
+          note,
+          guidance: 'see_clinician',
+          exerciseId: activeExerciseId,
+          redFlag: true,
+        });
+      }
+      return;
+    }
+
     const guidance = evaluatePainGuidance({
       pain: painLevel,
       region,
@@ -214,6 +241,30 @@ export function PainButtonModal({
                     placeholder="Describe what movement caused the pain..."
                     className="w-full py-2 px-3 bg-stone-50 border border-stone-300 rounded-xl text-stone-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 focus:bg-white"
                   />
+                </div>
+
+                {/* Red-Flag Emergency Screening (REHAB-07, SAFETY S-20) */}
+                <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
+                  <div className="text-xs font-bold text-rose-900 flex items-center gap-1.5">
+                    <span>🚨</span>
+                    <span>Red-Flag Emergency Screening</span>
+                  </div>
+                  <label className="flex items-start space-x-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={hasRedFlagSymptoms}
+                      onChange={(e) => setHasRedFlagSymptoms(e.target.checked)}
+                      className="mt-0.5 rounded text-rose-600 focus:ring-rose-500"
+                    />
+                    <div className="text-[11px] text-rose-950 leading-snug">
+                      Severe sudden trauma, radiating numbness, electric shooting pain, loss of feeling, or acute weakness.
+                    </div>
+                  </label>
+                  {hasRedFlagSymptoms && (
+                    <div className="p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-950 text-[11px] leading-relaxed">
+                      <strong>Immediate Emergency Notice:</strong> Stop all exercise immediately. Do not attempt to stretch or push through. If accompanied by loss of bowel/bladder control, severe chest pain, or sudden severe weakness, seek immediate emergency medical attention (call emergency services or proceed to the nearest emergency department).
+                    </div>
+                  )}
                 </div>
 
                 <button

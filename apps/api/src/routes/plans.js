@@ -303,6 +303,23 @@ router.post('/', async (req, res, next) => {
 
     const { evaluatedItems, hasBlockedItems } = await evaluatePlanItems(req.user.id, allItems);
 
+    if (hasBlockedItems) {
+      const blocked = evaluatedItems
+        .filter(i => i.blockedReason)
+        .map(i => ({ exerciseId: i.exerciseId, reason: i.blockedReason }));
+      return res.status(422).json({
+        code: 'rule_violation',
+        message: 'One or more exercises are blocked by an active injury rule',
+        blocked,
+      });
+    }
+
+    const { rows: userRows } = await pool.query(
+      `SELECT profile_version FROM users WHERE id = $1`,
+      [req.user.id]
+    );
+    const profileVersion = userRows[0]?.profile_version || 1;
+
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
@@ -310,8 +327,8 @@ router.post('/', async (req, res, next) => {
       const planId = crypto.randomUUID();
       const planRes = await client.query(
         `INSERT INTO workout_plans (
-          id, user_id, client_id, name, is_template, origin, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, 'manual', now(), now())
+          id, user_id, client_id, name, is_template, origin, profile_version, rule_version, content_version, created_at, updated_at
+        ) VALUES ($1, $2, $3, $4, $5, 'manual', $6, '1.0', '1.0', now(), now())
         RETURNING *`,
         [
           planId,
@@ -319,6 +336,7 @@ router.post('/', async (req, res, next) => {
           body.clientId || null,
           body.name,
           body.isTemplate || false,
+          profileVersion,
         ]
       );
 
@@ -475,7 +493,18 @@ router.patch('/:id', async (req, res, next) => {
         );
 
         const { evaluatedItems, hasBlockedItems } = await evaluatePlanItems(req.user.id, allItems);
-        hasBlocked = hasBlockedItems;
+        if (hasBlockedItems) {
+          await client.query('ROLLBACK');
+          const blocked = evaluatedItems
+            .filter(i => i.blockedReason)
+            .map(i => ({ exerciseId: i.exerciseId, reason: i.blockedReason }));
+          return res.status(422).json({
+            code: 'rule_violation',
+            message: 'One or more exercises are blocked by an active injury rule',
+            blocked,
+          });
+        }
+        hasBlocked = false;
 
         for (const item of evaluatedItems) {
           await client.query(

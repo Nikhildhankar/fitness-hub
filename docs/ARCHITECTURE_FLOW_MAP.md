@@ -79,7 +79,7 @@ sequenceDiagram
 
 ### Flow B: Physio Rehab & Clinician Protocol Inviolability
 
-Athletes can follow evidence-based phase progressions or attach an inviolable protocol from their personal clinician.
+Athletes can follow phase progressions based on published research or attach an inviolable protocol from their personal clinician. Note: Clinician protocols can never override red-flag screening, emergency pain stop, or safety blocks.
 
 ```mermaid
 stateDiagram-v2
@@ -115,8 +115,8 @@ stateDiagram-v2
 ```
 
 #### Protocol Priority Hierarchy:
-1. **User-Entered Clinician Prescription** (`source: 'clinician'`): Read-only, inviolable. Never modified by AI or auto-rules.
-2. **Evidence-Based Library Templates** (`source: 'app_protocol'`): Peer-reviewed progressions (e.g. Malliaras et al. for patellar tendon, McGill for lumbar spine).
+1. **User-Entered Clinician Prescription** (`source: 'clinician'`): Read-only, stored encrypted with user DEK. Cannot override red-flag screening or safety blocks.
+2. **Library Templates Based on Published Research** (`source: 'app_protocol'`): Progressions based on published research (e.g. Malliaras et al. for patellar tendon, McGill for lumbar spine) requiring named physiotherapist sign-off.
 
 ---
 

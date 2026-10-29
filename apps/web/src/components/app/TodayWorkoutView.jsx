@@ -105,8 +105,16 @@ export default function TodayWorkoutView({
         ...e,
         name: e.name,
         note: safety.reason,
-        status: safety.status,
-        tagClass: safety.badgeClass || (safety.status === 'SKIP' ? 'badge-skip' : safety.status === 'MODIFY' ? 'badge-modify' : 'badge-allow'),
+        status: safety.status === 'SKIP' ? 'BLOCK' : safety.status,
+        tagClass: safety.badgeClass || (
+          safety.status === 'block' || safety.status === 'SKIP'
+            ? 'badge-block'
+            : safety.status === 'review_required'
+            ? 'badge-review'
+            : safety.status === 'MODIFY'
+            ? 'badge-modify'
+            : 'badge-allow'
+        ),
       };
     });
   }, [baseExercises, activeInjuries]);

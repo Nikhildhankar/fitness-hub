@@ -1,6 +1,7 @@
 
 export const ACTION_PREF = {
-  block: 4,
+  block: 5,
+  review_required: 4,
   modify: 3,
   warn: 2,
   allow: 1
@@ -150,6 +151,9 @@ export function classify(exercise, injuries = [], rules = [], options = {}) {
       return matchesRegion || matchesStress || matchesExercise;
     });
 
+    const rawSev = injury.severity !== undefined && injury.severity !== null ? Number(injury.severity) : 10;
+    const effectiveSev = Number.isNaN(rawSev) ? 10 : rawSev;
+
     if (matchingRules.length > 0) {
       // Find most restrictive rule
       for (const rule of matchingRules) {
@@ -172,11 +176,10 @@ export function classify(exercise, injuries = [], rules = [], options = {}) {
     } else {
       // Conservative default (PRD 5.1):
       // If status == active, severity >= 4, and region overlaps -> warn
-      const severity = injury.severity !== undefined && injury.severity !== null ? Number(injury.severity) : 10;
-      if (status === 'active' && severity >= 4 && hasRegionOverlap) {
+      if (status === 'active' && effectiveSev >= 4 && hasRegionOverlap) {
         finalAction = mostRestrictiveAction(finalAction, 'warn');
         reasons.push(
-          `Active ${injury.area.replace('_', ' ')} injury (severity ${severity}/10) loads this region`
+          `Active ${injury.area.replace('_', ' ')} injury (severity ${effectiveSev}/10) loads this region`
         );
       }
     }

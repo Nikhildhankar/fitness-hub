@@ -31,10 +31,10 @@ export default function PublicContentPage({ pageType }) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-3">
-                <span className="badge-skip">The Skip Engine</span>
+                <span className="badge-block">Safety Rules Engine</span>
                 <h3 className="text-xl font-bold text-stone-900">Deterministic Rule Evaluation</h3>
                 <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                  Every exercise in the library is tagged with body regions and mechanical stress vectors. When you log an injury, risky movements are automatically classified into SKIP, MODIFY, WARN, or ALLOW.
+                  Every exercise in the library is tagged with body regions and mechanical stress vectors. When you log an injury, risky movements are automatically classified into BLOCK, MODIFY, WARN, ALLOW, or REVIEW_REQUIRED.
                 </p>
               </div>
 

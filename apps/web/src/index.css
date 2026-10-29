@@ -25,9 +25,13 @@
   background: rgba(180, 172, 154, 1);
 }
 
-/* Skip engine badge styles */
+/* Rules engine outcome badge styles (PRD 5.1: block, modify, warn, allow, review_required) */
+.badge-block,
 .badge-skip {
   @apply px-2.5 py-0.5 text-xs font-bold rounded uppercase tracking-wider bg-rose-50 text-rose-600 border border-rose-200/80;
+}
+.badge-review {
+  @apply px-2.5 py-0.5 text-xs font-bold rounded uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200/80;
 }
 .badge-modify {
   @apply px-2.5 py-0.5 text-xs font-bold rounded uppercase tracking-wider bg-sky-50 text-sky-600 border border-sky-200/80;

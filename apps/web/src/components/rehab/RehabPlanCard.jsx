@@ -74,16 +74,20 @@ export default function RehabPlanCard({
               </span>
             ) : (
               <span className="badge-modify">
-                Evidence-Based
+                Based on Published Research
               </span>
             )}
           </div>
           <h3 className="text-xl font-extrabold text-stone-900 tracking-tight">
             {protocol?.title || 'Active Physical Rehabilitation'}
           </h3>
-          {protocol?.reviewer && (
+          {protocol?.reviewer ? (
             <p className="text-xs text-stone-500 font-mono mt-0.5">
-              Reviewed by {protocol.reviewer.name}, {protocol.reviewer.credential} ({protocol.reviewer.registrationNumber || protocol.reviewer.registration_no || 'Reg Verified'})
+              Reviewed by {protocol.reviewer.name}, {protocol.reviewer.credential} ({protocol.reviewer.registrationNumber || protocol.reviewer.registration_no || 'Reg Verified'}) · {protocol.reviewed_at ? new Date(protocol.reviewed_at).toISOString().split('T')[0] : 'Signed off'}
+            </p>
+          ) : (
+            <p className="text-xs text-stone-500 font-mono mt-0.5">
+              Protocol based on published research · Pending named physiotherapist sign-off
             </p>
           )}
         </div>

@@ -13,7 +13,7 @@ export const PERIODIZED_PROGRAMS = [
     level: 'Beginner to Intermediate',
     equipment: 'Full Gym (Barbell, Dumbbell, Cables)',
     badge: 'Core Program',
-    description: 'An evidence-based 8-week periodized foundation focused on primary compound movement mechanics, posture endurance, and balanced full-body symmetry.',
+    description: 'A structured 8-week periodized foundation based on published research focused on primary compound movement mechanics, posture endurance, and balanced full-body symmetry.',
     phases: [
       { name: 'Phase 1: Motor Patterning & Accumulation', weeks: 'Weeks 1–4', focus: 'Controlled tempo (3-1-1-0), 8–10 rep ranges, establishing baselines.' },
       { name: 'Phase 2: Progressive Overload & Density', weeks: 'Weeks 5–7', focus: 'Systematic 2.5–5% load progressions, 6–8 rep strength focus.' },

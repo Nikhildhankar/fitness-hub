@@ -12,7 +12,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "echo 'TODO: TypeScript migration required (Sprint 3). Run: tsc --noEmit in each workspace.'",
-    "db:migrate": "pnpm --filter api exec node-pg-migrate up",
+    "db:migrate": "node apps/api/src/db/migrate.js",
     "db:seed": "node apps/api/src/exercises/ingest.js",
     "db:seed:exercises": "node apps/api/src/exercises/ingest.js",
     "eval:safety": "vitest run apps/api/tests/ai-evals.test.js --testTimeout 30000",

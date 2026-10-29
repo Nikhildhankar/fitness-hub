@@ -61,7 +61,7 @@ export default function HeroSection({ onStartInjury, onSeeSkipping }) {
                   <div className="font-bold text-stone-900 text-sm">Walking lunge</div>
                   <div className="text-xs text-stone-500">Loads the knee under bend</div>
                 </div>
-                <span className="badge-skip">Skip</span>
+                <span className="badge-block">Block</span>
               </div>
 
               <div className="flex items-center justify-between pb-3 border-b border-stone-100">

@@ -57,6 +57,7 @@ CREATE TABLE users (
   max_sessions_per_week smallint CHECK (max_sessions_per_week BETWEEN 1 AND 14),
   mindset_mode          boolean NOT NULL DEFAULT false,
   role                  user_role NOT NULL DEFAULT 'user',
+  profile_version       integer NOT NULL DEFAULT 1,
   totp_secret_enc       bytea,
   totp_enabled          boolean NOT NULL DEFAULT false,
   created_at            timestamptz NOT NULL DEFAULT now(),
@@ -137,6 +138,15 @@ CREATE TABLE idempotency_keys (
   response_body   jsonb,
   created_at  timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, key)
+);
+
+CREATE TABLE user_onboarding (
+  user_id      uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  current_step smallint NOT NULL DEFAULT 1,
+  step_data    jsonb NOT NULL DEFAULT '{}'::jsonb,
+  completed_at timestamptz,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  updated_at   timestamptz NOT NULL DEFAULT now()
 );
 
 -- ---------- Reviewers and media ----------
@@ -305,6 +315,9 @@ CREATE TABLE workout_plans (
   name        text NOT NULL,
   is_template boolean NOT NULL DEFAULT false,
   origin      text NOT NULL DEFAULT 'manual' CHECK (origin IN ('manual','time_box','program','coach')),
+  profile_version integer NOT NULL DEFAULT 1,
+  rule_version    text NOT NULL DEFAULT '1.0',
+  content_version text NOT NULL DEFAULT '1.0',
   created_at  timestamptz NOT NULL DEFAULT now(),
   updated_at  timestamptz NOT NULL DEFAULT now(),
   UNIQUE (user_id, client_id)

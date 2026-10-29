@@ -37,17 +37,17 @@ This plan lists only what is still open. I removed items your System Flow docume
 - [x] Playwright / UI page scan fails on the words AI or coach
 
 ### Phase C: Intake and plan
-- [ ] Onboarding table and endpoints; intake screens (goal, days, minutes, equipment, injuries, red-flag questions, consents)
-- [ ] Engine outcomes: block, modify, warn, allow, review_required; rename SKIP to block everywhere
-- [ ] Fail closed: if rules or content cannot load, no plan and a visible notice
-- [ ] Server rechecks every plan and session write; blocked items return 422 rule_violation
-- [ ] Plan drafts store profile, rule and content versions; stale drafts cannot start
-- [ ] A plain reason shown for each hidden or changed exercise
-- [ ] Red-flag screen in the intake and on the Pain button, with emergency guidance
-- [ ] A user-entered clinician protocol can never override red-flag screening, pain stop or a block
-- [ ] Rehab state machine: add not_started, paused, needs_review, completed; step back after pain above threshold in 2 consecutive sessions, including from Return; criteria checklist before advancing
-- [ ] Replace "peer-reviewed" and "evidence-based" with "based on published research" until a named physiotherapist signs off; show reviewer, credential, source and date
-- [ ] Tests: knee severity 5 or more, unknown severity as high, two injuries, too few safe exercises
+- [x] Onboarding table and endpoints; intake screens (goal, days, minutes, equipment, injuries, red-flag questions, consents)
+- [x] Engine outcomes: block, modify, warn, allow, review_required; rename SKIP to block everywhere
+- [x] Fail closed: if rules or content cannot load, no plan and a visible notice
+- [x] Server rechecks every plan and session write; blocked items return 422 rule_violation
+- [x] Plan drafts store profile, rule and content versions; stale drafts cannot start
+- [x] A plain reason shown for each hidden or changed exercise
+- [x] Red-flag screen in the intake and on the Pain button, with emergency guidance
+- [x] A user-entered clinician protocol can never override red-flag screening, pain stop or a block
+- [x] Rehab state machine: add not_started, paused, needs_review, completed; step back after pain above threshold in 2 consecutive sessions, including from Return; criteria checklist before advancing
+- [x] Replace "peer-reviewed" and "evidence-based" with "based on published research" until a named physiotherapist signs off; show reviewer, credential, source and date
+- [x] Tests: knee severity 5 or more, unknown severity as high, two injuries, too few safe exercises
 
 ### Phase D: Plan area and sync
 - [ ] Bring Programs into the Plan area: Programs (read-only), My Plans, Builder, Quick plan

@@ -514,19 +514,22 @@ export default function OnboardingWizard() {
                   </label>
 
                   {hasRedFlags && (
-                    <div className="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs space-y-2">
-                      <div className="font-bold">⚠️ Clinical Safety Gate Active</div>
-                      <p>
-                        Fitness Hub is not a medical provider. Red flags require direct physician evaluation before high-intensity training.
+                    <div className="mt-3 p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-950 text-xs space-y-2">
+                      <div className="font-bold flex items-center gap-1.5 text-rose-800">
+                        <span>🚨</span>
+                        <span>Clinical Safety Gate Active & Emergency Guidance</span>
+                      </div>
+                      <p className="leading-relaxed">
+                        Fitness Hub is not a medical provider. Red flags require direct physician evaluation. If you experience severe unexplained chest pain, acute loss of bowel or bladder control, severe radiating numbness, or inability to bear weight after acute trauma, please seek immediate emergency medical care (call emergency services or go to the nearest emergency room). Do not begin loaded training.
                       </p>
                       <label className="flex items-start space-x-2 cursor-pointer pt-1">
                         <input
                           type="checkbox"
                           checked={redFlagsAcknowledged}
                           onChange={(e) => setRedFlagsAcknowledged(e.target.checked)}
-                          className="mt-0.5 rounded text-amber-600 focus:ring-amber-500"
+                          className="mt-0.5 rounded text-rose-600 focus:ring-rose-500"
                         />
-                        <span className="font-semibold text-[11px]">
+                        <span className="font-semibold text-[11px] text-rose-900">
                           I understand and will seek professional medical care before starting loaded training.
                         </span>
                       </label>

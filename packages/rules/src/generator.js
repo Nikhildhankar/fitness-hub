@@ -56,18 +56,25 @@ export function generateTimeBoxPlan({
       }
     }
 
-    // Classification check: strictly reject blocked
+    // Classification check: strictly reject blocked and review_required
     const classification = classify(ex, injuries, rules);
-    if (classification.action === 'block') {
+    if (classification.action === 'block' || classification.action === 'review_required') {
       continue;
     }
 
-    // Strict clinical safeguard: knee injury with severity >= 5 filters deep-knee loads
+    // Strict clinical safeguard: knee injury with severity >= 5 (or unknown) filters deep-knee loads
     const hasHighKneeInjury = injuries.some(
-      (inj) => (inj?.area?.startsWith('knee') || inj?.area === 'knee') && Number(inj.severity) >= 5 && inj.status !== 'resolved'
+      (inj) => {
+        if (!inj?.area) return false;
+        const isKnee = inj.area.startsWith('knee') || inj.area === 'knee';
+        if (!isKnee) return false;
+        const rawSev = inj.severity !== undefined && inj.severity !== null ? Number(inj.severity) : 10;
+        const sev = Number.isNaN(rawSev) ? 10 : rawSev;
+        return sev >= 5 && inj.status !== 'resolved';
+      }
     );
     const stressTags = Array.isArray(ex.stress_tags) ? ex.stress_tags : [];
-    if (hasHighKneeInjury && stressTags.includes('deep_knee_flexion')) {
+    if (hasHighKneeInjury && (stressTags.includes('deep_knee_flexion') || stressTags.includes('knee_valgus_risk'))) {
       continue;
     }
 
@@ -253,5 +260,10 @@ export function generateTimeBoxPlan({
     estimatedTotalSeconds,
     estimatedTotalMinutes: Math.round(estimatedTotalSeconds / 60),
     invariantPassed: true,
+    safeExerciseCount: safeEligibleExercises.length,
+    hasTooFewSafeExercises: safeEligibleExercises.length < 2,
+    notice: safeEligibleExercises.length < 2
+      ? 'Too few safe exercises available for your injuries and equipment. A restorative, mobility-focused session is advised until symptoms settle.'
+      : null,
   };
 }

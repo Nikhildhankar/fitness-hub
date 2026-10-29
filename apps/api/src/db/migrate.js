@@ -106,10 +106,33 @@ export async function migrate() {
       );
       await client.query('COMMIT');
       logger.info('Migration 003_user_onboarding applied successfully.');
-      return { applied: true, version: '003_user_onboarding' };
     }
 
-    return { applied: false, version: '003_user_onboarding' };
+    // Migration 004: plan and profile version tracking (S-72, PRD 5.1, Task C)
+    const mig004 = await client.query(
+      'SELECT version FROM schema_migrations WHERE version = $1',
+      ['004_plan_versions']
+    );
+
+    if (mig004.rows.length === 0) {
+      logger.info('Applying migration 004_plan_versions...');
+      await client.query('BEGIN');
+      await client.query(`
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_version integer NOT NULL DEFAULT 1;
+        ALTER TABLE workout_plans ADD COLUMN IF NOT EXISTS profile_version integer NOT NULL DEFAULT 1;
+        ALTER TABLE workout_plans ADD COLUMN IF NOT EXISTS rule_version text NOT NULL DEFAULT '1.0';
+        ALTER TABLE workout_plans ADD COLUMN IF NOT EXISTS content_version text NOT NULL DEFAULT '1.0';
+      `);
+      await client.query(
+        'INSERT INTO schema_migrations (version) VALUES ($1)',
+        ['004_plan_versions']
+      );
+      await client.query('COMMIT');
+      logger.info('Migration 004_plan_versions applied successfully.');
+      return { applied: true, version: '004_plan_versions' };
+    }
+
+    return { applied: false, version: '004_plan_versions' };
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
     logger.error({ err }, 'Database migration failed');

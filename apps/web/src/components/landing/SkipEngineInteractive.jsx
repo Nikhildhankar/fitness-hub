@@ -6,7 +6,7 @@ const RULES_DATA = {
     title: 'KNEE · SEVERITY 4',
     pin: { cx: 122, cy: 228 },
     rules: [
-      { name: 'Walking lunge', note: 'Deep loaded knee bend', status: 'SKIP' },
+      { name: 'Walking lunge', note: 'Deep loaded knee bend', status: 'BLOCK' },
       { name: 'Back squat', note: 'Swap to box squat, shallower range', status: 'MODIFY' },
       { name: 'Leg press', note: 'Allowed with a limited range and a check-in', status: 'WARN' },
       { name: 'Glute bridge', note: 'No knee load', status: 'ALLOW' },
@@ -18,7 +18,7 @@ const RULES_DATA = {
     title: 'SHOULDER · SEVERITY 4',
     pin: { cx: 75, cy: 92 },
     rules: [
-      { name: 'Overhead barbell press', note: 'Vertical press causes subacromial pinch', status: 'SKIP' },
+      { name: 'Overhead barbell press', note: 'Vertical press causes subacromial pinch', status: 'BLOCK' },
       { name: 'Incline dumbbell press', note: 'Swap to 30 deg neutral grip', status: 'MODIFY' },
       { name: 'Dumbbell lateral raise', note: 'Limit to scaption plane below 80 deg', status: 'WARN' },
       { name: 'Chest supported row', note: 'Retraction without impingement', status: 'ALLOW' },
@@ -30,7 +30,7 @@ const RULES_DATA = {
     title: 'LOWER BACK · SEVERITY 4',
     pin: { cx: 100, cy: 152, dashed: true },
     rules: [
-      { name: 'Barbell deadlift', note: 'Heavy spinal compression under flexion', status: 'SKIP' },
+      { name: 'Barbell deadlift', note: 'Heavy spinal compression under flexion', status: 'BLOCK' },
       { name: 'Back squat', note: 'Swap to Goblet squat with vertical spine', status: 'MODIFY' },
       { name: 'Bent-over barbell row', note: 'Swap to chest-supported row', status: 'MODIFY' },
       { name: 'Lat pulldown', note: 'Spinal decompression with seated brace', status: 'ALLOW' },
@@ -163,8 +163,8 @@ export default function SkipEngineInteractive() {
                   </div>
                   <span
                     className={
-                      rule.status === 'SKIP'
-                        ? 'badge-skip'
+                      rule.status === 'BLOCK' || rule.status === 'SKIP'
+                        ? 'badge-block'
                         : rule.status === 'MODIFY'
                         ? 'badge-modify'
                         : rule.status === 'WARN'
