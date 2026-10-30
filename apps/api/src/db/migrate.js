@@ -149,10 +149,41 @@ export async function migrate() {
       );
       await client.query('COMMIT');
       logger.info('Migration 005_session_snapshot applied successfully.');
-      return { applied: true, version: '005_session_snapshot' };
     }
 
-    return { applied: false, version: '005_session_snapshot' };
+    // Migration 006: complete drop of AI coach tables and readonly_ai role
+    const mig006 = await client.query(
+      'SELECT version FROM schema_migrations WHERE version = $1',
+      ['006_drop_ai_tables']
+    );
+
+    if (mig006.rows.length === 0) {
+      logger.info('Applying migration 006_drop_ai_tables...');
+      await client.query('BEGIN');
+      await client.query(`
+        DROP TABLE IF EXISTS coach_plans CASCADE;
+        DROP TABLE IF EXISTS coach_messages CASCADE;
+        DROP TABLE IF EXISTS coach_conversations CASCADE;
+        DROP TABLE IF EXISTS ai_usage CASCADE;
+        DO $$
+        BEGIN
+          IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'readonly_ai') THEN
+            REVOKE ALL ON ALL TABLES IN SCHEMA public FROM readonly_ai;
+            REVOKE USAGE ON SCHEMA public FROM readonly_ai;
+            DROP ROLE readonly_ai;
+          END IF;
+        END $$;
+      `);
+      await client.query(
+        'INSERT INTO schema_migrations (version) VALUES ($1)',
+        ['006_drop_ai_tables']
+      );
+      await client.query('COMMIT');
+      logger.info('Migration 006_drop_ai_tables applied successfully.');
+      return { applied: true, version: '006_drop_ai_tables' };
+    }
+
+    return { applied: false, version: '006_drop_ai_tables' };
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
     logger.error({ err }, 'Database migration failed');

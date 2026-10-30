@@ -112,7 +112,7 @@ export function WeeklyCheckInModal({
               Week of {weekStart}
             </h2>
             <p className="text-xs text-stone-500 mt-1">
-              Optional & skippable anytime. All sensitive fields are end-to-end envelope encrypted.
+              Optional & skippable anytime. All sensitive fields are envelope-encrypted with server-held user data encryption keys.
             </p>
           </div>
           <button

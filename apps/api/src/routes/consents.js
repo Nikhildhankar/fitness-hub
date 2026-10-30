@@ -8,12 +8,6 @@ export const consentsRouter = Router();
 const CONSENT_TYPES = [
   'health_data',
   'photos',
-  'ai_coach',
-  'ai_context_workouts',
-  'ai_context_measurements',
-  'ai_context_readiness',
-  'ai_context_health_profile',
-  'ai_context_injuries',
   'media_upload',
   'reminders',
   'analytics'

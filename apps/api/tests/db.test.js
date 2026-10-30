@@ -28,18 +28,20 @@ describe('Database Connectivity and Schema Validation (PLAT-01)', () => {
     expect(tableNames).toContain('workout_sessions');
     expect(tableNames).toContain('exercise_sets');
     expect(tableNames).toContain('check_ins');
-    expect(tableNames).toContain('coach_conversations');
+    expect(tableNames).toContain('rehab_protocols');
+    expect(tableNames).not.toContain('coach_conversations');
+    expect(tableNames).not.toContain('ai_usage');
     expect(tableNames).toContain('safety_event');
   });
 
-  it('verifies database roles app and readonly_ai exist', async () => {
+  it('verifies database role app exists and readonly_ai is removed', async () => {
     const roles = await sql`
       SELECT rolname FROM pg_roles WHERE rolname IN ('app', 'readonly_ai')
     `.execute(db);
 
     const roleNames = roles.rows.map((r) => r.rolname);
     expect(roleNames).toContain('app');
-    expect(roleNames).toContain('readonly_ai');
+    expect(roleNames).not.toContain('readonly_ai');
   });
 
   it('verifies app_user_id() helper function exists and returns NULL without context', async () => {

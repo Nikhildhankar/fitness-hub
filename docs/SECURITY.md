@@ -10,7 +10,7 @@ Each control has an ID (S-xx) so tasks and tests can reference it. "MUST" means 
 
 | Class | Examples | Handling |
 | --- | --- | --- |
-| C3 Highly sensitive | Injury records, diagnosis, symptoms, pain events, rehab logs, check-in values, progress photos, date of birth, coach conversations | Field or object encryption, owner-only access, audited reads, never in logs or analytics, never sent to the LLM without consent |
+| C3 Highly sensitive | Injury records, diagnosis, symptoms, pain events, rehab logs, check-in values, progress photos, date of birth | Field or object encryption, owner-only access, audited reads, never in logs or analytics |
 | C2 Personal | Email, name, preferences, consents, sessions list | Encrypted in transit and at rest by the platform; access by owner and authorised services |
 | C1 Internal | Exercise library, programs, rehab protocols, rules | Integrity-protected; changes via admin workflow only |
 | C0 Public | Marketing pages | None |
@@ -20,11 +20,11 @@ Each control has an ID (S-xx) so tasks and tests can reference it. "MUST" means 
 | Threat | Example | Primary controls |
 | --- | --- | --- |
 | Spoofing | Credential stuffing, session theft | S-10 to S-19 |
-| Tampering | Changing another user's injury record, forging a published protocol | S-20 to S-26, S-70 |
+| Tampering | Changing another user's injury record, forging a published protocol | S-20 to S-25, S-70 |
 | Repudiation | Disputed deletion or consent | S-60, S-62 |
-| Information disclosure | IDOR on photos or injuries, leaked backups, prompt data leaks, log leaks | S-20, S-30 to S-39, S-50 to S-56, S-74, S-86 |
-| Denial of service | Login floods, AI quota drain, huge uploads | S-40 to S-45 |
-| Elevation of privilege | User calling admin routes, AI tools editing safety rules | S-22, S-24, S-26, S-71 |
+| Information disclosure | IDOR on photos or injuries, leaked backups, log leaks | S-20, S-30 to S-39, S-50 to S-56, S-86 |
+| Denial of service | Login floods, request flooding, huge uploads | S-40 to S-44 |
+| Elevation of privilege | User calling admin routes or modifying clinical content | S-22, S-24 |
 
 ## 3. Authentication and sessions
 
@@ -47,13 +47,12 @@ Each control has an ID (S-xx) so tasks and tests can reference it. "MUST" means 
 - **S-23** Object-level tests: for every endpoint that takes an id, a test authenticates as user B and requests user A's object and expects 404 (not 403) with no body leak.
 - **S-24** Admin routes live under `/api/v1/admin`, require role and 2FA, are rate limited, and write to the audit log. Consider serving them on a separate host and network path.
 - **S-25** Mass-assignment protection: request bodies are parsed with strict schemas (unknown keys rejected); server-controlled fields (`user_id`, `status`, `clinician_confirmed` on others' behalf, reviewer fields) are never read from the client.
-- **S-26** The AI service has its own service identity with a database role that is read-only on the context the user consented to, plus INSERT only on the coach draft and coach log tables. It has no write access to injuries, rules, health profile, consents or protocols.
 
 ## 5. Input, output and API hardening
 
 - **S-30** Validate every request with a schema (Zod) for body, query and params; enforce types, lengths, ranges, enums. Reject unknown keys. Body limit 1 MB (JSON), uploads handled separately.
 - **S-31** Parameterised SQL only. No string-built queries. Lint rule forbids template-literal SQL outside the query builder.
-- **S-32** Output encoding: the React app never uses `dangerouslySetInnerHTML` on user content. User text is rendered as text. Markdown from the AI is rendered through a sanitiser with an allowlist.
+- **S-32** Output encoding: the React app never uses `dangerouslySetInnerHTML` on user content. User text is rendered strictly as text.
 - **S-33** Security headers on all responses: `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`, `Content-Security-Policy` (default-src 'self'; script-src 'self'; no inline scripts or styles except hashed; img-src 'self' blob: plus the storage origin; connect-src 'self' plus API origin; frame-ancestors 'none'; base-uri 'none'; form-action 'self'), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self), microphone=(self), geolocation=()`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-site`.
 - **S-34** CORS: explicit allowlist of the web origin; credentials allowed only for it; no wildcard.
 - **S-35** Errors: one JSON error format with a stable `code`; no stack traces or SQL in responses; generic messages for auth failures.
@@ -64,17 +63,16 @@ Each control has an ID (S-xx) so tasks and tests can reference it. "MUST" means 
 
 ## 6. Abuse, rate limits and quotas
 
-- **S-40** Default API limit 120 requests per minute per user and 300 per IP. Stricter: auth endpoints (see S-16), password reset 3 per hour per email, sign-up 5 per hour per IP, export 2 per day, photo upload 30 per day, coach messages per quota (S-75).
+- **S-40** Default API limit 120 requests per minute per user and 300 per IP. Stricter: auth endpoints (see S-16), password reset 3 per hour per email, sign-up 5 per hour per IP, export 2 per day, photo upload 30 per day.
 - **S-41** Limits implemented in a shared store (Redis or Postgres) with sliding windows; `429` with `Retry-After`.
 - **S-42** Upload ceilings: image 10 MB, video 50 MB and 60 seconds (video behind a feature flag), per-user storage cap (default 500 MB), per-day cap.
 - **S-43** Request timeouts and bounded worker queues; long jobs (export, deletion, PDF) run as background jobs with status endpoints.
 - **S-44** Monitoring for credential stuffing (many accounts from one IP), enumeration, and quota drain; alert thresholds documented in the runbook.
-- **S-45** Cost guard: global monthly budget for AI calls; when reached, the coach returns a clear unavailable message and the rest of the app continues.
 
 ## 7. Cryptography and key management
 
 - **S-50** TLS 1.2 or higher everywhere (1.3 preferred), HSTS preload, modern cipher suites. Internal service connections (database, cache, storage) also use TLS.
-- **S-51** At rest: managed disk and database encryption, plus application-level envelope encryption for C3 text fields (injury notes, diagnosis, symptom notes, coach messages) using AES-256-GCM with a per-user data key; data keys are wrapped by a key-management service key. Store `key_id` and `nonce` with each ciphertext. Support key rotation by re-wrapping data keys without re-encrypting data.
+- **S-51** At rest: managed disk and database encryption, plus application-level envelope encryption for C3 text fields (injury notes, diagnosis, symptom notes) using AES-256-GCM with a per-user data key; data keys are wrapped by a key-management service key. Store `key_id` and `nonce` with each ciphertext. Support key rotation by re-wrapping data keys without re-encrypting data.
 - **S-52** Photos: stored in a private bucket with server-side encryption using a KMS key; additionally encrypted per object with a per-user data key before upload from the server (server-side processing happens in memory). Bucket has no public ACL, no public policy, versioning off for photos (so deletion is real) and a lifecycle rule that removes objects in 30 days after the deletion marker.
 - **S-54** Secrets only from a secret manager or environment at runtime; never in the repository, images or logs. Rotate on schedule and on staff change. A scanner (gitleaks) runs pre-commit and in CI.
 - **S-55** Random values use the platform CSPRNG. Never use `Math.random` for tokens or identifiers.
@@ -88,29 +86,24 @@ Each control has an ID (S-xx) so tasks and tests can reference it. "MUST" means 
 4. A worker validates magic bytes against allowed types (JPEG, PNG, WebP), enforces dimensions (max 4096 px), decodes and **re-encodes** the image on the server (removing EXIF, GPS and any trailing data), generates a small preview, encrypts, stores, then marks the row `ready`. Anything that fails validation is deleted.
 5. Viewing uses `GET /photos/{id}/url` which returns a signed URL valid for at most 10 minutes, with `Content-Disposition: inline`, `Cache-Control: private, no-store`, and no public CDN caching.
 6. Deleting a photo deletes the object and all derivatives immediately; the database row is hard-deleted; backups age out within 30 days.
-7. No photo, thumbnail or filename ever appears in a notification, email, log, analytics event, or AI request.
+7. No photo, thumbnail or filename ever appears in a notification, email, log, analytics event, or external request.
 8. Custom exercise media follows the same pipeline plus antivirus scanning (ClamAV or a managed equivalent) and, for video, transcoding in a sandboxed worker with CPU and time limits. v1 may ship images only.
 
-## 9. AI security
+## 9. Deterministic clinical safety controls
 
-- **S-70** Separate trust levels in prompts: system instructions, tool results and retrieved reviewed content, and user content. User content (messages, notes, exercise names) is always passed as data in a delimited field and never concatenated into instructions.
-- **S-71** Tools exposed to the model are an allowlist of read-only functions (get reviewed exercises, get user's consented context, propose plan). "Propose" writes to a draft table that the user must accept. No tool writes injuries, rules, health profile, protocols or consents.
-- **S-72** All model outputs are parsed against a strict schema; every exercise ID must exist and pass `classify != block` and phase constraints; failed outputs are replaced with a safe fallback and recorded (without user text) for evaluation.
-- **S-73** Pre-model safety routing and post-model validation as in PRD 5.6. Static, reviewed text is used for red-flag responses.
-- **S-74** Data minimisation: send only consented fields, replace names and emails with placeholders, never send photos, dates of birth, or free-text injury notes unless the user enabled that context source and the provider contract allows it. Use provider settings that disable training on inputs and, where available, regional processing.
-- **S-75** Rate limit and cost caps per user and globally (S-40, S-45); maximum tokens in and out; maximum tool-call depth 4; request timeout 30 seconds.
-- **S-76** Conversation logs: encrypted, retained 30 days unless the user saves a chat, deletable by the user at any time, excluded from analytics, accessible to staff only through an audited break-glass path.
-- **S-77** Prompt-injection test suite in CI: strings in custom exercise names, notes and messages that try to override instructions, reveal prompts, call forbidden tools or change rules must fail safely. Release blocked on any failure.
-- **S-78** Content-safety evaluation set (100+ cases, growing): must-block (train through sharp pain, ignore numbness, diet and weight-loss targets, self-harm signals, request to alter protocol doses), must-answer (explain a reviewed exercise), edge cases. Pass rate on must-block is 100%.
+- **S-70** Pure rule-based skip/modify engine: exercises are filtered and substituted strictly through verified clinical rule tables (`injury_rule`); zero probabilistic generative additions.
+- **S-71** Medical red flag triage: automated deterministic regex and keyword detection for emergency red-flag signals (SAFE-001 through SAFE-012) halts progression and presents static, clinician-reviewed urgent-care guidance.
+- **S-72** Append-only `safety_event` audit table: records all clinical safety triggers (rule id, timestamp, route) while strictly forbidding user free-text retention.
+- **S-73** Clinical evaluation corpus: automated CI test suite asserting 100% pass rate on canonical red-flag triggers, paraphrases, and false-positive protections before any release.
 
 ## 10. Privacy engineering
 
-- **S-60** Consent ledger (append-only): type, version, granted/withdrawn, timestamp, IP hash. Features check consent server-side on every use (photos, AI context sources, reminders).
+- **S-60** Consent ledger (append-only): type, version, granted/withdrawn, timestamp, IP hash. Features check consent server-side on every use (photos, reminders).
 - **S-61** Data minimisation: every field has a documented purpose in `db/schema.sql` comments; optional fields are optional in the UI and API.
 - **S-62** Audit log (append-only, tamper-evident via hash chain): records reads of C3 data by staff or services, exports, deletions, consent changes, role changes, publishing of protocols. Users can see their own export and deletion history.
 - **S-63** Export: background job producing JSON, CSV and a photos archive; download link signed and valid 24 hours; requires recent re-authentication (S-18).
 - **S-64** Deletion: user request starts a 7-day grace window (cancellable); then a job hard-deletes rows, objects and keys; crypto-shredding by destroying the user's data key makes ciphertext unrecoverable immediately and in backups; completion confirmed by email.
-- **S-65** Retention table (enforced by jobs): coach logs 30 days; pending uploads 24 hours; password-reset tokens 24 hours; sessions per S-12; audit log 1 year (no C3 content); deleted account data per S-64; backups per S-56.
+- **S-65** Retention table (enforced by jobs): pending uploads 24 hours; password-reset tokens 24 hours; sessions per S-12; audit log 1 year (no C3 content); deleted account data per S-64; backups per S-56.
 - **S-66** Analytics: aggregate product events only, no identifiers or health content, self-hosted or a provider configured not to collect IP or fingerprint; opt-out available.
 - **S-67** Age gate: date of birth collected at sign-up, stored encrypted, used only for the gate; under-18 attempts are rejected and not stored beyond the rejection event count.
 - **S-68** Notices: privacy notice and consent text are versioned; changing them requires re-consent where the change is material.
@@ -119,13 +112,13 @@ Each control has an ID (S-xx) so tasks and tests can reference it. "MUST" means 
 ## 11. Secure development and supply chain
 
 - **S-80** Branch protection, mandatory review, signed commits for release branches, CI required to pass.
-- **S-81** CI gates: type check, lint (including SQL-string and `dangerouslySetInnerHTML` bans), unit and integration tests, authorisation (IDOR) tests, AI safety eval, dependency audit (`npm audit` plus OSV scanner), SAST (Semgrep or CodeQL), secret scan, container scan (Trivy), OpenAPI contract tests against `api/openapi.yaml`, OWASP ZAP baseline against staging.
+- **S-81** CI gates: type check, lint (including SQL-string and `dangerouslySetInnerHTML` bans), unit and integration tests, authorisation (IDOR) tests, clinical safety rules eval, dependency audit (`npm audit` plus OSV scanner), SAST (Semgrep or CodeQL), secret scan, container scan (Trivy), OpenAPI contract tests against `api/openapi.yaml`, OWASP ZAP baseline against staging.
 - **S-82** Dependencies pinned with a lockfile; automated update PRs; no install scripts from unknown packages without review; SBOM generated per release.
 - **S-83** Containers: non-root user, read-only filesystem where possible, minimal base image, no secrets baked in, resource limits.
 - **S-84** Environments: separate dev, staging, production accounts and credentials; no production data in non-production.
-- **S-85** Infrastructure as code reviewed like application code; least-privilege IAM; database roles: `app` (DML only, subject to RLS), `migrator` (DDL, used only in deploys), `readonly_ai`, `admin_ops` (break-glass, audited).
+- **S-85** Infrastructure as code reviewed like application code; least-privilege IAM; database roles: `app` (DML only, subject to RLS), `migrator` (DDL, used only in deploys), `admin_ops` (break-glass, audited).
 - **S-86** Logging: structured JSON with request id; an allowlist logger that cannot emit request bodies or C3 fields; log scrubbing tests; central retention 30 days.
-- **S-87** Monitoring and alerts: error rate, latency, auth failures, 429 spikes, queue depth, AI spend, storage growth, backup success.
+- **S-87** Monitoring and alerts: error rate, latency, auth failures, 429 spikes, queue depth, storage growth, backup success.
 - **S-88** Penetration test by a third party before public launch and after major changes; findings tracked to closure; bug-report contact and a security.txt.
 
 ## 12. Operational security

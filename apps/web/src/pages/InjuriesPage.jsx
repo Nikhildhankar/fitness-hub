@@ -7,6 +7,7 @@ import RehabPlanCard from '../components/rehab/RehabPlanCard.jsx';
 import ReturnLadderCard from '../components/rehab/ReturnLadderCard.jsx';
 import SymptomTrendTimeline from '../components/rehab/SymptomTrendTimeline.jsx';
 import { CLINICAL_PROTOCOLS } from '../data/clinicalProtocols.js';
+export { CLINICAL_PROTOCOLS };
 
 export default function InjuriesPage({
   initialTab = 'injuries',

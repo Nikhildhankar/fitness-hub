@@ -26,15 +26,12 @@ import photosRouter from './routes/photos.js';
 import accountRouter from './routes/account.js';
 import remindersRouter from './routes/reminders.js';
 import importsRouter from './routes/imports.js';
-import coachContextRouter from './routes/coach-context.js';
-import coachRouter from './routes/coach.js';
 import adminRehabRouter from './routes/admin-rehab.js';
 import rehabRouter from './routes/rehab.js';
 import returnStagesRouter from './routes/return-stages.js';
 import reportsRouter from './routes/reports.js';
 import { authenticate } from './middleware/auth.js';
 import { csrfProtection } from './middleware/csrf.js';
-import { isFlagEnabled } from './config/flags.js';
 
 export const app = express();
 
@@ -152,25 +149,6 @@ app.use('/reminders', remindersRouter);
 // Workout CSV import
 app.use('/api/v1/imports', importsRouter);
 app.use('/imports', importsRouter);
-
-// Feature Flag Guard: AI Coach (default off in this release, PRD Section 3, Brief Section 5)
-const aiCoachGuard = (_req, res, next) => {
-  if (isFlagEnabled('ai_coach')) {
-    return next();
-  }
-  return res.status(404).json({
-    code: 'NOT_FOUND',
-    message: 'The requested resource was not found'
-  });
-};
-
-// Coach context transparency
-app.use('/api/v1/coach/context', aiCoachGuard, coachContextRouter);
-app.use('/coach/context', aiCoachGuard, coachContextRouter);
-
-// Coach conversation, messages, proposals & rescheduler
-app.use('/api/v1/coach', aiCoachGuard, coachRouter);
-app.use('/coach', aiCoachGuard, coachRouter);
 
 // Clinical rehab protocols and reviewers admin tooling
 app.use('/api/v1/admin', adminRehabRouter);

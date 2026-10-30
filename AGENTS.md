@@ -1,6 +1,6 @@
 # AGENTS.md: Fitness Hub
 
-You are building **Fitness Hub**, a free responsive website (PWA) for injury-aware training: an injury log that skips or modifies risky exercises, reviewed physio rehab and stretching, an AI coach that works only inside validated rules, and weekly weight and photo check-ins. **No nutrition features.**
+You are building **Fitness Hub**, a free responsive website (PWA) for injury-aware training: a deterministic injury log that skips or modifies risky exercises, peer-reviewed physio rehab and stretching, fast offline session tracking, and private weekly weight and photo check-ins. **100% deterministic rules engine; zero AI/LLM components. No nutrition features.**
 
 ## Read first (in order)
 1. `docs/PRD.md` product requirements, algorithms, release gates
@@ -20,8 +20,8 @@ Monorepo: `apps/web`, `apps/api`, `packages/shared`, `packages/rules` (pure, no 
 1. **Security:** every control in `docs/SECURITY.md` marked MUST. Never weaken one to make a test pass.
 2. **Authorisation:** every query on user data filters by the authenticated `user_id`; RLS is a second layer, not a replacement. Unknown ids return 404.
 3. **No clinical authoring:** never invent rehab exercises, doses, phase criteria, red-flag lists or injury rule rows. Build the engine and formats; leave `REVIEWER` placeholders. Content ships only with reviewer, source and date.
-4. **AI limits:** the model cannot write injuries, rules, protocols, consents or health profile; it only proposes drafts the user accepts; all outputs are schema-validated and rules-checked.
-5. **Privacy:** health data, photos and DOB never appear in logs, analytics, error reports, notifications or AI requests beyond consented fields.
+4. **Deterministic safety:** all clinical modifications, exercise blocks, and triage pathways execute purely through verified rule tables, never through probabilistic models.
+5. **Privacy:** health data, photos and DOB never appear in logs, analytics, error reports, or notifications.
 6. **Nutrition is out of scope.** If asked for calorie, macro or meal features, decline and cite this file.
 7. **No guessing owner decisions:** see PRD section 9; ask.
 

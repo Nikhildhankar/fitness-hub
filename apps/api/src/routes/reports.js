@@ -6,7 +6,7 @@ import { requireAuth } from '../middleware/auth.js';
 import { requireConsent } from '../middleware/consent.js';
 import { putObjectBuffer, getExportDownloadUrl } from '../media/s3.js';
 import { generatePhysioPdf } from '../reports/physio-pdf.js';
-import { acknowledgeSafetyEvent } from '../ai/safety.js';
+import { acknowledgeSafetyEvent } from '../safety/safety-events.js';
 
 const router = express.Router();
 

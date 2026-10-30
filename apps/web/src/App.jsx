@@ -21,18 +21,14 @@ import Footer from './components/landing/Footer.jsx';
 // Private Pages (PRD Section 3)
 import TodayPage from './pages/TodayPage.jsx';
 import WorkoutsPage from './pages/WorkoutsPage.jsx';
-import ProgramsPage from './pages/ProgramsPage.jsx';
 import ActivityHistoryPage from './pages/ActivityHistoryPage.jsx';
 import ExerciseLibraryPage from './pages/ExerciseLibraryPage.jsx';
 import InjuriesPage from './pages/InjuriesPage.jsx';
-import RehabPage from './pages/RehabPage.jsx';
 import ProgressPage from './pages/ProgressPage.jsx';
-import CheckInsPage from './pages/CheckInsPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 
 // Public Marketing & Auth Pages (PRD Section 3)
-import LoginPage from './pages/LoginPage.jsx';
-import SignupPage from './pages/SignupPage.jsx';
+import AuthForm from './components/auth/AuthForm.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 import PublicContentPage from './pages/PublicContentPage.jsx';
 
@@ -66,11 +62,11 @@ function AppContent() {
 
   // 1. PUBLIC MARKETING & AUTH ROUTES
   if (currentPath === '/login') {
-    return <LoginPage />;
+    return <AuthForm mode="login" />;
   }
 
   if (currentPath === '/signup') {
-    return <SignupPage />;
+    return <AuthForm mode="signup" />;
   }
 
   if (currentPath === '/verify-email') {
@@ -95,6 +91,10 @@ function AppContent() {
 
   if (currentPath === '/terms') {
     return <PublicContentPage pageType="terms" />;
+  }
+
+  if (currentPath === '/disclaimer') {
+    return <PublicContentPage pageType="disclaimer" />;
   }
 
   // 2. ROOT / LANDING PAGE (Pages 1-4)
@@ -131,7 +131,7 @@ function AppContent() {
   // 3. PRIVATE SIGNED-IN APP
   // Protected Route guard: unauthenticated users must sign in
   if (!isAuthenticated) {
-    return <LoginPage />;
+    return <AuthForm mode="login" />;
   }
 
   return (

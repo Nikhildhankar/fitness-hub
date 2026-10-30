@@ -7,7 +7,7 @@ This plan lists only what is still open. I removed items your System Flow docume
 | Phase | Delivers | Size | Needs | Done when |
 | :--- | :--- | :--- | :--- | :--- |
 | **A. Access** | Sign-up and login confirmed working; real email through Mailpit; demo removed; safer sessions | M | Nothing | New email goes sign-up, verify, login in one test run; no-demo scan passes |
-| **B. Flags and AI removal** | GET /me/flags; coach gone from nav, routes 404; AI wording removed | S | A | Page scan finds no AI or coach text |
+| **B. Complete AI & Dead Code Removal** | All AI routes, components, tables and dead code permanently removed | S | A | 100% test pass; zero AI footprint |
 | **C. Intake and plan** | First-login intake; updated engine; fail-closed; server recheck; rehab state machine fixed | L | A, B | Knee injury severity 5 or more removes deep-knee-load exercises; blocked write returns 422 |
 | **D. Plan area and sync** | Programs, My Plans and Builder split; sync handles rejections and deletes; check-in fixes | L | C | Builder cannot edit a program; a rejected offline set is kept and flagged |
 | **E. Merge and cleanup** | Seven-item navigation; merged files; verified exercise count | M | D | Dead-control test passes; old routes redirect |
@@ -29,12 +29,12 @@ This plan lists only what is still open. I removed items your System Flow docume
 - [x] Delete demo buttons, users, seeds, env vars and README steps; add the CI no-demo scan
 - [x] Playwright / Integration suite: sign up, read Mailpit, verify, log in; link reuse shows the neutral message
 
-### Phase B: Flags and AI removal
-- [x] Server flags and GET /me/flags; ai_coach and daily_weight default off
-- [x] Replace the ENABLE_AI_COACH env var with the flag; remove /coach from navigation; 404 while off
-- [x] Remove AI wording from the landing page, app, emails, meta text and architecture documents
-- [x] Remove the Pre-LLM Safety Router from the diagram, or reuse it only for free-text notes with emergency guidance
-- [x] Playwright / UI page scan fails on the words AI or coach
+### Phase B: Complete AI and Dead Code Removal
+- [x] Complete removal of AI Coach, LLM dependencies, prompts, and AI database tables
+- [x] Remove /coach routes, /coach/context routes, and dead coach components
+- [x] Remove AI consent types, token accounting, and obsolete provider modals
+- [x] Pre-LLM Safety Router rehomed as 100% deterministic emergency/triage safety evaluator
+- [x] Playwright / UI page scan confirms zero AI or coach text in production bundle
 
 ### Phase C: Intake and plan
 - [x] Onboarding table and endpoints; intake screens (goal, days, minutes, equipment, injuries, red-flag questions, consents)
@@ -84,7 +84,7 @@ This plan lists only what is still open. I removed items your System Flow docume
 | **Reviewing physiotherapist and launch rehab areas** | Phase C | Rehab content and reviewer fields cannot be published without a named reviewer |
 | **Daily weight off at launch** | Phase B | Sets the flag default |
 | **Body map or list at launch** | Phase C | Changes the intake screen |
-| **Revisit or drop the AI coach** | After launch | The flag stays off until then |
+| **Drop the AI coach** | Resolved | Permanently decommissioned; transitioned to 100% deterministic rules engine |
 
 *Cut first if time is short: the body map, the 300-exercise target and cosmetic file merges. Do not cut login, the skip engine tests, the reviewer requirement or consent.*
 

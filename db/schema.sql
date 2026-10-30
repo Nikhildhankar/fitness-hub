@@ -27,8 +27,7 @@ CREATE TYPE body_region      AS ENUM ('neck','upper_back','lower_back','shoulder
 CREATE TYPE rule_action      AS ENUM ('block', 'modify', 'warn', 'allow');
 CREATE TYPE severity_band    AS ENUM ('mild', 'moderate', 'high');
 CREATE TYPE injury_status    AS ENUM ('active', 'recovering', 'resolved');
-CREATE TYPE consent_type     AS ENUM ('health_data', 'photos', 'ai_coach', 'ai_context_workouts', 'ai_context_measurements',
-  'ai_context_readiness', 'ai_context_health_profile', 'ai_context_injuries', 'media_upload', 'reminders', 'analytics');
+CREATE TYPE consent_type     AS ENUM ('health_data', 'photos', 'media_upload', 'reminders', 'analytics');
 CREATE TYPE token_purpose    AS ENUM ('verify_email', 'reset_password', 'change_email');
 CREATE TYPE media_kind       AS ENUM ('exercise_image', 'exercise_video', 'custom_image', 'custom_video', 'progress_photo');
 CREATE TYPE media_status     AS ENUM ('pending', 'ready', 'rejected', 'deleted');
@@ -314,7 +313,7 @@ CREATE TABLE workout_plans (
   client_id   uuid,
   name        text NOT NULL,
   is_template boolean NOT NULL DEFAULT false,
-  origin      text NOT NULL DEFAULT 'manual' CHECK (origin IN ('manual','time_box','program','coach')),
+  origin      text NOT NULL DEFAULT 'manual' CHECK (origin IN ('manual','time_box','program')),
   profile_version integer NOT NULL DEFAULT 1,
   rule_version    text NOT NULL DEFAULT '1.0',
   content_version text NOT NULL DEFAULT '1.0',
@@ -574,52 +573,10 @@ CREATE TABLE safety_event (                                  -- append-only; no 
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   at          timestamptz NOT NULL DEFAULT now(),
-  source      text NOT NULL CHECK (source IN ('coach','rehab','session','check_in')),
+  source      text NOT NULL CHECK (source IN ('rehab','session','check_in','triage')),
   route       text NOT NULL,                                 -- safety_pathway, refused, fallback
   rule_id     uuid REFERENCES red_flag_rules(id),
   acknowledged_at timestamptz
-);
-
--- ---------- AI coach ----------
-CREATE TABLE coach_conversations (
-  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  saved       boolean NOT NULL DEFAULT false,
-  created_at  timestamptz NOT NULL DEFAULT now(),
-  expires_at  timestamptz                                    -- 30 days unless saved
-);
-
-CREATE TABLE coach_messages (
-  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  conversation_id uuid NOT NULL REFERENCES coach_conversations(id) ON DELETE CASCADE,
-  role        text NOT NULL CHECK (role IN ('user','assistant')),
-  content_enc bytea NOT NULL,
-  context_sources text[] NOT NULL DEFAULT '{}',              -- consented sources used for this turn
-  rule_version text,
-  created_at  timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX ON coach_messages (conversation_id, created_at);
-
-CREATE TABLE coach_plans (
-  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  conversation_id uuid REFERENCES coach_conversations(id) ON DELETE SET NULL,
-  proposal    jsonb NOT NULL,                                -- exercise ids, prescriptions, reasons
-  rule_check  jsonb NOT NULL,                                -- results from the rules engine
-  rule_version text NOT NULL,
-  decision    text NOT NULL DEFAULT 'pending' CHECK (decision IN ('pending','accepted','rejected','edited')),
-  created_at  timestamptz NOT NULL DEFAULT now(),
-  decided_at  timestamptz
-);
-
-CREATE TABLE ai_usage (
-  user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  on_date     date NOT NULL,
-  messages    integer NOT NULL DEFAULT 0,
-  tokens_in   integer NOT NULL DEFAULT 0,
-  tokens_out  integer NOT NULL DEFAULT 0,
-  PRIMARY KEY (user_id, on_date)
 );
 
 -- ---------- Notifications and jobs ----------
@@ -658,8 +615,7 @@ BEGIN
     'user_data_keys','consent_ledger','idempotency_keys',
     'custom_exercises','injuries','injury_update','health_profile','workout_plans','plan_items','plan_schedule',
     'user_programs','workout_sessions','exercise_sets','pain_events','check_ins','progress_photos','readiness_entries',
-    'user_rehab_plans','return_stages','rehab_logs','flare_ups','safety_event','coach_conversations','coach_messages',
-    'coach_plans','ai_usage','reminder_settings','jobs'
+    'user_rehab_plans','return_stages','rehab_logs','flare_ups','safety_event','reminder_settings','jobs'
   ] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
@@ -674,18 +630,13 @@ CREATE POLICY media_read  ON media_asset FOR SELECT USING (owner_id IS NULL OR o
 CREATE POLICY media_write ON media_asset FOR ALL USING (owner_id = app_user_id()) WITH CHECK (owner_id = app_user_id());
 
 -- ---------- Grants ----------
-GRANT USAGE ON SCHEMA public TO app, readonly_ai;
+GRANT USAGE ON SCHEMA public TO app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO app;
 
 -- append-only tables: remove update and delete from the application role
 REVOKE UPDATE, DELETE ON consent_ledger, audit_log, injury_update, safety_event FROM app;
 -- audit_log is not user-owned and has no RLS; only the service layer writes to it.
-
--- the AI service role is read-only, RLS applies, and it sees only what the context assembler selects
-GRANT SELECT ON exercises, exercise_tag, exercise_alias, injury_rule, rehab_protocols, rehab_phases, rehab_exercises,
-  workout_sessions, exercise_sets, check_ins, readiness_entries, injuries, user_rehab_plans, rehab_logs TO readonly_ai;
-GRANT INSERT ON coach_plans, coach_messages, ai_usage TO readonly_ai;   -- drafts and logs only; plans stay 'pending' until the user accepts
 
 -- ---------- Seeds that are safe to ship (taxonomy only, no clinical content) ----------
 -- Body regions are enum values. Stress tags are free-text validated in the application against docs/SAFETY_RULES.md.

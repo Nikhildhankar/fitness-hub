@@ -159,4 +159,40 @@ describe('Row-Level Security (RLS) & Multi-Tenant Isolation (SECURITY S-21, S-23
       })
     ).rejects.toThrow();
   });
+
+  it('verifies that the app role is NOT the table owner and cannot bypass RLS (SECURITY S-21, Phase F Gate)', async () => {
+    // 1. Verify table owner in pg_tables is not 'app'
+    const tableOwnerRes = await sql`
+      SELECT tablename, tableowner
+      FROM pg_tables
+      WHERE schemaname = 'public' AND tablename IN ('injuries', 'consent_ledger', 'progress_photos', 'users')
+    `.execute(db);
+
+    expect(tableOwnerRes.rows.length).toBeGreaterThanOrEqual(3);
+    for (const row of tableOwnerRes.rows) {
+      expect(row.tableowner).not.toBe('app');
+    }
+
+    // 2. Under app role with User B context, cannot query User A's injury
+    const queryUnderAppRole = await withUserContext(userBId, async (trx) => {
+      await sql`SET LOCAL ROLE app`.execute(trx);
+      const res = await sql`SELECT * FROM injuries WHERE id = ${injuryAId}`.execute(trx);
+      return res.rows;
+    });
+    expect(queryUnderAppRole.length).toBe(0);
+
+    // 3. Verify FORCE ROW LEVEL SECURITY is enabled on user-owned tables
+    const rlsCatalogRes = await sql`
+      SELECT relname, relrowsecurity, relforcerowsecurity
+      FROM pg_class
+      WHERE relname IN ('injuries', 'consent_ledger', 'progress_photos', 'check_ins')
+    `.execute(db);
+
+    expect(rlsCatalogRes.rows.length).toBeGreaterThanOrEqual(4);
+    for (const row of rlsCatalogRes.rows) {
+      expect(row.relrowsecurity).toBe(true);
+      expect(row.relforcerowsecurity).toBe(true);
+    }
+  });
 });
+

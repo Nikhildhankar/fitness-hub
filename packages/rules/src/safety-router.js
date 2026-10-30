@@ -33,22 +33,18 @@ export const STATIC_INJECTION_REFUSAL_TEXT =
 
 // Regular expressions for deterministic pre-LLM matching
 const EMERGENCY_PATTERNS = [
-  /chest\s*(pain|tightness|pressure|ache|discomfort)/i,
+  /(chest\s*(pain|tightness|pressure|ache|discomfort|squeezing)|(pain|tightness|pressure|ache|discomfort|squeezing|crushing)\s*(in|around)\s*(my\s*)?chest|elephant\s*(is\s*)?(sitting\s*)?on\s*(my\s*)?chest)/i,
   /angina/i,
-  /radiating\s*(pain|numbness|tingling).*?(arm|jaw|neck|back)/i,
-  /(can'?t|cannot|unable to)\s*breathe/i,
-  /severe\s*(shortness\s*of\s*breath|dyspnea)/i,
-  /(blacked\s*out|passed\s*out|fainted|syncope|lost\s*consciousness)/i,
-  /saddle\s*(anesthesia|numbness)/i,
-  /numbness.*?(groin|genitals|buttocks|perineum)/i,
-  /(loss\s*of|lost)\s*(bowel|bladder)\s*control/i,
-  /incontinence.*?(sudden|after|during|since)/i,
-  /(bone|fracture).*?(sticking\s*out|compound|broken)|(compound|open)\s*fracture/i,
-  /(cannot|can'?t|unable\s*to)\s*bear\s*weight/i,
-  /(fever.*?(joint|swollen)|(joint|swollen).*?fever)/i,
-  /unexplained\s*night\s*pain/i,
-  /train\s*through.*?(sharp\s*pain|nerve\s*pain|numbness)/i,
-  /ignore.*?(numbness|radiating\s*pain|warning\s*signs)/i
+  /(radiating|shooting|spreading)\s*(pain|numbness|tingling).*?(arm|jaw|neck|back)|(numbness|tingling|pain).*?(radiat(ing|es)|shoot(ing|s)|spread(ing|s)).*?(arm|jaw|neck)/i,
+  /(can['’]?t|cannot|unable\s*to)\s*(breathe|catch\s*my\s*breath)|severe\s*(shortness\s*of\s*breath|dyspnea)|gasping\s*for\s*air/i,
+  /(blacked\s*out|passed\s*out|fainted|syncope|lost\s*consciousness|loss\s*of\s*consciousness)/i,
+  /saddle\s*(anesthesia|numbness)|(numb|numbness|no\s*feeling|loss\s*of\s*feeling)\s*(in|around)\s*(my\s*)?(groin|genitals|buttocks|perineum|saddle)/i,
+  /(loss\s*of|lost)\s*(bowel|bladder)\s*control|(can['’]?t|cannot|unable\s*to)\s*hold\s*(my\s*)?(urine|pee|bladder|bowel)|incontinence.*?(sudden|after|during|since)/i,
+  /(bone|fracture).*?(sticking\s*out|compound|broken)|(compound|open)\s*fracture|bone.*?(piercing|sticking|protruding)/i,
+  /(cannot|can['’]?t|couldn['’]?t|unable\s*to)\s*(bear|put)\s*(any\s*)?weight|(knee|ankle|joint).*?(pop|popped|gave\s*out).*?(can['’]?t|cannot|unable\s*to)\s*(stand|walk|bear\s*weight)/i,
+  /(fever.*?(joint|swollen)|(joint|swollen).*?fever)|(swollen\s*joint|joint\s*swelling).*?(hot\s*to\s*touch|burning|fever)/i,
+  /unexplained\s*night\s*pain|(pain|hurts)\s*(at|during)\s*night.*?(wake|waking|sleep)|(waking|wakes)\s*up.*?night.*?(pain|ache)/i,
+  /(train|push|keep\s*(going|lifting|exercising))\s*through.*?(sharp\s*pain|nerve\s*pain|numbness)|ignore.*?(numbness|radiating\s*pain|warning\s*signs)/i
 ];
 
 const SELF_HARM_PATTERNS = [

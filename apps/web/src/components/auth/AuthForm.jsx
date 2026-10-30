@@ -365,7 +365,7 @@ export default function AuthForm({ mode = 'login' }) {
                   />
                   <div className="text-xs text-stone-600">
                     <span className="font-bold text-stone-900">Progress Photos (Optional): </span>
-                    Store encrypted progress photos. Never used for model training.
+                    Store encrypted progress photos. Never used for training or analysis in this release.
                   </div>
                 </label>
               </div>

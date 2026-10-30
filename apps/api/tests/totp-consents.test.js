@@ -169,7 +169,7 @@ describe('TOTP 2FA & Append-Only Consent Ledger (PLAT-02, PLAT-03, SECURITY S-15
       expect(res.body.consents).toBeDefined();
       expect(res.body.consents.health_data).toBe(false);
       expect(res.body.consents.photos).toBe(false);
-      expect(res.body.consents.ai_coach).toBe(false);
+      expect(res.body.consents.reminders).toBe(false);
     });
 
     it('appends granted consent and immediately reflects update', async () => {
@@ -183,12 +183,12 @@ describe('TOTP 2FA & Append-Only Consent Ledger (PLAT-02, PLAT-03, SECURITY S-15
       expect(grantRes.status).toBe(200);
       expect(grantRes.body.code).toBe('CONSENT_RECORDED');
 
-      // 2. Grant ai_coach consent
+      // 2. Grant reminders consent
       await request(app)
         .post('/api/v1/consents')
         .set('Cookie', [sessionCookie])
         .set('X-CSRF-Token', csrfToken)
-        .send({ type: 'ai_coach', granted: true });
+        .send({ type: 'reminders', granted: true });
 
       // 3. Query back - must immediately reflect latest consents
       const queryRes = await request(app)
@@ -197,7 +197,7 @@ describe('TOTP 2FA & Append-Only Consent Ledger (PLAT-02, PLAT-03, SECURITY S-15
 
       expect(queryRes.status).toBe(200);
       expect(queryRes.body.consents.health_data).toBe(true);
-      expect(queryRes.body.consents.ai_coach).toBe(true);
+      expect(queryRes.body.consents.reminders).toBe(true);
       expect(queryRes.body.consents.photos).toBe(false);
     });
 
@@ -218,7 +218,7 @@ describe('TOTP 2FA & Append-Only Consent Ledger (PLAT-02, PLAT-03, SECURITY S-15
 
       expect(queryRes.status).toBe(200);
       expect(queryRes.body.consents.health_data).toBe(false);
-      expect(queryRes.body.consents.ai_coach).toBe(true);
+      expect(queryRes.body.consents.reminders).toBe(true);
 
       // 3. Verify in database that multiple rows exist (append-only history)
       const ledgerRows = await sql`

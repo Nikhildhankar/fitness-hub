@@ -6,7 +6,7 @@ import { requireConsent } from '../middleware/consent.js';
 import { getUserKey, createUserKey } from '../crypto/user-keys.js';
 import { encryptEnvelope, decryptEnvelope } from '../crypto/envelope.js';
 import { evaluateGraduationCriteria, checkPainStepBack, interceptSafetySignals, STATIC_EMERGENCY_TEXT } from '@fitness-hub/rules';
-import { recordSafetyEvent, getUnacknowledgedSafetyEvents } from '../ai/safety.js';
+import { recordSafetyEvent, getUnacknowledgedSafetyEvents } from '../safety/safety-events.js';
 
 const router = express.Router();
 

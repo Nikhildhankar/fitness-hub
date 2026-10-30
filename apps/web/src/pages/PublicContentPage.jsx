@@ -127,7 +127,7 @@ export default function PublicContentPage({ pageType }) {
               <div className="bg-white border border-stone-200 rounded-2xl p-6 space-y-2">
                 <h3 className="font-bold text-stone-900 text-base">Private Photo Storage</h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  Progress photos are stored in private S3 buckets. EXIF and GPS location metadata are stripped automatically. URLs expire in 10 minutes.
+                  Progress photos are stored in private S3 buckets. EXIF and GPS location metadata are stripped automatically. URLs expire in 10 minutes. Photos are never used for training or analysis in this release.
                 </p>
               </div>
 
@@ -148,9 +148,9 @@ export default function PublicContentPage({ pageType }) {
           </div>
         )}
 
-        {pageType === 'terms' && (
+        {(pageType === 'terms' || pageType === 'disclaimer') && (
           <div className="space-y-8 bg-white border border-stone-200 rounded-2xl p-8">
-            <h1 className="text-3xl font-extrabold text-stone-900">Terms & Disclaimers</h1>
+            <h1 className="text-3xl font-extrabold text-stone-900">Health Disclaimers & Terms</h1>
             <div className="space-y-4 text-xs sm:text-sm text-stone-700 leading-relaxed">
               <p>
                 <strong>MANDATORY NON-MEDICAL DISCLAIMER:</strong> Fitness Hub provides general fitness information, educational movement cues, and functional tracking tools. Fitness Hub is <strong>not</strong> a medical organization and does not provide medical advice, clinical diagnosis, or medical treatment.

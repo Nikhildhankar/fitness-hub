@@ -3,7 +3,6 @@
  * Controls system capabilities, experimental modules, and safety gates.
  *
  * Defaults:
- * - ai_coach: false (disabled by default in this release)
  * - daily_weight: false (weekly check-in model only)
  * - body_map: false (list-based injury selector)
  * - red_flag: true (inviolable medical escalation)
@@ -12,7 +11,6 @@
  */
 
 let runtimeFlags = {
-  ai_coach: false,
   daily_weight: false,
   body_map: false,
   red_flag: true,
@@ -52,7 +50,6 @@ export function setSystemFlag(flagName, value) {
  */
 export function resetSystemFlags() {
   runtimeFlags = {
-    ai_coach: false,
     daily_weight: false,
     body_map: false,
     red_flag: true,

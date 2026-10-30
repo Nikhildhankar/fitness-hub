@@ -872,7 +872,7 @@ export const COMPREHENSIVE_EXERCISES = [
     muscles: ['Quadriceps', 'Gluteus Maximus'],
     bodyRegions: ['knee_r', 'knee_l'],
     cues: {
-      setup: 'Attach belt around hips. Stand on platforms with cable between legs. Spine is 100% unloaded.',
+      setup: 'Attach belt around hips. Stand on platforms with cable between legs. Spine is axially unloaded.',
       execution: 'Squat down naturally, holding machine handles lightly for balance. Drive up.',
       mistake: 'Leaning excessively on handles.'
     },

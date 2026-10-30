@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
-import crypto from 'node:crypto';
 import { app } from '../src/app.js';
 import { pool, db } from '../src/db/db.js';
 import { hashPassword } from '../src/auth/password.js';
@@ -8,11 +7,10 @@ import { createSession } from '../src/auth/sessions.js';
 import { createUserKey } from '../src/crypto/user-keys.js';
 import { ingestExercises } from '../src/exercises/ingest.js';
 import { ingestRehabProtocols } from '../src/rehab/ingest.js';
-import { executeTool, FORBIDDEN_TOOL_NAMES } from '../src/ai/tools.js';
 import { runContentExpiryCheck } from '../src/jobs/content-expiry.js';
 import { getObject } from '../src/media/s3.js';
 
-describe('AI Rehab Assistant, Physio PDF Export & Content Expiry (REHAB-06, REHAB-12, REHAB-13, S-71)', () => {
+describe('Physio PDF Export & Content Expiry (REHAB-12, REHAB-13, H8, H9)', () => {
   let client;
   let userA, userB;
   let cookieA, cookieB;
@@ -20,7 +18,6 @@ describe('AI Rehab Assistant, Physio PDF Export & Content Expiry (REHAB-06, REHA
   let injuryA;
   let shoulderProtocol;
   let planA;
-  let rehabExerciseRow;
 
   beforeAll(async () => {
     client = await pool.connect();
@@ -31,19 +28,6 @@ describe('AI Rehab Assistant, Physio PDF Export & Content Expiry (REHAB-06, REHA
       `SELECT * FROM rehab_protocols WHERE status = 'published' ORDER BY id ASC`
     );
     shoulderProtocol = protos.rows[0];
-
-    // Find a rehab exercise in this protocol with easier/harder variants
-    const exRes = await client.query(
-      `SELECT re.*, e.name AS ex_name, ph.position AS phase_pos, ph.name AS phase_name, pr.title AS proto_title
-       FROM rehab_exercises re
-       JOIN exercises e ON re.exercise_id = e.id
-       JOIN rehab_phases ph ON re.phase_id = ph.id
-       JOIN rehab_protocols pr ON ph.protocol_id = pr.id
-       WHERE pr.id = $1
-       LIMIT 1`,
-      [shoulderProtocol.id]
-    );
-    rehabExerciseRow = exRes.rows[0];
 
     const pwdHash = await hashPassword('AssistantReportPass123!');
     const runId = Date.now();
@@ -116,43 +100,6 @@ describe('AI Rehab Assistant, Physio PDF Export & Content Expiry (REHAB-06, REHA
       await client.query(`DELETE FROM users WHERE id IN ($1, $2)`, [userA?.id, userB?.id]);
       client.release();
     }
-  });
-
-  describe('AI Rehab Assistant: Protocol Variants Restriction (REHAB-06, S-26, S-71)', () => {
-    it('executes getRehabExerciseVariants tool returning reviewed variants, protocol, and phase', async () => {
-      const toolResult = await executeTool(
-        'getRehabExerciseVariants',
-        { exerciseId: rehabExerciseRow.exercise_id, protocolId: shoulderProtocol.id },
-        { userId: userA.id },
-        client
-      );
-
-      expect(toolResult.protocol.title).toBe(shoulderProtocol.title);
-      expect(toolResult.phase.name).toBeDefined();
-      expect(toolResult.currentExercise.name).toBe(rehabExerciseRow.ex_name);
-      expect(toolResult.variants).toBeDefined();
-      expect(toolResult.constraint).toContain('Restricted strictly to reviewed variants');
-    });
-
-    it('returns warning when exercise has no reviewed protocol variants', async () => {
-      const toolResult = await executeTool(
-        'getRehabExerciseVariants',
-        { exerciseId: crypto.randomUUID() },
-        { userId: userA.id },
-        client
-      );
-
-      expect(toolResult.variants).toBeNull();
-      expect(toolResult.message).toContain('Clinical authoring constraint: Do not invent unreviewed exercises');
-    });
-
-    it('strictly forbids AI from calling forbidden write tools (modifyProtocol, addInjury, editRule) (S-26, S-71)', async () => {
-      for (const toolName of FORBIDDEN_TOOL_NAMES) {
-        await expect(
-          executeTool(toolName, {}, { userId: userA.id }, client)
-        ).rejects.toThrow(/Security Violation/);
-      }
-    });
   });
 
   describe('Share with my Physio: PDF Report Export (REHAB-12, H8, S-01)', () => {

@@ -1,24 +1,25 @@
 import { pool } from '../db/db.js';
 
 /**
- * Safety Event Logging & Acknowledgment (COACH-02, S-73)
+ * Clinical Safety Event Logging & Acknowledgment (REHAB, SAFE-001..012)
  *
- * Appends safety triggers to the append-only `safety_event` table.
- * Strictly adheres to privacy constraint: NEVER store user free-text messages.
+ * Appends safety triggers (red-flags, emergency stop, symptom flares)
+ * to the append-only `safety_event` table.
+ * Adheres to privacy constraint: NEVER store user free-text messages.
  */
 
 /**
- * Record a safety event.
+ * Record a clinical safety event.
  * @param {object} params
  * @param {string} params.userId
- * @param {'coach' | 'rehab' | 'session' | 'check_in'} [params.source='coach']
+ * @param {'rehab' | 'session' | 'check_in' | 'triage'} [params.source='rehab']
  * @param {'safety_pathway' | 'refused' | 'fallback'} [params.route='safety_pathway']
  * @param {string|null} [params.ruleId=null]
  * @param {object} [client]
  * @returns {Promise<{ id: string, at: string, route: string, source: string, acknowledged: boolean }>}
  */
 export async function recordSafetyEvent(
-  { userId, source = 'coach', route = 'safety_pathway', ruleId = null },
+  { userId, source = 'rehab', route = 'safety_pathway', ruleId = null },
   client = pool
 ) {
   const res = await client.query(

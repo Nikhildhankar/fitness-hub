@@ -4,7 +4,7 @@ import {
   recordSafetyEvent,
   acknowledgeSafetyEvent,
   getUnacknowledgedSafetyEvents
-} from '../src/ai/safety.js';
+} from '../src/safety/safety-events.js';
 
 describe('Safety Event Logging & Acknowledgment API (COACH-02, S-73)', () => {
   let testUserId;
