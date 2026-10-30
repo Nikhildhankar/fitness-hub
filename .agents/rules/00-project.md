@@ -13,11 +13,11 @@
 - Dates are stored in UTC (`timestamptz`) with the user's IANA time zone kept in the profile. Week start is a user setting.
 - IDs are UUID (v7 for client-generated ids).
 - Errors use the single error format in `api/openapi.yaml` (`code`, `message`, `requestId`, optional `details`). Never return stack traces.
-- Logging uses the allowlist logger only. Never log request bodies, tokens, emails, injuries, symptoms, photos, DOB or AI prompts.
+- Logging uses the allowlist logger only. Never log request bodies, tokens, emails, injuries, symptoms, photos, or DOB.
 
 ## Testing
 - Vitest for unit tests, Supertest for API tests, Playwright for end-to-end and accessibility checks.
-- Required tests: rules engine fixtures and property tests; an IDOR test per id-bearing endpoint; auth abuse tests; offline sync chaos test; safety evaluation and prompt-injection suites; OpenAPI contract tests.
+- Required tests: rules engine fixtures and property tests; an IDOR test per id-bearing endpoint; auth abuse tests; offline sync chaos test; deterministic safety evaluation suites; OpenAPI contract tests.
 - A failing safety or authorisation test blocks the task. Do not skip or loosen tests to pass.
 
 ## UI

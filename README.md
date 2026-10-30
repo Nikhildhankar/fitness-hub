@@ -1,6 +1,6 @@
 # Fitness Hub: build spec pack for Google Antigravity
 
-A free fitness website (PWA) that is injury-aware: injury log, skip/modify engine, phased physio rehab and stretching, AI coach, weekly weight and photo check-ins. No nutrition.
+A free fitness website (PWA) that is injury-aware: deterministic injury log, skip/modify engine, phased physio rehab and stretching, fast offline session tracking, and private weekly weight and photo check-ins. No AI/LLM components. No nutrition.
 
 ## What is in here
 | Path | Purpose |
@@ -29,5 +29,5 @@ Then repeat for M1, M2 and so on.
 
 ## Must know before shipping
 - A licensed physiotherapist must author and review all injury rules, rehab protocols and red-flag text. The agent builds the engine only.
-- Legal items (India DPDP Act 2023, medical-device status, cross-border LLM processing, health wording) need counsel.
+- Legal items (India DPDP Act 2023, medical-device status, health data privacy and wording) need counsel.
 - `schema.sql` and `openapi.yaml` were syntax-validated only. Run them against a real Postgres 16 in M0/M1.

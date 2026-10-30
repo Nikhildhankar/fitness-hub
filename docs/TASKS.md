@@ -97,39 +97,22 @@ Stack decisions (fixed): PostgreSQL 16, `node-pg-migrate` + Kysely, Zod, Vitest,
 
 ---
 
-## R2: Injury-aware AI Coach
+## R2: Rehab and Recovery
 
-### M11 AI service foundation (4-5 days)
-- T11.1 Provider-agnostic client, structured output, timeouts, tool allowlist, read-only DB role. Spec: C1, C5, S-26, S-70 to S-75.
-- T11.2 Safety router (deterministic first, model second) with static reviewed texts from content. Spec: C2, PRD 5.6.
-- T11.3 Context assembler with consent switches and redaction; Coach Context page API. Spec: C3, C8, S-74.
-- T11.4 Quotas and global budget guard. Spec: C6, S-45.
-- **Exit:** tool-permission tests prove no writes; injection suite starts at 20 cases and passes.
+### M11 Content tooling & Physio Review Workflow
+- T11.1 Admin tools for rules, protocols, reviewers; draft, review, publish workflow; immutable versions; instant unpublish. Spec: SAFETY_RULES 7, SECURITY 12.
+- T11.2 Import validators for the protocol template. Spec: SAFETY_RULES 3.
 
-### M12 Coach features (5-6 days)
-- T12.1 Plan proposal pipeline with draft table and user accept/reject; output validation against the rules engine. Spec: C1, I5.
-- T12.2 Explanations, weekly review, readiness check, overload suggestions, rescheduler. Spec: C4, C7, C10, C11.
-- T12.3 Out-of-scope policy and eval harness in CI. Spec: C9, C12.
-- T12.4 "Is it working?" summary endpoint and page (numbers only). Spec: P5.
-- **Exit (R2 gate):** eval set at 100+ cases, 100% must-block pass; 500 generated plans with zero blocked exercises.
+### M12 Rehab engine & Return-to-Sport Ladder
+- T12.1 Rehab plan state machine per PRD 5.2; criteria evaluators; step-back logic. Spec: I6, I7.
+- T12.2 Today's rehab, logging, pain before/after, stretching and mobility, prehab block insertion into sessions. Spec: I8, I9, H11.
+- T12.3 Flare-up flow and trigger recording. Spec: I10.
+- T12.4 Clinician-entered protocols and return ladder. Spec: H7, H10.
 
-## R3: Rehab and Recovery
-
-### M13 Content tooling (1 week, runs in parallel from week 1)
-- T13.1 Admin tools for rules, protocols, reviewers; draft, review, publish workflow; immutable versions; instant unpublish. Spec: SAFETY_RULES 7, SECURITY 12.
-- T13.2 Import validators for the protocol template. Spec: SAFETY_RULES 3.
-
-### M14 Rehab engine (1-2 weeks)
-- T14.1 Rehab plan state machine per PRD 5.2; criteria evaluators; step-back logic. Spec: I6, I7.
-- T14.2 Today's rehab, logging, pain before/after, stretching and mobility, prehab block insertion into sessions. Spec: I8, I9, H11.
-- T14.3 Flare-up flow and trigger recording. Spec: I10.
-- T14.4 Clinician-entered protocols and return ladder. Spec: H7, H10.
-
-### M15 AI rehab assistant, reports, release (1-2 weeks)
-- T15.1 Assistant restricted to protocol variants; rehab eval cases at 100% must-block. Spec: I11.
-- T15.2 Symptom log, pain check-in, share-with-physio PDF with expiring link. Spec: H4, H5, H8.
-- T15.3 Pen test, legal review items, content expiry job. Spec: H9, SECURITY 13.
-- **Exit (R3 gate):** every published protocol has reviewer, source, date; red-flag pathways reviewed; PRD R3 gate metrics met.
+### M13 Reports & Clinician PDF Export
+- T13.1 Deterministic symptom log, pain check-in, share-with-physio PDF with expiring link and tamper-evident signatures. Spec: H4, H5, H8.
+- T13.2 Security audit, legal review items, 24-month content expiry automated job. Spec: H9, SECURITY 13.
+- **Exit (R2 gate):** Every published protocol has named reviewer, credential, source, date; red-flag pathways verified; PRD R2 gate metrics met.
 
 ---
 

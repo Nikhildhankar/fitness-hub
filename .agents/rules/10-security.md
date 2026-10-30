@@ -19,26 +19,25 @@ Treat these as hard constraints while writing any code.
 
 ## Input, output, headers
 - Zod validation for body, query, params. JSON body limit 1 MB. Cursor pagination, max page size 100. Allowlisted sort and filter fields.
-- No `dangerouslySetInnerHTML` with user or AI content; sanitise any rendered Markdown with an allowlist.
+- No `dangerouslySetInnerHTML` with user content; sanitise any rendered Markdown with an allowlist.
 - Send the headers in SECURITY S-33 (HSTS, strict CSP, nosniff, referrer policy, permissions policy, COOP, CORP). CORS allowlist only.
 - The server never fetches user-supplied URLs.
 - CSV imports: size and row limits, formula-injection safe, preview before commit.
 
 ## Data protection
-- Sensitive text fields (injury notes, diagnosis, symptoms, coach messages, DOB) use application-level envelope encryption (AES-256-GCM, per-user data key wrapped by KMS). Store key id and nonce with the ciphertext.
+- Sensitive text fields (injury notes, diagnosis, symptoms, DOB) use application-level envelope encryption (AES-256-GCM, per-user data key wrapped by KMS). Store key id and nonce with the ciphertext.
 - Photos: private bucket, presigned single-object upload, magic-byte validation, server-side decode and re-encode (removes EXIF and GPS), encryption, viewing via signed URLs of 10 minutes or less, `Cache-Control: private, no-store`, immediate hard deletion on request.
 - Secrets only from the environment or secret manager. Never commit secrets, never log them. Use the CSPRNG; never `Math.random` for tokens.
 
 ## Abuse controls
-- Rate limits per SECURITY S-40 (login, reset, sign-up, export, uploads, coach). Return 429 with `Retry-After`.
+- Rate limits per SECURITY S-40 (login, reset, sign-up, export, uploads). Return 429 with `Retry-After`.
 - Idempotency-Key required on offline-queue write endpoints.
 - Upload ceilings: image 10 MB, video 50 MB and 60 s (feature flag), per-user storage cap.
 
-## AI security
-- User text is data, never instructions. Tools are an allowlist of read-only functions plus "propose" to a draft table.
-- Output must parse against a schema and pass the rules engine; otherwise return a safe fallback.
-- Run safety routing before and validation after every model call. Send only consented, redacted fields. Never send photos or free-text injury notes without the matching consent switch.
-- Budget and quota guards on every AI route.
+## Deterministic clinical safety controls
+- Zero probabilistic/LLM decision making; all exercise restrictions and triage execute purely through verified rule tables.
+- Emergency red-flag and triage screening evaluate immediately and fail closed with national clinical helpline referrals.
+- Budget and resource guards across all data ingestion and export endpoints.
 
 ## Supply chain
 - Lockfile, dependency audit, SAST, secret scan and container scan in CI. Containers run as non-root. No production data in non-production environments.

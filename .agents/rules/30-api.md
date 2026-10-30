@@ -10,7 +10,7 @@
 - Never add an endpoint or field without updating `api/openapi.yaml` first; run `pnpm contract` before finishing.
 
 ## Consent gates (return 403 `consent_required` with the consent type)
-photos, health_data (injuries, symptoms, health profile), ai_coach (coach routes), ai_context sources (per source), reminders, media_upload.
+photos, health_data (injuries, symptoms, health profile), reminders, media_upload.
 
 ## Database
 - Source of truth `db/schema.sql`; changes go through new migrations, never edits to applied ones.
