@@ -2,14 +2,24 @@ import nodemailer from 'nodemailer';
 import { config } from '../config/env.js';
 import { logger } from '../logger/logger.js';
 
-export const transporter = nodemailer.createTransport({
+const transportOptions = {
   host: config.SMTP_HOST,
   port: config.SMTP_PORT,
-  secure: false,
-  ignoreTLS: true,
-  connectionTimeout: 1000,
-  greetingTimeout: 1000
-});
+  secure: config.SMTP_SECURE,
+  connectionTimeout: 5000,
+  greetingTimeout: 5000
+};
+
+if (config.SMTP_USER && config.SMTP_PASS) {
+  transportOptions.auth = {
+    user: config.SMTP_USER,
+    pass: config.SMTP_PASS
+  };
+} else {
+  transportOptions.ignoreTLS = true;
+}
+
+export const transporter = nodemailer.createTransport(transportOptions);
 
 /**
  * Sends account verification email.

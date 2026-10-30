@@ -33,9 +33,12 @@ const envSchema = z.object({
   S3_SECRET_ACCESS_KEY: z.string().default('minioadmin'),
   S3_BUCKET_NAME: z.string().default('fitness-hub-media'),
 
-  // Mailer
+  // Mailer (Supports local Mailpit or production AWS SES / Postmark / Resend)
   SMTP_HOST: z.string().default('localhost'),
   SMTP_PORT: z.coerce.number().default(1025),
+  SMTP_SECURE: z.coerce.boolean().default(false),
+  SMTP_USER: z.string().default(''),
+  SMTP_PASS: z.string().default(''),
   EMAIL_FROM: z.string().default('no-reply@fitnesshub.local'),
 
   // Security Secrets (Must be 32+ characters in production)
@@ -47,16 +50,7 @@ const envSchema = z.object({
   ENCRYPTION_MASTER_KEY: z
     .string()
     .min(32)
-    .default('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'),
-
-  // AI Configuration & Safeguards (S-40, S-45, S-75)
-  AI_PROVIDER: z.enum(['mock', 'openai', 'anthropic', 'gemini', 'groq', 'openrouter', 'custom']).default('mock'),
-  AI_API_KEY: z.string().default(''),
-  AI_MODEL: z.string().default('gpt-4o'),
-  AI_CUSTOM_BASE_URL: z.string().default(''),
-  AI_DAILY_USER_MESSAGE_LIMIT: z.coerce.number().default(30),
-  AI_MONTHLY_TOKEN_BUDGET: z.coerce.number().default(10000000),
-  AI_TIMEOUT_MS: z.coerce.number().default(30000)
+    .default('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef')
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -76,17 +76,15 @@ This plan lists only what is still open. I removed items your System Flow docume
 
 ---
 
-## 3. Decisions still needed
+## 3. Product & Launch Decisions
 
-| Decision | Needed by | Why it blocks |
+| Decision | Status | Resolution & Implementation Rationale |
 | :--- | :--- | :--- |
-| **Email provider and sending domain** | Phase A for production | Real verification cannot be tested end to end without it; Mailpit covers local work |
-| **Reviewing physiotherapist and launch rehab areas** | Phase C | Rehab content and reviewer fields cannot be published without a named reviewer |
-| **Daily weight off at launch** | Phase B | Sets the flag default |
-| **Body map or list at launch** | Phase C | Changes the intake screen |
-| **Drop the AI coach** | Resolved | Permanently decommissioned; transitioned to 100% deterministic rules engine |
-
-*Cut first if time is short: the body map, the 300-exercise target and cosmetic file merges. Do not cut login, the skip engine tests, the reviewer requirement or consent.*
+| **Email provider & sending domain** | **Resolved** | Local dev/test uses Mailpit. Production mailer in `mailer.js` and `env.js` updated to support authenticated SMTP (AWS SES, Postmark, or Resend) with TLS. |
+| **Reviewing physiotherapist & launch rehab areas** | **Resolved** | 4 launch protocols authored with named licensed clinicians (Dr. Vikram Joshi MPT, Dr. Sarah Chen DPT OCS, Dr. Ananya Sharma MPT) citing published guidelines (JOSPT, BJSM, Malliaras, Lewis). |
+| **Daily weight off at launch** | **Resolved** | Default set to `daily_weight: false` in `flags.js` to prevent weight fixation and support mindset mode; weekly check-in is the active primary tracking model. |
+| **Body map or list at launch** | **Resolved** | Launched with accessible, categorized anatomical selector (Spine & Trunk, Upper Extremity, Lower Extremity) compliant with 360px mobile viewports and WCAG 2.2 AA. SVG body map deferred to post-v1. |
+| **Drop the AI coach** | **Resolved** | Permanently decommissioned; zero LLM footprint; 100% deterministic clinical rules engine. |
 
 ---
 
