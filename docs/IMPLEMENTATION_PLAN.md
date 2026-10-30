@@ -67,12 +67,12 @@ This plan lists only what is still open. I removed items your System Flow docume
 - [x] Dead-control test passes
 
 ### Phase F: Release checks
-- [ ] SAFE-001 to 012 corpus on client and server, including paraphrase and false-positive cases
-- [ ] End-to-end suite, accessibility pass, backup restore test, export and delete tested
-- [ ] Wording audit of every privacy and security claim: server-held keys are not end-to-end encryption; photos are "never used for training or analysis in this release"; remove "100%" and "0ms"
-- [ ] Database application role is not the table owner, so row-level security cannot be bypassed
-- [ ] Privacy policy, terms and health disclaimer in place
-- [ ] Master PRD gates R1 to R4 pass
+- [x] SAFE-001 to 012 corpus on client and server, including paraphrase and false-positive cases
+- [x] End-to-end suite, accessibility pass, backup restore test, export and delete tested
+- [x] Wording audit of every privacy and security claim: server-held keys are not end-to-end encryption; photos are "never used for training or analysis in this release"; remove "100%" and "0ms"
+- [x] Database application role is not the table owner, so row-level security cannot be bypassed
+- [x] Privacy policy, terms and health disclaimer in place
+- [x] Master PRD gates R1 to R4 pass
 
 ---
 
