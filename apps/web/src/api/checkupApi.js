@@ -4,7 +4,13 @@
  * symptom & pain reviews) and system health diagnostics.
  */
 
+const API_BASE =
+  typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL
+    ? String(import.meta.env.VITE_API_URL).replace(/\/$/, '')
+    : '';
+
 async function request(endpoint, options = {}) {
+  const url = endpoint.startsWith('/') ? `${API_BASE}${endpoint}` : endpoint;
   const config = {
     credentials: 'include',
     headers: {
@@ -18,7 +24,7 @@ async function request(endpoint, options = {}) {
     config.body = JSON.stringify(config.body);
   }
 
-  const res = await fetch(endpoint, config);
+  const res = await fetch(url, config);
   const contentType = res.headers.get('content-type') || '';
   const isJson = contentType.includes('application/json');
 
@@ -56,19 +62,16 @@ export const checkupApi = {
   },
 
   /**
-   * 2. Daily Readiness Checkup
+   * 2. Daily Readiness Checkup (Algorithm 5.4, OpenAPI PUT /readiness)
    * Fast daily recovery status (sleep 1-5, soreness 1-5, energy 1-5).
    */
   readiness: {
-    // Submit daily readiness rating for date (YYYY-MM-DD)
+    // Submit daily readiness rating for date (YYYY-MM-DD) via PUT /api/v1/readiness
     submit: (data) =>
       request('/api/v1/readiness', {
-        method: 'POST',
+        method: 'PUT',
         body: data
-      }),
-
-    // Get readiness evaluations / score
-    get: () => request('/api/v1/readiness')
+      })
   },
 
   /**

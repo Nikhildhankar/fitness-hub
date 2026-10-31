@@ -35,7 +35,7 @@ describe('API Clients (privateApi & checkupApi)', () => {
       expect(result.success).toBe(true);
     });
 
-    it('submits daily readiness checkup', async () => {
+    it('submits daily readiness checkup via PUT per OpenAPI contract', async () => {
       const mockFetch = vi.fn().mockResolvedValue({
         ok: true,
         headers: new Headers({ 'content-type': 'application/json' }),
@@ -49,7 +49,7 @@ describe('API Clients (privateApi & checkupApi)', () => {
       expect(mockFetch).toHaveBeenCalledWith(
         '/api/v1/readiness',
         expect.objectContaining({
-          method: 'POST',
+          method: 'PUT',
           body: JSON.stringify(payload)
         })
       );

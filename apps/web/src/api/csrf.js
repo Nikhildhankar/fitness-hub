@@ -56,7 +56,8 @@ export function setupFetchCsrfInterceptor() {
 
     if (isStateChanging) {
       let token = getCsrfToken();
-      if (!token && typeof resource === 'string' && !resource.includes('/api/v1/auth/csrf')) {
+      const resourceUrl = typeof resource === 'string' ? resource : resource?.url || '';
+      if (!token && !resourceUrl.includes('/api/v1/auth/csrf')) {
         token = await ensureCsrfToken();
       }
 

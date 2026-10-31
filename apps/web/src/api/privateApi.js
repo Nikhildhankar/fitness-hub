@@ -4,7 +4,13 @@
  * Automatically relies on standard fetch with credentials and CSRF interceptor.
  */
 
+const API_BASE =
+  typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL
+    ? String(import.meta.env.VITE_API_URL).replace(/\/$/, '')
+    : '';
+
 async function request(endpoint, options = {}) {
+  const url = endpoint.startsWith('/') ? `${API_BASE}${endpoint}` : endpoint;
   const config = {
     credentials: 'include',
     headers: {
@@ -18,7 +24,7 @@ async function request(endpoint, options = {}) {
     config.body = JSON.stringify(config.body);
   }
 
-  const res = await fetch(endpoint, config);
+  const res = await fetch(url, config);
   const contentType = res.headers.get('content-type') || '';
   const isJson = contentType.includes('application/json');
 

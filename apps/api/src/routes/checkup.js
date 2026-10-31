@@ -20,11 +20,13 @@ checkupRouter.get('/healthz', (_req, res) => {
  */
 checkupRouter.get('/readyz', async (_req, res) => {
   let dbStatus = 'ok';
+  let client;
   try {
-    const client = await pool.connect();
-    client.release();
+    client = await pool.connect();
   } catch {
     dbStatus = 'degraded';
+  } finally {
+    if (client) client.release();
   }
 
   res.status(200).json({
@@ -44,15 +46,17 @@ checkupRouter.get('/readyz', async (_req, res) => {
 const handleSystemCheckup = async (_req, res) => {
   let dbConnected = true;
   let dbLatencyMs = null;
+  let client;
 
   try {
     const start = Date.now();
-    const client = await pool.connect();
+    client = await pool.connect();
     await client.query('SELECT 1');
-    client.release();
     dbLatencyMs = Date.now() - start;
   } catch {
     dbConnected = false;
+  } finally {
+    if (client) client.release();
   }
 
   const memory = process.memoryUsage();
