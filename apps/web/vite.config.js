@@ -12,7 +12,7 @@ export default defineConfig({
       manifest: {
         name: 'Fitness Hub',
         short_name: 'FitnessHub',
-        description: 'Injury-aware training, reviewed physio rehab, and validated AI coaching.',
+        description: 'Injury-aware training, reviewed physio rehab, and deterministic safety rules.',
         theme_color: '#1a1a2e',
         background_color: '#1a1a2e',
         display: 'standalone',
