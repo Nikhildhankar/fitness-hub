@@ -48,9 +48,20 @@ export function Reveal({ as: Tag = 'div', className = '', children, ...rest }) {
         el.classList.add('is-in');
         io.disconnect();
       }
-    }, { threshold: 0.15 });
+    }, { threshold: 0.05 });
     io.observe(el);
-    return () => io.disconnect();
+
+    // Safety fallback: guarantee content appears even if observer is delayed or skipped
+    const timeout = setTimeout(() => {
+      if (el && !el.classList.contains('is-in')) {
+        el.classList.add('is-in');
+      }
+    }, 1000);
+
+    return () => {
+      io.disconnect();
+      clearTimeout(timeout);
+    };
   }, []);
 
   return <Tag ref={ref} className={`fh-reveal ${className}`} {...rest}>{children}</Tag>;
