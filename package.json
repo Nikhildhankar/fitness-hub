@@ -7,6 +7,8 @@
     "dev": "concurrently -n \"api,web\" -c \"blue,magenta\" \"pnpm --filter api dev\" \"pnpm --filter web dev\"",
     "dev:api": "pnpm --filter api dev",
     "dev:web": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "start": "node apps/api/src/server.js",
     "test": "vitest run --testTimeout 15000",
     "lint": "eslint .",
     "format": "prettier --write .",

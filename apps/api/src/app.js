@@ -1,37 +1,24 @@
+
+
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { config } from './config/env.js';
 import { httpLogger } from './logger/logger.js';
-import healthRouter from './routes/health.js';
+import { checkupRouter } from './routes/checkup.js';
 import { authRouter } from './routes/auth.js';
 import { sessionRouter } from './routes/session.js';
 import { totpRouter } from './routes/totp.js';
 import { consentsRouter } from './routes/consents.js';
-import exercisesRouter from './routes/exercises.js';
-import mediaRouter from './routes/media.js';
-import customExercisesRouter from './routes/custom-exercises.js';
-import injuriesRouter from './routes/injuries.js';
-import healthProfileRouter from './routes/health-profile.js';
-import plansRouter from './routes/plans.js';
-import programsRouter from './routes/programs.js';
-import userProgramsRouter from './routes/user-programs.js';
-import sessionsRouter from './routes/sessions.js';
-import recordsRouter from './routes/records.js';
-import meRouter from './routes/me.js';
-import onboardingRouter from './routes/onboarding.js';
-import checkInsRouter from './routes/check-ins.js';
-import photosRouter from './routes/photos.js';
-import accountRouter from './routes/account.js';
-import remindersRouter from './routes/reminders.js';
-import importsRouter from './routes/imports.js';
-import adminRehabRouter from './routes/admin-rehab.js';
-import rehabRouter from './routes/rehab.js';
-import returnStagesRouter from './routes/return-stages.js';
-import reportsRouter from './routes/reports.js';
+import { privateApiRouter } from './routes/privateApi.js';
 import { authenticate } from './middleware/auth.js';
 import { csrfProtection } from './middleware/csrf.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export const app = express();
 
@@ -63,7 +50,6 @@ app.use(
   })
 );
 
-
 // CORS configuration
 app.use(
   cors({
@@ -83,90 +69,34 @@ app.use(httpLogger);
 app.use(authenticate);
 app.use(csrfProtection);
 
-// Health check routes
-app.use(healthRouter);
+// 1. System Health & Diagnostics Checkup routes (/healthz, /readyz, /checkup)
+app.use(checkupRouter);
 
-// Authentication & Session routes
+// 2. Authentication & Session routes
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/session', sessionRouter);
 app.use('/api/v1/totp', totpRouter);
 app.use('/api/v1/consents', consentsRouter);
-app.use('/api/v1/exercises', exercisesRouter);
-app.use('/api/v1/media', mediaRouter);
-app.use('/api/v1/custom-exercises', customExercisesRouter);
-app.use('/api/v1/injuries', injuriesRouter);
-app.use('/api/v1/health-profile', healthProfileRouter);
-app.use('/api/v1/plans', plansRouter);
-app.use('/api/v1/programs', programsRouter);
-app.use('/api/v1/user-programs', userProgramsRouter);
-app.use('/api/v1/sessions', sessionsRouter);
-app.use('/api/v1/records', recordsRouter);
-app.use('/api/v1/me/onboarding', onboardingRouter);
-app.use('/me/onboarding', onboardingRouter);
-app.use('/api/v1/me', meRouter);
-app.use('/me', meRouter);
-app.use('/api/v1/checkins', checkInsRouter);
-app.use('/checkins', checkInsRouter);
-app.use('/api/v1/check-ins', checkInsRouter);
-app.use('/check-ins', checkInsRouter);
-app.use('/api/v1/readiness', (req, res, next) => {
-  req.url = '/readiness';
-  checkInsRouter(req, res, next);
-});
-app.use('/readiness', (req, res, next) => {
-  req.url = '/readiness';
-  checkInsRouter(req, res, next);
-});
-app.use('/api/v1/progress/summary', (req, res, next) => {
-  req.url = '/progress/summary';
-  checkInsRouter(req, res, next);
-});
-app.use('/progress/summary', (req, res, next) => {
-  req.url = '/progress/summary';
-  checkInsRouter(req, res, next);
-});
-app.use('/api/v1/photos', photosRouter);
-app.use('/photos', photosRouter);
-app.use('/api/v1/compare', (req, res, next) => {
-  req.url = '/compare';
-  photosRouter(req, res, next);
-});
-app.use('/compare', (req, res, next) => {
-  req.url = '/compare';
-  photosRouter(req, res, next);
-});
 
-// Account export, deletion, and jobs
-app.use('/api/v1/me', accountRouter);
-app.use('/me', accountRouter);
-app.use('/api/v1/jobs', accountRouter);
-app.use('/jobs', accountRouter);
+// 3. User & Private API Feature routes (Workouts, Injuries, Check-Ins, Rehab, Photos, Settings)
+app.use(privateApiRouter);
 
-// Reminders
-app.use('/api/v1/reminders', remindersRouter);
-app.use('/reminders', remindersRouter);
-
-// Workout CSV import
-app.use('/api/v1/imports', importsRouter);
-app.use('/imports', importsRouter);
-
-// Clinical rehab protocols and reviewers admin tooling
-app.use('/api/v1/admin', adminRehabRouter);
-app.use('/admin', adminRehabRouter);
-
-// User rehab engine, programs catalog, and logging
-app.use('/api/v1/rehab', rehabRouter);
-app.use('/rehab', rehabRouter);
-
-// Return-to-training ladder stages
-app.use('/api/v1/return-stages', returnStagesRouter);
-app.use('/return-stages', returnStagesRouter);
-
-// Clinical reports & safety acknowledgement
-app.use('/api/v1/reports', reportsRouter);
-app.use('/reports', reportsRouter);
-app.use('/api/v1/safety', reportsRouter);
-app.use('/safety', reportsRouter);
+// 4. Serve frontend static assets in production if built (e.g. single-container full-stack deployment)
+const webDistPath = path.resolve(__dirname, '../../web/dist');
+if (config.NODE_ENV === 'production' && fs.existsSync(webDistPath)) {
+  app.use(express.static(webDistPath));
+  app.get('*', (req, res, next) => {
+    if (
+      req.path.startsWith('/api') ||
+      req.path === '/healthz' ||
+      req.path === '/readyz' ||
+      req.path === '/checkup'
+    ) {
+      return next();
+    }
+    res.sendFile(path.join(webDistPath, 'index.html'));
+  });
+}
 
 // 404 handler returning standard error format
 app.use((_req, res) => {
