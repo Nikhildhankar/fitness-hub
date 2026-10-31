@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useRouter } from '../../router/Router.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { PainButtonModal } from '../PainButtonModal.jsx';
 
 export default function AppShell({ children, pageTitle, primaryAction }) {
   const { currentPath, navigate } = useRouter();
@@ -150,12 +149,6 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
           {/* Header Actions */}
           <div className="flex items-center space-x-3">
             {primaryAction}
-
-            {/* Always-Visible Pain Button (PRD Section 3) */}
-            <PainButtonModal
-              onEmergencyPause={() => console.log('Session paused for emergency pain triage')}
-              onSubmitReport={(r) => console.log('Safety report recorded:', r)}
-            />
 
             {/* Profile Dropdown for mobile or quick actions */}
             <div className="relative">

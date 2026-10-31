@@ -9,7 +9,6 @@ import { PlateCalculator } from '../PlateCalculator.jsx';
 import { Stagger } from '../../lib/animations.jsx';
 
 export default function TodayWorkoutView({
-  onOpenPainModal,
   onOpenFlareUpModal,
   onOpenRehabLogger,
   onUpdateInjury,
@@ -551,17 +550,6 @@ export default function TodayWorkoutView({
           </div>
         </div>
       )}
-
-      {/* Floating Burnt Orange ! Pain Button (Page 5) */}
-      <div className="fixed bottom-24 right-5 sm:right-8 z-40">
-        <button
-          onClick={onOpenPainModal}
-          className="flex items-center space-x-2 px-5 py-3 rounded-full bg-[#D95338] hover:bg-[#C2432B] text-white font-extrabold text-sm shadow-xl shadow-[#D95338]/30 transition transform hover:scale-105"
-        >
-          <span className="text-base">!</span>
-          <span>Pain</span>
-        </button>
-      </div>
     </div>
   );
 }

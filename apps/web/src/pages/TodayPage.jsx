@@ -14,10 +14,6 @@ export default function TodayPage({
   return (
     <div className="space-y-6">
       <TodayWorkoutView
-        onOpenPainModal={() => {
-          const btn = document.getElementById('pain-button-trigger');
-          if (btn) btn.click();
-        }}
         onOpenFlareUpModal={onOpenFlareUp}
         onOpenRehabLogger={onOpenRehabLogger}
         onUpdateInjury={onUpdateInjury}
