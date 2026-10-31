@@ -54,7 +54,10 @@ export function RestTimer({
         <div className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
           Rest Interval
         </div>
-        <div className="text-4xl font-mono font-extrabold text-stone-900 my-2 tracking-tight" data-testid="timer-display">
+        <div
+          className={`text-4xl font-mono font-extrabold text-stone-900 my-2 tracking-tight ${secondsLeft === 0 ? 'fh-soft-pulse text-[#D95338]' : ''}`}
+          data-testid="timer-display"
+        >
           {formatTime(secondsLeft)}
         </div>
       </div>
@@ -63,7 +66,7 @@ export function RestTimer({
         <button
           type="button"
           onClick={() => adjustTime(-30)}
-          className="px-3 py-1.5 text-xs bg-stone-100 hover:bg-stone-200 active:bg-stone-300 rounded-xl text-stone-800 font-bold transition"
+          className="fh-press px-3 py-1.5 text-xs bg-stone-100 hover:bg-stone-200 active:bg-stone-300 rounded-xl text-stone-800 font-bold transition"
           aria-label="Subtract 30 seconds"
         >
           −30s
@@ -71,7 +74,7 @@ export function RestTimer({
         <button
           type="button"
           onClick={() => setIsRunning(!isRunning)}
-          className={`px-5 py-2 text-xs sm:text-sm font-extrabold rounded-xl transition shadow-sm ${
+          className={`fh-press px-5 py-2 text-xs sm:text-sm font-extrabold rounded-xl transition shadow-sm ${
             isRunning
               ? 'bg-amber-600 hover:bg-amber-700 text-white'
               : 'bg-stone-900 hover:bg-stone-800 text-white'
@@ -82,7 +85,7 @@ export function RestTimer({
         <button
           type="button"
           onClick={() => adjustTime(30)}
-          className="px-3 py-1.5 text-xs bg-stone-100 hover:bg-stone-200 active:bg-stone-300 rounded-xl text-stone-800 font-bold transition"
+          className="fh-press px-3 py-1.5 text-xs bg-stone-100 hover:bg-stone-200 active:bg-stone-300 rounded-xl text-stone-800 font-bold transition"
           aria-label="Add 30 seconds"
         >
           +30s
@@ -96,7 +99,7 @@ export function RestTimer({
             key={presetSecs}
             type="button"
             onClick={() => setPreset(presetSecs)}
-            className="px-2.5 py-1 text-xs bg-stone-50 hover:bg-stone-200 border border-stone-200 rounded-lg text-stone-700 font-mono font-bold transition"
+            className="fh-press px-2.5 py-1 text-xs bg-stone-50 hover:bg-stone-200 border border-stone-200 rounded-lg text-stone-700 font-mono font-bold transition"
           >
             {presetSecs}s
           </button>

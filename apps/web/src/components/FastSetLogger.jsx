@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useReplayClass } from '../lib/animations.jsx';
 
 /**
  * Fast set logger enabling rapid < 8s set entry, numeric stepper controls,
@@ -14,6 +15,8 @@ export function FastSetLogger({
   const [reps, setReps] = useState(previousSet?.reps ?? 8);
   const [rpe, setRpe] = useState(previousSet?.rpe ?? 8);
   const [isWarmup, setIsWarmup] = useState(false);
+  const [logCount, setLogCount] = useState(0);
+  const checkPopRef = useReplayClass(logCount > 0 ? logCount : null, 'fh-check-pop');
 
   useEffect(() => {
     if (previousSet) {
@@ -31,6 +34,7 @@ export function FastSetLogger({
 
   const handleLog = () => {
     if (disabled || !onLogSet) return;
+    setLogCount((c) => c + 1);
     onLogSet({
       weightKg: parseFloat(weightKg) || 0,
       reps: parseInt(reps, 10) || 0,
@@ -41,6 +45,7 @@ export function FastSetLogger({
 
   const handleRepeatPrevious = () => {
     if (disabled || !onLogSet || !previousSet) return;
+    setLogCount((c) => c + 1);
     onLogSet({
       weightKg: parseFloat(previousSet.weightKg) || 0,
       reps: parseInt(previousSet.reps, 10) || 0,
@@ -76,7 +81,7 @@ export function FastSetLogger({
             <button
               type="button"
               onClick={() => setWeightKg((w) => Math.max(0, Math.round((w - 2.5) * 10) / 10))}
-              className="w-9 h-9 flex items-center justify-center bg-stone-100 hover:bg-stone-200 active:bg-stone-300 rounded-xl text-stone-800 font-extrabold transition text-base"
+              className="fh-press w-9 h-9 flex items-center justify-center bg-stone-100 hover:bg-stone-200 active:bg-stone-300 rounded-xl text-stone-800 font-extrabold transition text-base"
               aria-label="Decrease weight"
             >
               −
@@ -92,7 +97,7 @@ export function FastSetLogger({
             <button
               type="button"
               onClick={() => setWeightKg((w) => Math.round((w + 2.5) * 10) / 10)}
-              className="w-9 h-9 flex items-center justify-center bg-stone-100 hover:bg-stone-200 active:bg-stone-300 rounded-xl text-stone-800 font-extrabold transition text-base"
+              className="fh-press w-9 h-9 flex items-center justify-center bg-stone-100 hover:bg-stone-200 active:bg-stone-300 rounded-xl text-stone-800 font-extrabold transition text-base"
               aria-label="Increase weight"
             >
               +
@@ -107,7 +112,7 @@ export function FastSetLogger({
             <button
               type="button"
               onClick={() => setReps((r) => Math.max(1, r - 1))}
-              className="w-9 h-9 flex items-center justify-center bg-stone-100 hover:bg-stone-200 active:bg-stone-300 rounded-xl text-stone-800 font-extrabold transition text-base"
+              className="fh-press w-9 h-9 flex items-center justify-center bg-stone-100 hover:bg-stone-200 active:bg-stone-300 rounded-xl text-stone-800 font-extrabold transition text-base"
               aria-label="Decrease reps"
             >
               −
@@ -122,7 +127,7 @@ export function FastSetLogger({
             <button
               type="button"
               onClick={() => setReps((r) => r + 1)}
-              className="w-9 h-9 flex items-center justify-center bg-stone-100 hover:bg-stone-200 active:bg-stone-300 rounded-xl text-stone-800 font-extrabold transition text-base"
+              className="fh-press w-9 h-9 flex items-center justify-center bg-stone-100 hover:bg-stone-200 active:bg-stone-300 rounded-xl text-stone-800 font-extrabold transition text-base"
               aria-label="Increase reps"
             >
               +
@@ -137,7 +142,7 @@ export function FastSetLogger({
             type="button"
             onClick={handleRepeatPrevious}
             disabled={disabled}
-            className="flex-1 py-3 px-4 bg-stone-100 hover:bg-stone-200 active:bg-stone-300 border border-stone-300 text-stone-800 text-xs sm:text-sm font-bold rounded-xl transition"
+            className="fh-press flex-1 py-3 px-4 bg-stone-100 hover:bg-stone-200 active:bg-stone-300 border border-stone-300 text-stone-800 text-xs sm:text-sm font-bold rounded-xl transition"
           >
             Repeat Set ({previousSet.weightKg}kg × {previousSet.reps})
           </button>
@@ -147,12 +152,14 @@ export function FastSetLogger({
           onClick={handleLog}
           disabled={disabled}
           aria-label="Log Set"
-          className="flex-1 py-3 px-4 bg-[#D95338] hover:bg-[#C2432B] active:bg-[#A6331E] text-white text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-[#D95338]/20 transition"
+          className="fh-press flex-1 py-3 px-4 bg-[#D95338] hover:bg-[#C2432B] active:bg-[#A6331E] text-white text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-[#D95338]/20 transition flex items-center justify-center gap-1.5"
         >
-          ✓ Log Set
+          <span ref={checkPopRef} className="inline-block">✓</span>
+          <span>Log Set</span>
         </button>
       </div>
     </div>
   );
 }
+
 export default FastSetLogger;

@@ -43,7 +43,7 @@ export function ToastProvider({ children }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-center justify-between p-4 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold transition-all transform animate-in fade-in slide-in-from-top-4 duration-200 ${
+            className={`fh-toast-in pointer-events-auto flex items-center justify-between p-4 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold ${
               t.type === 'error'
                 ? 'bg-rose-900 border-rose-700 text-white'
                 : t.type === 'warn'

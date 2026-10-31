@@ -76,9 +76,9 @@ export default function AccountDeletionModal({
       role="dialog"
       aria-modal="true"
       aria-label="Delete Account"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm animate-fade-in"
+      className="fh-modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm"
     >
-      <div className="bg-white border-2 border-stone-900 rounded-[28px] max-w-lg w-full p-6 sm:p-8 shadow-2xl text-stone-900">
+      <div className="fh-modal-in bg-white border-2 border-stone-900 rounded-[28px] max-w-lg w-full p-6 sm:p-8 shadow-2xl text-stone-900">
         <div className="flex items-center justify-between pb-4 border-b-2 border-stone-100">
           <div className="flex items-center gap-2.5">
             <span className="badge-skip text-[10px]">Security Control S-64</span>

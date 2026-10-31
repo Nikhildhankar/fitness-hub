@@ -103,8 +103,8 @@ export default function RehabLoggerModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-md overflow-y-auto">
-      <div className="bg-white border-2 border-stone-900 rounded-[28px] max-w-xl w-full p-6 sm:p-8 shadow-2xl relative my-8">
+    <div className="fh-modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-md overflow-y-auto">
+      <div className="fh-modal-in bg-white border-2 border-stone-900 rounded-[28px] max-w-xl w-full p-6 sm:p-8 shadow-2xl relative my-8">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>

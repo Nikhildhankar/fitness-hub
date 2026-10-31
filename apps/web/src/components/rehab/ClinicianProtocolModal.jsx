@@ -62,12 +62,12 @@ export default function ClinicianProtocolModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm animate-fade-in"
+      className="fh-modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="clinician-protocol-title"
     >
-      <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-8 max-w-lg w-full shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <div className="fh-modal-in bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-8 max-w-lg w-full shadow-2xl relative max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
             <span className="badge-allow text-[10px]">

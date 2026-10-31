@@ -1,0 +1,115 @@
+/* ==========================================================================
+   Fitness Hub - animations.css
+   The ONLY place for motion. Put at apps/web/src/styles/animations.css and
+   import once in main.jsx:  import './styles/animations.css';
+   Pair with animations.jsx (Reveal, Stagger, CountUp, useReducedMotion).
+
+   Rules
+   1. Animate only transform and opacity (smooth on cheap phones). Exception:
+      the progress bar, which uses transform: scaleX.
+   2. Motion explains a change (appeared, saved, moved). It never decorates.
+   3. Safety UI stays still: the Pain/Stop button, red-flag screens, block and
+      warn badges never pulse, shake or bounce. Add .fh-still to anything that
+      must not move. Do not add attention animation to them.
+   4. Everything respects prefers-reduced-motion (block at the bottom).
+   5. Colours come from your existing Tailwind tokens; nothing is hard-coded
+      here except the skeleton shimmer, which uses currentColor.
+   ========================================================================== */
+
+:root {
+  --fh-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --fh-ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+  --fh-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fh-dur-fast: 120ms;
+  --fh-dur-base: 220ms;
+  --fh-dur-slow: 400ms;
+  --fh-stagger-step: 40ms;   /* delay between siblings in .fh-stagger */
+  --fh-rise: 12px;           /* distance for rise-in */
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes fh-fade-in   { from { opacity: 0 } to { opacity: 1 } }
+@keyframes fh-fade-out  { from { opacity: 1 } to { opacity: 0 } }
+@keyframes fh-rise-in   { from { opacity: 0; transform: translateY(var(--fh-rise)) } to { opacity: 1; transform: none } }
+@keyframes fh-scale-in  { from { opacity: 0; transform: scale(0.96) } to { opacity: 1; transform: none } }
+@keyframes fh-slide-up  { from { transform: translateY(100%) } to { transform: none } }
+@keyframes fh-slide-down{ from { transform: none } to { transform: translateY(100%) } }
+@keyframes fh-slide-in-left { from { transform: translateX(-100%) } to { transform: none } }
+@keyframes fh-toast-in  { from { opacity: 0; transform: translateY(-8px) scale(0.98) } to { opacity: 1; transform: none } }
+@keyframes fh-check-pop { 0% { transform: scale(0.6); opacity: 0 } 60% { transform: scale(1.12); opacity: 1 } 100% { transform: scale(1) } }
+@keyframes fh-shimmer   { 0% { transform: translateX(-100%) } 100% { transform: translateX(100%) } }
+@keyframes fh-soft-pulse{ 0%, 100% { opacity: 1 } 50% { opacity: 0.55 } }
+@keyframes fh-shake     { 0%,100% { transform: none } 20% { transform: translateX(-4px) } 40% { transform: translateX(4px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(3px) } }
+@keyframes fh-draw      { to { stroke-dashoffset: 0 } }
+
+/* ---------- Entrances (use on elements that appear) ---------- */
+.fh-fade-in  { animation: fh-fade-in  var(--fh-dur-base) var(--fh-ease-out) both; }
+.fh-rise-in  { animation: fh-rise-in  var(--fh-dur-slow) var(--fh-ease-out) both; }
+.fh-scale-in { animation: fh-scale-in var(--fh-dur-base) var(--fh-ease-out) both; }
+
+/* Page enter: put on the route container; re-key it by pathname in React so it replays. */
+.fh-page-enter { animation: fh-rise-in var(--fh-dur-slow) var(--fh-ease-out) both; --fh-rise: 8px; }
+
+/* Stagger: parent gets .fh-stagger, each child gets style="--i: N" (Stagger in animations.jsx does it). */
+.fh-stagger > * { animation: fh-rise-in var(--fh-dur-slow) var(--fh-ease-out) both;
+                  animation-delay: calc(var(--i, 0) * var(--fh-stagger-step)); }
+
+/* Scroll reveal: starts hidden, Reveal adds .is-in once when visible (once only). */
+.fh-reveal { opacity: 0; transform: translateY(var(--fh-rise)); }
+.fh-reveal.is-in { animation: fh-rise-in var(--fh-dur-slow) var(--fh-ease-out) both; }
+
+/* ---------- Overlays ---------- */
+.fh-modal-backdrop-in { animation: fh-fade-in var(--fh-dur-base) var(--fh-ease-out) both; }
+.fh-modal-in          { animation: fh-scale-in var(--fh-dur-base) var(--fh-ease-out) both; }
+.fh-sheet-in          { animation: fh-slide-up var(--fh-dur-slow) var(--fh-ease-out) both; }   /* bottom sheet, e.g. session wrap-up */
+.fh-sheet-out         { animation: fh-slide-down var(--fh-dur-base) var(--fh-ease-in) both; }
+.fh-drawer-in         { animation: fh-slide-in-left var(--fh-dur-slow) var(--fh-ease-out) both; } /* mobile nav */
+.fh-toast-in          { animation: fh-toast-in var(--fh-dur-base) var(--fh-ease-out) both; }
+
+/* ---------- Feedback ---------- */
+/* Press: buttons and cards that respond to touch. */
+.fh-press { transition: transform var(--fh-dur-fast) var(--fh-ease-out); }
+.fh-press:active { transform: scale(0.97); }
+
+/* Hover lift for cards (pointer devices only). */
+@media (hover: hover) {
+  .fh-lift { transition: transform var(--fh-dur-base) var(--fh-ease-out), box-shadow var(--fh-dur-base) var(--fh-ease-out); }
+  .fh-lift:hover { transform: translateY(-2px); }
+}
+
+/* Set logged: put on the checkmark when a set is saved. */
+.fh-check-pop { animation: fh-check-pop var(--fh-dur-slow) var(--fh-ease-spring) both; }
+
+/* Badge change (allow/modify/warn/block): fade only, never a bounce. */
+.fh-badge-in { animation: fh-fade-in var(--fh-dur-base) var(--fh-ease-out) both; }
+
+/* Invalid field: one short shake. Remove the class after it ends. Not for safety UI. */
+.fh-shake { animation: fh-shake 300ms var(--fh-ease-out) both; }
+
+/* Rest timer ended: gentle opacity pulse, 3 times. Not the Pain button. */
+.fh-soft-pulse { animation: fh-soft-pulse 1.2s ease-in-out 3; }
+
+/* ---------- Progress and loading ---------- */
+/* Progress bar: <div class="fh-progress"><i style="--p:0.62"></i></div>  (--p is 0 to 1) */
+.fh-progress { overflow: hidden; }
+.fh-progress > i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(var(--p, 0));
+                   transition: transform var(--fh-dur-slow) var(--fh-ease-out); }
+
+/* Skeleton for real loading states (never fake content): <div class="fh-skeleton h-4 w-32 rounded"></div> */
+.fh-skeleton { position: relative; overflow: hidden; background: currentColor; color: rgb(0 0 0 / 0.06); }
+.fh-skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
+                      animation: fh-shimmer 1.4s ease-in-out infinite; }
+
+/* Line drawing (SVG chart lines, checkmarks): set pathLength="1" on the path. */
+.fh-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: fh-draw var(--fh-dur-slow) var(--fh-ease-out) forwards; }
+
+/* ---------- Safety: never animate ---------- */
+.fh-still, .fh-still * { animation: none !important; transition: none !important; }
+
+/* ---------- Reduced motion: keep the final state, drop the movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+                           animation-delay: 0ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .fh-reveal { opacity: 1; transform: none; }
+  .fh-skeleton::after { display: none; }
+}

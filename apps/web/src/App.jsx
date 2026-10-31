@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { RouterProvider, useRouter } from './router/Router.jsx';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
+import { Reveal } from './lib/animations.jsx';
 
 // Layout & Onboarding
 import AppShell from './components/layout/AppShell.jsx';
@@ -117,11 +118,11 @@ function AppContent() {
           />
 
           <MarqueeStrip />
-          <HowItWorks />
-          <SkipEngineInteractive />
-          <PhysioRehabSection onOpenRehabModal={() => setIsRehabLoggerOpen(true)} />
-          <WeeklyCheckinSection onOpenCheckInModal={() => setIsWeeklyCheckInOpen(true)} />
-          <SafetyPrivacySection onStartApp={() => navigate('/signup')} />
+          <Reveal><HowItWorks /></Reveal>
+          <Reveal><SkipEngineInteractive /></Reveal>
+          <Reveal><PhysioRehabSection onOpenRehabModal={() => setIsRehabLoggerOpen(true)} /></Reveal>
+          <Reveal><WeeklyCheckinSection onOpenCheckInModal={() => setIsWeeklyCheckInOpen(true)} /></Reveal>
+          <Reveal><SafetyPrivacySection onStartApp={() => navigate('/signup')} /></Reveal>
           <Footer onOpenAccountDelete={() => navigate('/login')} />
         </main>
       </div>

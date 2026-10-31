@@ -200,8 +200,8 @@ export default function WorkoutBuilderModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="bg-white border-2 border-stone-900 rounded-[28px] max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+    <div className="fh-modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
+      <div className="fh-modal-in bg-white border-2 border-stone-900 rounded-[28px] max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="p-6 border-b border-stone-100 flex justify-between items-center bg-stone-50/50">
           <div>
@@ -517,8 +517,8 @@ export default function WorkoutBuilderModal({
 
       {/* Exercise Picker Modal (PRD F2.2: Blocked items strictly hidden) */}
       {isExercisePickerOpen && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white border-2 border-stone-900 rounded-[28px] max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="fh-modal-backdrop-in fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="fh-modal-in bg-white border-2 border-stone-900 rounded-[28px] max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
             <div className="p-5 border-b border-stone-100 flex justify-between items-center bg-stone-50/50">
               <div>
                 <h4 className="font-extrabold text-stone-900 text-base">

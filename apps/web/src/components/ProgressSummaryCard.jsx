@@ -1,4 +1,5 @@
 import React from 'react';
+import { CountUp, Stagger } from '../lib/animations.jsx';
 
 /**
  * Objective Progress Summary Card ("Is it working?").
@@ -67,10 +68,10 @@ export function ProgressSummaryCard({
         <div className="bg-[#FAF8F5] border border-stone-200 rounded-2xl p-4">
           <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-stone-500">Consistency</span>
           <div className="text-3xl font-extrabold text-stone-900 mt-1">
-            {consistency.consistencyScore ?? 0}%
+            <CountUp value={consistency.consistencyScore ?? 0} format={(n) => `${Math.round(n)}%`} />
           </div>
           <div className="text-[11px] text-stone-500 mt-0.5 font-medium">
-            {consistency.sessionsCompleted ?? 0} sessions completed
+            <CountUp value={consistency.sessionsCompleted ?? 0} /> sessions completed
           </div>
         </div>
 
@@ -80,7 +81,7 @@ export function ProgressSummaryCard({
             <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-stone-500">7-Day Avg Weight</span>
             <div className="text-3xl font-extrabold text-stone-900 mt-1">
               {weightAvg7d.length > 0
-                ? `${weightAvg7d[weightAvg7d.length - 1].kg} kg`
+                ? <CountUp value={weightAvg7d[weightAvg7d.length - 1].kg} format={(n) => `${n.toFixed(1)} kg`} />
                 : '—'}
             </div>
             <div className="text-[11px] text-stone-500 mt-0.5 font-medium">
@@ -116,7 +117,7 @@ export function ProgressSummaryCard({
         <h4 className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 mb-2.5">
           Factual Observations
         </h4>
-        <div className="space-y-2">
+        <Stagger className="space-y-2">
           {statements.length > 0 ? (
             statements.map((stmt, idx) => (
               <div
@@ -132,7 +133,7 @@ export function ProgressSummaryCard({
               No trend data recorded yet. Complete check-ins and sessions to view objective patterns.
             </p>
           )}
-        </div>
+        </Stagger>
       </div>
 
       {/* Measurements Table (Standard Mode Only) */}

@@ -6,6 +6,7 @@ import { evaluateExerciseSafety } from '../../data/exerciseLibraryData.js';
 import { FastSetLogger } from '../FastSetLogger.jsx';
 import { RestTimer } from '../RestTimer.jsx';
 import { PlateCalculator } from '../PlateCalculator.jsx';
+import { Stagger } from '../../lib/animations.jsx';
 
 export default function TodayWorkoutView({
   onOpenPainModal,
@@ -253,16 +254,26 @@ export default function TodayWorkoutView({
       </div>
 
       {/* Signature Workout Card Preview */}
-      <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-7 shadow-2xl relative space-y-5">
+      <div className="fh-lift bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-7 shadow-2xl relative space-y-5">
         {/* Card Header info */}
         <div className="flex justify-between items-center text-xs font-mono font-bold uppercase tracking-wider text-stone-500 pb-3 border-b border-stone-100">
           <span>Today · {activeWorkout?.name || 'Personalized Routine'}</span>
           <span>{activeWorkout?.durationMinutes || 40} min</span>
         </div>
 
-        {/* Dynamic Injury Notice Banner */}
+        {/* Session Progress Bar (Rule 1 & Rule 2) */}
+        <div className="fh-progress h-1.5 w-full bg-stone-100 rounded-full" aria-label="Session Progress">
+          <i
+            className="bg-[#D95338] rounded-full"
+            style={{
+              '--p': Math.min(1, loggedSets.length / Math.max(1, exercises.length * 3))
+            }}
+          />
+        </div>
+
+        {/* Dynamic Injury Notice Banner (Rule 3: Safety UI stays still) */}
         {activeInjuries.length === 0 ? (
-          <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200/90 text-emerald-900 text-xs font-medium shadow-sm">
+          <div className="fh-still flex items-center justify-between px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200/90 text-emerald-900 text-xs font-medium shadow-sm">
             <div className="flex items-center space-x-2.5">
               <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
                 ✓
@@ -279,7 +290,7 @@ export default function TodayWorkoutView({
             </button>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="fh-still space-y-2">
             {activeInjuries.map((inj) => (
               <div
                 key={inj.id || inj.area}
@@ -304,13 +315,13 @@ export default function TodayWorkoutView({
           </div>
         )}
 
-        {/* Exercise list with skip tags */}
-        <div className="divide-y divide-stone-100">
+        {/* Exercise list with skip tags (Staggered entrance) */}
+        <Stagger className="divide-y divide-stone-100">
           {exercises.map((ex, idx) => (
             <div
               key={idx}
               onClick={() => setSelectedExercise(ex.name)}
-              className={`py-3.5 px-3 flex items-center justify-between rounded-xl cursor-pointer transition ${
+              className={`fh-press py-3.5 px-3 flex items-center justify-between rounded-xl cursor-pointer transition ${
                 selectedExercise === ex.name ? 'bg-stone-100/80 font-bold' : 'hover:bg-stone-50'
               }`}
             >
@@ -323,15 +334,15 @@ export default function TodayWorkoutView({
                 </div>
                 <div className="text-xs text-stone-500 mt-0.5">{ex.note}</div>
               </div>
-              <span className={ex.tagClass}>{ex.status}</span>
+              <span className={`fh-still ${ex.tagClass}`}>{ex.status}</span>
             </div>
           ))}
-        </div>
+        </Stagger>
 
         {/* Dark Rehab Block Card */}
         <div
           onClick={onOpenRehabLogger}
-          className="cursor-pointer bg-stone-950 hover:bg-stone-900 transition text-white rounded-[20px] p-4 sm:p-5 flex items-center justify-between shadow-lg"
+          className="fh-press fh-lift cursor-pointer bg-stone-950 hover:bg-stone-900 transition text-white rounded-[20px] p-4 sm:p-5 flex items-center justify-between shadow-lg"
         >
           <div>
             <div className="font-extrabold text-sm sm:text-base">Rehab block · Phase 2</div>
@@ -418,8 +429,8 @@ export default function TodayWorkoutView({
 
       {/* Finish Session Confirmation Modal */}
       {isFinishModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white rounded-[28px] border-2 border-stone-900 max-w-lg w-full p-6 sm:p-7 space-y-5 shadow-2xl animate-scaleUp">
+        <div className="fh-modal-backdrop-in fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fh-modal-in bg-white rounded-[28px] border-2 border-stone-900 max-w-lg w-full p-6 sm:p-7 space-y-5 shadow-2xl">
             <div className="flex justify-between items-start border-b border-stone-100 pb-3">
               <div>
                 <span className="text-[10px] font-mono font-bold uppercase text-[#D95338] tracking-wider">

@@ -103,13 +103,13 @@ export function PainButtonModal({
 
   return (
     <>
-      {/* High-visibility Emergency Pain Button */}
+      {/* High-visibility Emergency Pain Button (Must stay still per Rule 3) */}
       <button
         type="button"
         onClick={handleOpen}
         data-testid="pain-button"
         id="pain-button-trigger"
-        className="px-4 py-2 bg-[#D95338] hover:bg-[#C2432B] active:bg-[#A6331E] text-white font-extrabold rounded-full shadow-md shadow-[#D95338]/20 flex items-center space-x-1.5 transition text-xs sm:text-sm"
+        className="fh-still px-4 py-2 bg-[#D95338] hover:bg-[#C2432B] active:bg-[#A6331E] text-white font-extrabold rounded-full shadow-md shadow-[#D95338]/20 flex items-center space-x-1.5 transition text-xs sm:text-sm"
       >
         <span>!</span>
         <span>PAIN TRIAGE</span>
@@ -117,8 +117,8 @@ export function PainButtonModal({
 
       {/* Modal Dialog */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-md">
-          <div className="bg-white border-2 border-stone-900 rounded-[28px] max-w-md w-full p-6 sm:p-7 text-stone-900 shadow-2xl overflow-y-auto max-h-[90vh]">
+        <div className="fh-modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-md">
+          <div className="fh-modal-in bg-white border-2 border-stone-900 rounded-[28px] max-w-md w-full p-6 sm:p-7 text-stone-900 shadow-2xl overflow-y-auto max-h-[90vh]">
             <div className="flex justify-between items-center mb-4 pb-3 border-b border-stone-100">
               <h2 className="text-lg font-extrabold text-[#D95338] flex items-center space-x-2">
                 <span>⚠️</span>
@@ -243,8 +243,8 @@ export function PainButtonModal({
                   />
                 </div>
 
-                {/* Red-Flag Emergency Screening (REHAB-07, SAFETY S-20) */}
-                <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
+                {/* Red-Flag Emergency Screening (REHAB-07, SAFETY S-20 - Must stay still per Rule 3) */}
+                <div className="fh-still p-3.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
                   <div className="text-xs font-bold text-rose-900 flex items-center gap-1.5">
                     <span>🚨</span>
                     <span>Red-Flag Emergency Screening</span>
@@ -261,7 +261,7 @@ export function PainButtonModal({
                     </div>
                   </label>
                   {hasRedFlagSymptoms && (
-                    <div className="p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-950 text-[11px] leading-relaxed">
+                    <div className="fh-still p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-950 text-[11px] leading-relaxed">
                       <strong>Immediate Emergency Notice:</strong> Stop all exercise immediately. Do not attempt to stretch or push through. If accompanied by loss of bowel/bladder control, severe chest pain, or sudden severe weakness, seek immediate emergency medical attention (call emergency services or proceed to the nearest emergency department).
                     </div>
                   )}

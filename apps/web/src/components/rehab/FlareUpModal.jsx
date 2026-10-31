@@ -73,20 +73,20 @@ export default function FlareUpModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm animate-fade-in"
+      className="fh-modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="flareup-modal-title"
     >
-      <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-8 max-w-lg w-full shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <div className="fh-modal-in bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-8 max-w-lg w-full shadow-2xl relative max-h-[90vh] overflow-y-auto">
         {/* Results Screen */}
         {result ? (
           <div>
             {result.redFlagTriggered ? (
-              <div className="space-y-4">
-                <div className="p-5 rounded-2xl bg-rose-50 border-2 border-rose-400 text-rose-950">
+              <div className="fh-still space-y-4">
+                <div className="fh-still p-5 rounded-2xl bg-rose-50 border-2 border-rose-400 text-rose-950">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="w-3 h-3 rounded-full bg-rose-600 animate-ping" />
+                    <span className="w-3 h-3 rounded-full bg-rose-600" />
                     <h3 className="font-extrabold text-rose-900 text-base">URGENT MEDICAL NOTICE (Red Flag)</h3>
                   </div>
                   <p className="text-xs leading-relaxed text-rose-800 font-medium">

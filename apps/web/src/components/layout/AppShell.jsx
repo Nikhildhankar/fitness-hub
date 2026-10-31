@@ -197,7 +197,7 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
         </header>
 
         {/* Page Content Body */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-28 md:pb-12">
+        <main key={currentPath} className="fh-page-enter flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-28 md:pb-12">
           {children}
         </main>
       </div>
@@ -221,7 +221,7 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
                     navigate(item.path);
                   }
                 }}
-                className={`flex flex-col items-center py-1.5 px-3 rounded-xl transition ${
+                className={`fh-press flex flex-col items-center py-1.5 px-3 rounded-xl transition ${
                   isActive ? 'text-[#D95338] font-extrabold' : 'text-stone-400 hover:text-white'
                 }`}
               >
@@ -235,8 +235,8 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
 
       {/* Mobile Menu Sheet */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
-          <div className="w-72 bg-white h-full p-6 space-y-6 flex flex-col justify-between overflow-y-auto">
+        <div className="fh-modal-backdrop-in fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
+          <div className="fh-drawer-in w-72 bg-white h-full p-6 space-y-6 flex flex-col justify-between overflow-y-auto">
             <div className="space-y-6">
               <div className="flex justify-between items-center pb-4 border-b border-stone-100">
                 <span className="font-extrabold text-base text-stone-900">All Sections</span>

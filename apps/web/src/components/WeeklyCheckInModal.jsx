@@ -99,9 +99,9 @@ export function WeeklyCheckInModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="checkin-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm animate-fade-in"
+      className="fh-modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm"
     >
-      <div className="bg-white border-2 border-stone-900 rounded-[28px] max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="fh-modal-in bg-white border-2 border-stone-900 rounded-[28px] max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="p-6 border-b-2 border-stone-100 bg-[#FAF8F5] flex justify-between items-start">
           <div>
