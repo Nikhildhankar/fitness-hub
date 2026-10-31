@@ -10,6 +10,7 @@ import {
   useReplayClass
 } from '../src/lib/animations.jsx';
 import { PainButtonModal } from '../src/components/PainButtonModal.jsx';
+import FlareUpModal from '../src/components/rehab/FlareUpModal.jsx';
 
 describe('Animation Primitives & Accessibility (animations.jsx)', () => {
   let originalMatchMedia;
@@ -159,6 +160,22 @@ describe('Animation Primitives & Accessibility (animations.jsx)', () => {
 
       expect(screen.getByTestId('custom-format').textContent).toBe('82.4 kg');
     });
+
+    it('safely renders fallback dash without throwing TypeError when value is null or undefined', () => {
+      render(
+        <div>
+          <span data-testid="null-format">
+            <CountUp value={null} format={(n) => `${n.toFixed(1)} kg`} />
+          </span>
+          <span data-testid="undefined-format">
+            <CountUp value={undefined} format={(n) => `${n.toFixed(1)} kg`} />
+          </span>
+        </div>
+      );
+
+      expect(screen.getByTestId('null-format').textContent).toBe('—');
+      expect(screen.getByTestId('undefined-format').textContent).toBe('—');
+    });
   });
 
   describe('useReplayClass()', () => {
@@ -191,6 +208,18 @@ describe('Animation Primitives & Accessibility (animations.jsx)', () => {
       render(<PainButtonModal />);
       const painBtn = screen.getByTestId('pain-button');
       expect(painBtn.className).toContain('fh-still');
+    });
+
+    it('ensures FlareUpModal red-flag screening has .fh-still applied', () => {
+      const { container } = render(
+        <FlareUpModal
+          isOpen={true}
+          onClose={() => {}}
+          plan={{ injuryId: 'inj-1' }}
+        />
+      );
+      const redFlagContainers = container.querySelectorAll('.fh-still');
+      expect(redFlagContainers.length).toBeGreaterThan(0);
     });
   });
 });

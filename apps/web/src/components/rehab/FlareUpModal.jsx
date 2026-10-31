@@ -199,8 +199,8 @@ export default function FlareUpModal({
               </div>
             )}
 
-            {/* Red Flag Screening */}
-            <div className="p-4 rounded-2xl bg-rose-50 border-2 border-rose-200">
+            {/* Red Flag Screening (Rule 3: Safety UI stays still) */}
+            <div className="fh-still p-4 rounded-2xl bg-rose-50 border-2 border-rose-200">
               <label className="flex items-start gap-3 cursor-pointer">
                 <input
                   type="checkbox"

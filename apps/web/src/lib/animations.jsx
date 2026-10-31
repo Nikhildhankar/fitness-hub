@@ -70,7 +70,7 @@ export function Reveal({ as: Tag = 'div', className = '', children, ...rest }) {
 /** Staggers its direct children on mount. Keep lists short (about 12 or fewer). */
 export function Stagger({ as: Tag = 'div', className = '', children, ...rest }) {
   const kids = Children.toArray(children).map((child, i) =>
-    child && child.props
+    React.isValidElement(child)
       ? cloneElement(child, { style: { ...(child.props.style || {}), '--i': Math.min(i, 12) } })
       : child
   );
@@ -81,13 +81,14 @@ export function Stagger({ as: Tag = 'div', className = '', children, ...rest }) 
 export function CountUp({ value, duration = 600, format = (n) => Math.round(n).toLocaleString() }) {
   const reduced = useReducedMotion();
   const isTest = typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
-  const shouldSkip = reduced || isTest || !Number.isFinite(value);
-  const [shown, setShown] = useState(shouldSkip ? value : 0);
-  const from = useRef(shouldSkip ? value : 0);
+  const numericValue = typeof value === 'number' && Number.isFinite(value) ? value : null;
+  const shouldSkip = reduced || isTest || numericValue === null;
+  const [shown, setShown] = useState(shouldSkip ? (numericValue ?? 0) : 0);
+  const from = useRef(shouldSkip ? (numericValue ?? 0) : 0);
 
   useEffect(() => {
     if (shouldSkip) {
-      setShown(value);
+      setShown(numericValue ?? 0);
       return;
     }
     const start = performance.now();
@@ -96,16 +97,20 @@ export function CountUp({ value, duration = 600, format = (n) => Math.round(n).t
     const tick = (now) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      setShown(base + (value - base) * eased);
+      setShown(base + (numericValue - base) * eased);
       if (t < 1) {
         raf = requestAnimationFrame(tick);
       } else {
-        from.current = value;
+        from.current = numericValue;
       }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [value, duration, shouldSkip]);
+  }, [numericValue, duration, shouldSkip]);
+
+  if (numericValue === null) {
+    return <>—</>;
+  }
 
   return <>{format(shown)}</>;
 }

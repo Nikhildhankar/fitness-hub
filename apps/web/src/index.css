@@ -26,6 +26,17 @@
 }
 
 /* Rules engine outcome badge styles (PRD 5.1: block, modify, warn, allow, review_required) */
+/* Safety Rule 3: Clinical outcome badges must stay still and never animate or transform */
+.badge-block,
+.badge-skip,
+.badge-review,
+.badge-modify,
+.badge-warn,
+.badge-allow {
+  animation: none !important;
+  transition: none !important;
+}
+
 .badge-block,
 .badge-skip {
   @apply px-2.5 py-0.5 text-xs font-bold rounded uppercase tracking-wider bg-rose-50 text-rose-600 border border-rose-200/80;
