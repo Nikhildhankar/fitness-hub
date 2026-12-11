@@ -27,12 +27,14 @@ vi.mock('../src/context/AuthContext.jsx', () => ({
   AuthProvider: ({ children }) => <div>{children}</div>
 }));
 
+const CURRENT_YM = new Date().toISOString().slice(0, 7);
+
 const sampleSessions = [
   {
     id: 'sess-101',
     name: 'Upper Body Strength Push',
-    localDate: '2026-10-25',
-    startedAt: '2026-10-25T10:00:00Z',
+    localDate: `${CURRENT_YM}-25`,
+    startedAt: `${CURRENT_YM}-25T10:00:00Z`,
     durationMinutes: 50,
     perceivedEffort: 8,
     totalVolumeKg: 4200,
@@ -169,7 +171,7 @@ describe('Phase 5: Activity History Calendar, Day, and Per-Exercise Views', () =
     if (day25) fireEvent.click(day25);
 
     await waitFor(() => {
-      expect(screen.getByText(/Workout Ledger for 2026-10-25/i)).toBeTruthy();
+      expect(screen.getByText(new RegExp(`Workout Ledger for ${CURRENT_YM}-25`, 'i'))).toBeTruthy();
     });
   });
 

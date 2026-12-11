@@ -27,13 +27,13 @@ describe('Safety Event Logging & Acknowledgment API (COACH-02, S-73)', () => {
   it('records safety event without storing free-text user messages (S-73)', async () => {
     const event = await recordSafetyEvent({
       userId: testUserId,
-      source: 'coach',
+      source: 'triage',
       route: 'safety_pathway'
     });
 
     expect(event.id).toBeDefined();
     expect(event.route).toBe('safety_pathway');
-    expect(event.source).toBe('coach');
+    expect(event.source).toBe('triage');
     expect(event.acknowledged).toBe(false);
 
     // Verify row directly in PostgreSQL schema: no text columns exist on safety_event
@@ -50,7 +50,7 @@ describe('Safety Event Logging & Acknowledgment API (COACH-02, S-73)', () => {
   it('lists unacknowledged safety events and supports acknowledgment', async () => {
     const event = await recordSafetyEvent({
       userId: testUserId,
-      source: 'coach',
+      source: 'triage',
       route: 'safety_pathway'
     });
 

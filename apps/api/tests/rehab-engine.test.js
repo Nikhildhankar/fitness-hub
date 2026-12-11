@@ -231,7 +231,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
     it('logs a completed session and returns criteria progress', async () => {
       const idempotencyKey = '88888888-8888-8888-8888-888888888881';
       const payload = {
-        clientId: '99999999-9999-9999-9999-999999999991',
+        clientId: '99999999-9999-4999-8999-999999999991',
         onDate: '2026-09-01',
         completedItems: [{ exerciseId: sampleExerciseId, done: true, note: 'Felt good' }],
         painBefore: 2,
@@ -355,7 +355,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
         .set('x-csrf-token', csrfA)
         .set('Idempotency-Key', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa')
         .send({
-          clientId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+          clientId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
           onDate: '2026-11-01',
           completedItems: [{ exerciseId: exId, done: true }],
           painBefore: 4,
@@ -372,7 +372,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
         .set('x-csrf-token', csrfA)
         .set('Idempotency-Key', 'cccccccc-cccc-cccc-cccc-cccccccccccc')
         .send({
-          clientId: 'dddddddd-dddd-dddd-dddd-dddddddddddd',
+          clientId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
           onDate: '2026-11-02',
           completedItems: [{ exerciseId: exId, done: true }],
           painBefore: 5,

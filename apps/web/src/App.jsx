@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense, lazy } from 'react';
 import { RouterProvider, useRouter } from './router/Router.jsx';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
@@ -6,7 +6,7 @@ import { Reveal } from './lib/animations.jsx';
 
 // Layout & Onboarding
 import AppShell from './components/layout/AppShell.jsx';
-import OnboardingWizard from './components/onboarding/OnboardingWizard.jsx';
+const OnboardingWizard = lazy(() => import('./components/onboarding/OnboardingWizard.jsx'));
 
 // Landing Sections (Pages 1-4)
 import Navbar from './components/landing/Navbar.jsx';
@@ -19,19 +19,19 @@ import WeeklyCheckinSection from './components/landing/WeeklyCheckinSection.jsx'
 import SafetyPrivacySection from './components/landing/SafetyPrivacySection.jsx';
 import Footer from './components/landing/Footer.jsx';
 
-// Private Pages (PRD Section 3)
-import TodayPage from './pages/TodayPage.jsx';
-import WorkoutsPage from './pages/WorkoutsPage.jsx';
-import ActivityHistoryPage from './pages/ActivityHistoryPage.jsx';
-import ExerciseLibraryPage from './pages/ExerciseLibraryPage.jsx';
-import InjuriesPage from './pages/InjuriesPage.jsx';
-import ProgressPage from './pages/ProgressPage.jsx';
-import SettingsPage from './pages/SettingsPage.jsx';
+// Private Pages (Code-split for fast initial load)
+const TodayPage = lazy(() => import('./pages/TodayPage.jsx'));
+const WorkoutsPage = lazy(() => import('./pages/WorkoutsPage.jsx'));
+const ActivityHistoryPage = lazy(() => import('./pages/ActivityHistoryPage.jsx'));
+const ExerciseLibraryPage = lazy(() => import('./pages/ExerciseLibraryPage.jsx'));
+const InjuriesPage = lazy(() => import('./pages/InjuriesPage.jsx'));
+const ProgressPage = lazy(() => import('./pages/ProgressPage.jsx'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage.jsx'));
 
-// Public Marketing & Auth Pages (PRD Section 3)
+// Public Marketing & Auth Pages
 import AuthForm from './components/auth/AuthForm.jsx';
-import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
-import PublicContentPage from './pages/PublicContentPage.jsx';
+const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage.jsx'));
+const PublicContentPage = lazy(() => import('./pages/PublicContentPage.jsx'));
 
 // Shared Modals
 import FlareUpModal from './components/rehab/FlareUpModal.jsx';
@@ -347,7 +347,15 @@ export default function App() {
     <RouterProvider>
       <ToastProvider>
         <AuthProvider>
-          <AppContent />
+          <Suspense
+            fallback={
+              <div className="min-h-screen bg-[#FBF9F5] flex items-center justify-center text-xs font-mono text-stone-500">
+                Loading Fitness Hub…
+              </div>
+            }
+          >
+            <AppContent />
+          </Suspense>
         </AuthProvider>
       </ToastProvider>
     </RouterProvider>

@@ -35,6 +35,16 @@ export default defineConfig({
       }
     })
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'rules-engine': ['@fitness-hub/rules']
+        }
+      }
+    }
+  },
   server: {
     port: 5173,
     proxy: {
