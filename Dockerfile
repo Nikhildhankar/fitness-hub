@@ -50,5 +50,5 @@ EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
   CMD curl -f http://localhost:${PORT}/healthz || exit 1
 
-# Automatically apply migrations on startup before launching server
-CMD ["sh", "-c", "node apps/api/src/db/migrate.js && node apps/api/src/server.js"]
+# Automatically apply migrations and idempotent clinical seed on startup before launching server
+CMD ["sh", "-c", "node apps/api/src/db/migrate.js && node scripts/seed-all.js && node apps/api/src/server.js"]

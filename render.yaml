@@ -6,7 +6,7 @@ services:
     plan: free
     region: oregon
     buildCommand: pnpm install --prod=false && pnpm build
-    startCommand: node apps/api/src/db/migrate.js && node apps/api/src/server.js
+    startCommand: node apps/api/src/db/migrate.js && node scripts/seed-all.js && node apps/api/src/server.js
     healthCheckPath: /healthz
     envVars:
       - key: NODE_ENV
