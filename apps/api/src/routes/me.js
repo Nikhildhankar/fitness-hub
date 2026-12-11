@@ -163,7 +163,7 @@ router.patch('/', requireAuth, async (req, res, next) => {
       return res.status(400).json({
         code: 'VALIDATION_FAILED',
         message: 'Invalid profile update parameters',
-        errors: err.errors
+        errors: err.issues || err.errors
       });
     }
     next(err);

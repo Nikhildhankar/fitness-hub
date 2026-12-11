@@ -35,7 +35,7 @@ router.get('/', requireAuth, async (req, res, next) => {
       return res.status(400).json({
         code: 'VALIDATION_FAILED',
         message: 'Invalid query parameters',
-        errors: err.errors
+        errors: err.issues || err.errors
       });
     }
     next(err);
@@ -64,7 +64,7 @@ router.get('/:id', requireAuth, async (req, res, next) => {
       return res.status(400).json({
         code: 'VALIDATION_FAILED',
         message: 'Invalid exercise ID',
-        errors: err.errors
+        errors: err.issues || err.errors
       });
     }
     next(err);

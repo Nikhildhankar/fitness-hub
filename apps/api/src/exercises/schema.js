@@ -49,7 +49,7 @@ export function validateExerciseContent(rawData) {
     return {
       isValid: false,
       status: 'draft',
-      errors: parseResult.error.errors,
+      errors: parseResult.error.issues,
       data: rawData
     };
   }

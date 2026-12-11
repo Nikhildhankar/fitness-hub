@@ -100,7 +100,7 @@ router.put('/:step', async (req, res, next) => {
       return res.status(400).json({
         code: 'VALIDATION_FAILED',
         message: 'Invalid onboarding step',
-        errors: err.errors
+        errors: err.issues || err.errors
       });
     }
     next(err);
@@ -315,8 +315,8 @@ router.post('/complete', async (req, res, next) => {
     if (err instanceof z.ZodError) {
       return res.status(400).json({
         code: 'VALIDATION_FAILED',
-        message: err.errors[0]?.message || 'Validation error',
-        errors: err.errors
+        message: (err.issues || err.issues || err.errors || [])[0]?.message || 'Validation error',
+        errors: err.issues || err.errors
       });
     }
     next(err);

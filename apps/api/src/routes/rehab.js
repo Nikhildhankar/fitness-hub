@@ -384,7 +384,7 @@ router.post('/plans', async (req, res, next) => {
     return res.status(201).json(plan);
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.errors });
+      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.issues || err.errors });
     }
     next(err);
   }
@@ -755,7 +755,7 @@ router.post('/plans/:id/log', async (req, res, next) => {
     return res.status(200).json(result);
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.errors });
+      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.issues || err.errors });
     }
     next(err);
   }
@@ -861,7 +861,7 @@ router.post('/plans/:id/advance', async (req, res, next) => {
     return res.status(200).json(updatedPlan);
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.errors });
+      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.issues || err.errors });
     }
     next(err);
   }
@@ -1052,7 +1052,7 @@ router.post('/plans/:id/flare-up', async (req, res, next) => {
     });
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.errors });
+      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.issues || err.errors });
     }
     next(err);
   }
@@ -1158,7 +1158,7 @@ router.post('/clinician-protocol', async (req, res, next) => {
     return res.status(201).json(plan);
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.errors });
+      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.issues || err.errors });
     }
     next(err);
   }
@@ -1252,7 +1252,7 @@ router.post('/plans/:id/stages', async (req, res, next) => {
     return res.status(201).json(createdStage);
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.errors });
+      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.issues || err.errors });
     }
     next(err);
   }

@@ -109,7 +109,7 @@ router.post('/', requireAuth, async (req, res, next) => {
       return res.status(400).json({
         code: 'VALIDATION_FAILED',
         message: 'Invalid custom exercise input',
-        errors: err.errors
+        errors: err.issues || err.errors
       });
     }
     next(err);
@@ -214,7 +214,7 @@ router.patch('/:id', requireAuth, async (req, res, next) => {
       return res.status(400).json({
         code: 'VALIDATION_FAILED',
         message: 'Invalid custom exercise input',
-        errors: err.errors
+        errors: err.issues || err.errors
       });
     }
     next(err);

@@ -204,9 +204,11 @@ router.post('/', async (req, res, next) => {
     }
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res
-        .status(400)
-        .json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
+      return res.status(400).json({
+        code: 'VALIDATION_FAILED',
+        message: err.message,
+        errors: err.issues || err.errors
+      });
     }
     next(err);
   }
@@ -348,9 +350,11 @@ router.patch('/:id', async (req, res, next) => {
     }
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res
-        .status(400)
-        .json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
+      return res.status(400).json({
+        code: 'VALIDATION_FAILED',
+        message: err.message,
+        errors: err.issues || err.errors
+      });
     }
     next(err);
   }
@@ -437,9 +441,11 @@ router.post('/:id/updates', async (req, res, next) => {
     }
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res
-        .status(400)
-        .json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
+      return res.status(400).json({
+        code: 'VALIDATION_FAILED',
+        message: err.message,
+        errors: err.issues || err.errors
+      });
     }
     next(err);
   }

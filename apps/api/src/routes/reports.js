@@ -167,7 +167,7 @@ router.post('/physio', requireConsent('health_data'), async (req, res, next) => 
     });
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.errors });
+      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.issues || err.errors });
     }
     next(err);
   }
@@ -238,7 +238,7 @@ router.post(['/acknowledge', '/safety/acknowledge'], async (req, res, next) => {
     return res.status(204).send();
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.errors });
+      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.issues || err.errors });
     }
     next(err);
   }

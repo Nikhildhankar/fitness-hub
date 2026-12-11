@@ -220,7 +220,7 @@ router.put('/readiness', requireAuth, requireConsent('health_data'), async (req,
       return res.status(400).json({
         code: 'VALIDATION_FAILED',
         message: 'Invalid readiness input',
-        errors: err.errors
+        errors: err.issues || err.errors
       });
     }
     next(err);
@@ -360,7 +360,7 @@ router.put(
         return res.status(400).json({
           code: 'VALIDATION_FAILED',
           message: 'Invalid check-in parameters',
-          errors: err.errors
+          errors: err.issues || err.errors
         });
       }
       next(err);

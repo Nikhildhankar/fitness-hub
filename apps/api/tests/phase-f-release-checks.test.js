@@ -262,7 +262,7 @@ describe('Phase F: Master PRD Release Gates (R1 to R4)', () => {
         path.resolve(__dirname, '../../web/src/pages/PublicContentPage.jsx'),
         'utf-8'
       );
-      expect(publicPageCode).toContain(
+      expect(publicPageCode.replace(/\s+/g, ' ')).toContain(
         'Photos are never used for training or analysis in this release'
       );
     });

@@ -164,7 +164,7 @@ router.post('/', async (req, res, next) => {
       return res.status(400).json({
         code: 'VALIDATION_FAILED',
         message: parsed.error.message,
-        errors: parsed.error.errors
+        errors: parsed.error.issues
       });
     }
 
@@ -482,7 +482,7 @@ router.post('/:id/sets', async (req, res, next) => {
       return res.status(400).json({
         code: 'VALIDATION_FAILED',
         message: parsed.error.message,
-        errors: parsed.error.errors
+        errors: parsed.error.issues
       });
     }
 
@@ -827,7 +827,7 @@ router.post('/:id/pain', async (req, res, next) => {
       return res.status(400).json({
         code: 'VALIDATION_FAILED',
         message: parsed.error.message,
-        errors: parsed.error.errors
+        errors: parsed.error.issues
       });
     }
 

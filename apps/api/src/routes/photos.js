@@ -107,7 +107,7 @@ router.post(
         return res.status(400).json({
           code: 'VALIDATION_FAILED',
           message: 'Invalid photo upload request',
-          errors: err.errors
+          errors: err.issues || err.errors
         });
       }
       next(err);

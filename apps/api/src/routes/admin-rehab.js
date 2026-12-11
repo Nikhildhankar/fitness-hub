@@ -176,7 +176,9 @@ router.post(
       if (err instanceof z.ZodError) {
         return res.status(400).json({
           code: 'VALIDATION_FAILED',
-          message: err.errors[0]?.message || 'Protocol validation failed'
+          message:
+            (err.issues || err.issues || err.errors || [])[0]?.message ||
+            'Protocol validation failed'
         });
       }
       if (
@@ -405,7 +407,7 @@ router.post(
       if (err instanceof z.ZodError) {
         return res.status(400).json({
           code: 'VALIDATION_FAILED',
-          message: err.errors[0]?.message || 'Validation failed'
+          message: (err.issues || err.issues || err.errors || [])[0]?.message || 'Validation failed'
         });
       }
       next(err);

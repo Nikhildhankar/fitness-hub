@@ -9,11 +9,21 @@ const execFileAsync = promisify(execFile);
 
 describe('Database Backup & Restore Drill (SECURITY S-56, Phase F Gate)', () => {
   const drillDbName = `fitness_hub_drill_${Date.now()}`;
-  const drillDbUrl = config.DATABASE_URL.replace(/\/fitness_hub$/, `/${drillDbName}`);
+  const parsedDbUrl = new URL(config.DATABASE_URL);
+  const drillUrlObj = new URL(config.DATABASE_URL);
+  drillUrlObj.pathname = `/${drillDbName}`;
+  const drillDbUrl = drillUrlObj.toString();
+  const pgCliEnv = {
+    ...process.env,
+    PGHOST: parsedDbUrl.hostname || 'localhost',
+    PGPORT: parsedDbUrl.port || '5432',
+    PGUSER: parsedDbUrl.username || 'postgres',
+    PGPASSWORD: parsedDbUrl.password || ''
+  };
 
   afterAll(async () => {
     try {
-      await execFileAsync('dropdb', ['--if-exists', drillDbName]);
+      await execFileAsync('dropdb', ['--if-exists', drillDbName], { env: pgCliEnv });
     } catch {
       // Ignore cleanup error if DB wasn't created
     }
@@ -69,7 +79,7 @@ describe('Database Backup & Restore Drill (SECURITY S-56, Phase F Gate)', () => 
 
   it('executes a full restore drill into an isolated test database and verifies RLS & schema', async () => {
     // 1. Create temporary drill database
-    await execFileAsync('createdb', [drillDbName]);
+    await execFileAsync('createdb', [drillDbName], { env: pgCliEnv });
 
     // 2. Dump schema from source database
     const { stdout: dumpSql } = await execFileAsync('pg_dump', [

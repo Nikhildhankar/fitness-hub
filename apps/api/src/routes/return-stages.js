@@ -126,7 +126,7 @@ router.post('/', async (req, res, next) => {
     return res.status(201).json(createdStage);
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.errors });
+      return res.status(400).json({ code: 'VALIDATION_FAILED', errors: err.issues || err.errors });
     }
     next(err);
   }

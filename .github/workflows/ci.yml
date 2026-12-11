@@ -11,7 +11,7 @@ on:
     branches: ['**']
 
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: '22'
   PNPM_VERSION: '9'
   # Minimal test-safe secrets (real values injected via repo secrets in production)
   DATABASE_URL: 'postgresql://fitnesshub:fitnesshub@localhost:5432/fitnesshub_test'

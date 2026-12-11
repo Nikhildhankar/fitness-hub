@@ -348,6 +348,9 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
       const exRes = await client.query(`SELECT id FROM exercises LIMIT 1`);
       const exId = exRes.rows[0].id;
 
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const tomorrowStr = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
       // Session 1: high pain (6/10 > stopThreshold 3/10)
       const res1 = await request(app)
         .post(`/api/v1/rehab/plans/${planId}/log`)
@@ -356,7 +359,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
         .set('Idempotency-Key', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa')
         .send({
           clientId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-          onDate: '2026-11-01',
+          onDate: todayStr,
           completedItems: [{ exerciseId: exId, done: true }],
           painBefore: 4,
           painAfter: 6
@@ -373,7 +376,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
         .set('Idempotency-Key', 'cccccccc-cccc-cccc-cccc-cccccccccccc')
         .send({
           clientId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
-          onDate: '2026-11-02',
+          onDate: tomorrowStr,
           completedItems: [{ exerciseId: exId, done: true }],
           painBefore: 5,
           painAfter: 7

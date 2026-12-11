@@ -82,7 +82,7 @@ router.post('/upload-url', requireAuth, async (req, res, next) => {
       return res.status(400).json({
         code: 'VALIDATION_FAILED',
         message: 'Invalid upload request',
-        errors: err.errors
+        errors: err.issues || err.errors
       });
     }
     next(err);
