@@ -14,10 +14,24 @@ export function csrfProtection(req, res, next) {
   // 1. Origin / Referer validation for state-changing requests
   const origin = req.headers.origin;
   if (origin) {
+    const normalizedOrigin = origin.replace(/\/+$/, '');
+    const configuredOrigins = String(config.WEB_ORIGIN || '')
+      .split(',')
+      .map((o) => o.trim().replace(/\/+$/, ''))
+      .filter(Boolean);
+    const renderExternalUrl = process.env.RENDER_EXTERNAL_URL
+      ? process.env.RENDER_EXTERNAL_URL.trim().replace(/\/+$/, '')
+      : null;
+    const hostHeader = req.get('host');
+    const sameOriginUrl = hostHeader ? `${req.protocol}://${hostHeader}` : null;
+
     const isAllowedOrigin =
-      origin === config.WEB_ORIGIN ||
+      configuredOrigins.includes(normalizedOrigin) ||
+      (renderExternalUrl && normalizedOrigin === renderExternalUrl) ||
+      (sameOriginUrl && normalizedOrigin === sameOriginUrl) ||
       (config.NODE_ENV !== 'production' &&
-        (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')));
+        (normalizedOrigin.startsWith('http://localhost:') ||
+          normalizedOrigin.startsWith('http://127.0.0.1:')));
 
     if (!isAllowedOrigin) {
       return res.status(403).json({
