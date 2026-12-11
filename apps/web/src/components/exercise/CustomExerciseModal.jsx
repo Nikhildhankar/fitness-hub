@@ -29,9 +29,9 @@ export default function CustomExerciseModal({ isOpen, onClose, onExerciseCreated
       cues: {
         setup: 'User customized exercise.',
         execution: notes.trim() || 'Execute with steady tempo and controlled breathing.',
-        mistake: 'Avoid rushing or using excess momentum.',
+        mistake: 'Avoid rushing or using excess momentum.'
       },
-      isCustom: true,
+      isCustom: true
     };
 
     try {
@@ -44,8 +44,8 @@ export default function CustomExerciseModal({ isOpen, onClose, onExerciseCreated
           equipment: [newEx.equipment],
           muscles: newEx.muscles,
           movementPattern: newEx.pattern,
-          notes: newEx.cues.execution,
-        }),
+          notes: newEx.cues.execution
+        })
       });
     } catch {
       // Handled locally
@@ -67,7 +67,10 @@ export default function CustomExerciseModal({ isOpen, onClose, onExerciseCreated
             </span>
             <h3 className="font-extrabold text-stone-900 text-lg">Add Custom Exercise</h3>
           </div>
-          <button onClick={onClose} className="text-stone-400 hover:text-stone-700 text-sm font-mono">
+          <button
+            onClick={onClose}
+            className="text-stone-400 hover:text-stone-700 text-sm font-mono"
+          >
             ✕
           </button>
         </div>

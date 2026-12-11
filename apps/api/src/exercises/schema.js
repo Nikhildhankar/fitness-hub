@@ -1,10 +1,5 @@
 import { z } from 'zod';
-import {
-  BODY_REGIONS,
-  STRESS_TAGS,
-  MOVEMENT_PATTERNS,
-  PLACES
-} from '@fitness-hub/shared';
+import { BODY_REGIONS, STRESS_TAGS, MOVEMENT_PATTERNS, PLACES } from '@fitness-hub/shared';
 
 export const bodyRegionTagSchema = z.object({
   region: z.enum(BODY_REGIONS),

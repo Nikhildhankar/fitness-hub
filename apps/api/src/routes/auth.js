@@ -40,53 +40,59 @@ const changePasswordSchema = z.object({
 });
 
 // POST /api/v1/auth/change-password — SECURITY S-18, S-13
-authRouter.post('/change-password', requireAuth, sensitiveAuthLimiter, requireReauth(10), async (req, res, next) => {
-  try {
-    const parsed = changePasswordSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({
-        code: 'VALIDATION_ERROR',
-        message: 'Invalid password format (minimum 10 characters required)',
-        errors: parsed.error.format()
-      });
-    }
+authRouter.post(
+  '/change-password',
+  requireAuth,
+  sensitiveAuthLimiter,
+  requireReauth(10),
+  async (req, res, next) => {
+    try {
+      const parsed = changePasswordSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({
+          code: 'VALIDATION_ERROR',
+          message: 'Invalid password format (minimum 10 characters required)',
+          errors: parsed.error.format()
+        });
+      }
 
-    const { currentPassword, newPassword } = parsed.data;
-    const userId = req.user.id;
+      const { currentPassword, newPassword } = parsed.data;
+      const userId = req.user.id;
 
-    const userResult = await sql`
+      const userResult = await sql`
       SELECT password_hash FROM users WHERE id = ${userId} AND deleted_at IS NULL
     `.execute(db);
 
-    if (userResult.rows.length === 0) {
-      return res.status(404).json({ code: 'NOT_FOUND', message: 'User not found' });
-    }
+      if (userResult.rows.length === 0) {
+        return res.status(404).json({ code: 'NOT_FOUND', message: 'User not found' });
+      }
 
-    const valid = await verifyPassword(userResult.rows[0].password_hash, currentPassword);
-    if (!valid) {
-      return res
-        .status(401)
-        .json({ code: 'INVALID_CREDENTIALS', message: 'Current password incorrect' });
-    }
+      const valid = await verifyPassword(userResult.rows[0].password_hash, currentPassword);
+      if (!valid) {
+        return res
+          .status(401)
+          .json({ code: 'INVALID_CREDENTIALS', message: 'Current password incorrect' });
+      }
 
-    const newHash = await hashPassword(newPassword);
+      const newHash = await hashPassword(newPassword);
 
-    await sql`
+      await sql`
       UPDATE users SET password_hash = ${newHash} WHERE id = ${userId}
     `.execute(db);
 
-    if (req.session?.id) {
-      await revokeAllUserSessions(db, userId, req.session.id);
-    }
+      if (req.session?.id) {
+        await revokeAllUserSessions(db, userId, req.session.id);
+      }
 
-    return res.status(200).json({
-      code: 'PASSWORD_CHANGED',
-      message: 'Password changed successfully'
-    });
-  } catch (err) {
-    next(err);
+      return res.status(200).json({
+        code: 'PASSWORD_CHANGED',
+        message: 'Password changed successfully'
+      });
+    } catch (err) {
+      next(err);
+    }
   }
-});
+);
 
 const changeEmailSchema = z.object({
   newEmail: z.string().email()

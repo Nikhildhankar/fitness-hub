@@ -8,30 +8,36 @@ const mockUser = {
   email: 'athlete@fitnesshub.local',
   displayName: 'Alex',
   activeInjuries: [
-    { id: 'inj-1', area: 'shoulder_r', name: 'Right Shoulder Impingement', severity: 6, status: 'active' },
-  ],
+    {
+      id: 'inj-1',
+      area: 'shoulder_r',
+      name: 'Right Shoulder Impingement',
+      severity: 6,
+      status: 'active'
+    }
+  ]
 };
 
 vi.mock('../src/context/AuthContext.jsx', () => ({
   useAuth: () => ({
     user: mockUser,
     isAuthenticated: true,
-    logout: vi.fn(),
-  }),
+    logout: vi.fn()
+  })
 }));
 
 vi.mock('../src/router/Router.jsx', () => ({
   useRouter: () => ({
     currentPath: '/today',
-    navigate: vi.fn(),
-  }),
+    navigate: vi.fn()
+  })
 }));
 
 const mockShowToast = vi.fn();
 vi.mock('../src/context/ToastContext.jsx', () => ({
   useToast: () => ({
-    showToast: mockShowToast,
-  }),
+    showToast: mockShowToast
+  })
 }));
 
 import TodayWorkoutView from '../src/components/app/TodayWorkoutView.jsx';

@@ -143,7 +143,9 @@ describe('Exercise Catalog & Tagging Ingestion (WORK-01, WORK-02, INJ-02)', () =
       expect(result.hidden).toBeGreaterThanOrEqual(1); // incomplete-exercise.yaml should be hidden
 
       // Verify published exercises exist
-      const published = await client.query("SELECT * FROM exercises WHERE slug = 'barbell-back-squat'");
+      const published = await client.query(
+        "SELECT * FROM exercises WHERE slug = 'barbell-back-squat'"
+      );
       expect(published.rows).toHaveLength(1);
       const squat = published.rows[0];
       expect(squat.status).toBe('published');
@@ -153,7 +155,9 @@ describe('Exercise Catalog & Tagging Ingestion (WORK-01, WORK-02, INJ-02)', () =
       expect(squat.content_hash).not.toBeNull();
 
       // Verify incomplete exercise was downgraded to draft (hidden)
-      const draft = await client.query("SELECT * FROM exercises WHERE slug = 'incomplete-exercise'");
+      const draft = await client.query(
+        "SELECT * FROM exercises WHERE slug = 'incomplete-exercise'"
+      );
       expect(draft.rows).toHaveLength(1);
       expect(draft.rows[0].status).toBe('draft');
 
@@ -167,9 +171,10 @@ describe('Exercise Catalog & Tagging Ingestion (WORK-01, WORK-02, INJ-02)', () =
       expect(aliasNames).toContain('Barbell Squat');
 
       // Verify exercise_tag populated with both regions and stress tags
-      const tags = await client.query('SELECT region, region_role, stress_tag FROM exercise_tag WHERE exercise_id = $1', [
-        squat.id
-      ]);
+      const tags = await client.query(
+        'SELECT region, region_role, stress_tag FROM exercise_tag WHERE exercise_id = $1',
+        [squat.id]
+      );
       const regions = tags.rows.filter((r) => r.region !== null).map((r) => r.region);
       const stressTags = tags.rows.filter((r) => r.stress_tag !== null).map((r) => r.stress_tag);
 
@@ -187,7 +192,9 @@ describe('Exercise Catalog & Tagging Ingestion (WORK-01, WORK-02, INJ-02)', () =
       expect(secondRun.updated).toBeGreaterThanOrEqual(7);
 
       // Verify count did not duplicate
-      const squatCount = await client.query("SELECT count(*) FROM exercises WHERE slug = 'barbell-back-squat'");
+      const squatCount = await client.query(
+        "SELECT count(*) FROM exercises WHERE slug = 'barbell-back-squat'"
+      );
       expect(parseInt(squatCount.rows[0].count, 10)).toBe(1);
     });
   });

@@ -87,7 +87,8 @@ describe('Phase A: Access & Authentication End-to-End Suite', () => {
     expect(res.headers['set-cookie']).toBeDefined();
 
     // Verify user was stored in database with Argon2id password hash
-    const userRes = await sql`SELECT id, password_hash FROM users WHERE email = ${testEmail}`.execute(db);
+    const userRes =
+      await sql`SELECT id, password_hash FROM users WHERE email = ${testEmail}`.execute(db);
     expect(userRes.rows.length).toBe(1);
     expect(userRes.rows[0].password_hash).toMatch(/^\$argon2id\$/);
   });
@@ -203,15 +204,15 @@ describe('Phase A: Access & Authentication End-to-End Suite', () => {
 
     const sessionCookies = loginRes.headers['set-cookie'];
     expect(sessionCookies).toBeDefined();
-    const sessionCookie = sessionCookies.find((c) => c.startsWith('session_id=') || c.startsWith('__Host-session_id='));
+    const sessionCookie = sessionCookies.find(
+      (c) => c.startsWith('session_id=') || c.startsWith('__Host-session_id=')
+    );
     expect(sessionCookie).toBeDefined();
 
     const loggedInCsrf = loginRes.body.csrfToken;
 
     // Verify session works on /session/me
-    const meRes = await request(app)
-      .get('/api/v1/session/me')
-      .set('Cookie', sessionCookies);
+    const meRes = await request(app).get('/api/v1/session/me').set('Cookie', sessionCookies);
 
     expect(meRes.status).toBe(200);
     expect(meRes.body.user.email).toBe(testEmail);
@@ -226,9 +227,7 @@ describe('Phase A: Access & Authentication End-to-End Suite', () => {
     expect(logoutRes.body.code).toBe('LOGGED_OUT');
 
     // Confirm session is now rejected
-    const afterLogout = await request(app)
-      .get('/api/v1/session/me')
-      .set('Cookie', sessionCookies);
+    const afterLogout = await request(app).get('/api/v1/session/me').set('Cookie', sessionCookies);
 
     expect(afterLogout.status).toBe(401);
   });

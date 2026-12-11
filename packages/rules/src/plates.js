@@ -4,7 +4,7 @@
 export function calculatePlates({
   targetWeightKg,
   barWeightKg = 20,
-  availablePlates = [25, 20, 15, 10, 5, 2.5, 1.25],
+  availablePlates = [25, 20, 15, 10, 5, 2.5, 1.25]
 }) {
   const target = parseFloat(targetWeightKg);
   const bar = parseFloat(barWeightKg);
@@ -14,7 +14,7 @@ export function calculatePlates({
       perSide: [],
       totalWeightKg: bar,
       barWeightKg: bar,
-      remainderKg: target > 0 ? Math.max(0, target - bar) : 0,
+      remainderKg: target > 0 ? Math.max(0, target - bar) : 0
     };
   }
 
@@ -39,6 +39,6 @@ export function calculatePlates({
     perSide,
     totalWeightKg: loadedWeight,
     barWeightKg: bar,
-    remainderKg: remainder,
+    remainderKg: remainder
   };
 }

@@ -21,7 +21,7 @@ definition:
                 reps: 8
                 restSeconds: 120
                 rpe: 8
-              tempo: "3-0-1-0"
+              tempo: '3-0-1-0'
               cues:
                 - Keep feet firmly planted
                 - Drive symmetrically off chest
@@ -32,7 +32,7 @@ definition:
                 reps: 6
                 restSeconds: 120
                 rpe: 8
-              tempo: "2-1-1-0"
+              tempo: '2-1-1-0'
               cues:
                 - Control full range of motion
         - day: 2
@@ -44,7 +44,7 @@ definition:
                 reps: 6
                 restSeconds: 180
                 rpe: 8
-              tempo: "3-1-1-0"
+              tempo: '3-1-1-0'
               cues:
                 - Brace deeply before descent
                 - Drive through midfoot
@@ -55,6 +55,6 @@ definition:
                 reps: 10
                 restSeconds: 120
                 rpe: 7
-              tempo: "3-1-1-0"
+              tempo: '3-1-1-0'
               cues:
                 - Feel tension in hamstrings

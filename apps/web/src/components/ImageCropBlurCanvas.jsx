@@ -87,7 +87,7 @@ export function ImageCropBlurCanvas({ imageSource, onProcessed, onCancel }) {
     const x = (e.clientX - rect.left) * scaleX;
     const y = (e.clientY - rect.top) * scaleY;
 
-    setBlurRegions(prev => [...prev, { x, y, radius: 40 }]);
+    setBlurRegions((prev) => [...prev, { x, y, radius: 40 }]);
   };
 
   const handleExportClean = () => {
@@ -109,9 +109,7 @@ export function ImageCropBlurCanvas({ imageSource, onProcessed, onCancel }) {
   return (
     <div className="flex flex-col items-center gap-4 p-5 bg-white rounded-[28px] border-2 border-stone-900 shadow-xl">
       <div className="flex flex-wrap justify-between items-center w-full gap-2 text-xs">
-        <span className="badge-skip text-[10px]">
-          Device-Side Privacy Shield
-        </span>
+        <span className="badge-skip text-[10px]">Device-Side Privacy Shield</span>
         <div className="flex gap-2">
           <button
             type="button"

@@ -34,7 +34,12 @@ export async function ensureReviewer(client, reviewer) {
     `INSERT INTO reviewers (name, credential, registration_no, scope, active)
      VALUES ($1, $2, $3, $4, true)
      RETURNING id`,
-    [reviewer.name, reviewer.credential, reviewer.registration_no || null, ['physiotherapy', 'orthopedics']]
+    [
+      reviewer.name,
+      reviewer.credential,
+      reviewer.registration_no || null,
+      ['physiotherapy', 'orthopedics']
+    ]
   );
 
   return result.rows[0].id;
@@ -47,7 +52,9 @@ async function resolveExerciseId(client, exerciseSlugOrId) {
   if (!exerciseSlugOrId) return null;
 
   // Check if UUID
-  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(exerciseSlugOrId);
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    exerciseSlugOrId
+  );
   if (isUuid) {
     const res = await client.query('SELECT id FROM exercises WHERE id = $1', [exerciseSlugOrId]);
     return res.rows[0]?.id || null;
@@ -71,7 +78,9 @@ export async function saveProtocol(client, protocolData, options = {}) {
 
   const placeholderMatch = findReviewerPlaceholder(parsed);
   if (placeholderMatch && !allowPlaceholders) {
-    throw new Error(`Protocol '${parsed.slug}' contains unresolved 'REVIEWER' placeholder at: ${placeholderMatch}`);
+    throw new Error(
+      `Protocol '${parsed.slug}' contains unresolved 'REVIEWER' placeholder at: ${placeholderMatch}`
+    );
   }
 
   // Determine reviewer ID if reviewer metadata provided
@@ -83,7 +92,9 @@ export async function saveProtocol(client, protocolData, options = {}) {
   let status = overrideStatus || parsed.status || 'draft';
   if (status === 'published') {
     if (placeholderMatch) {
-      throw new Error(`Cannot publish protocol with 'REVIEWER' placeholders at: ${placeholderMatch}`);
+      throw new Error(
+        `Cannot publish protocol with 'REVIEWER' placeholders at: ${placeholderMatch}`
+      );
     }
     if (!reviewerId || !parsed.source || !parsed.reviewed_on) {
       throw new Error(`Cannot publish protocol without reviewer, source, and reviewed_on date.`);
@@ -202,7 +213,9 @@ export async function ingestRehabProtocols(options = {}) {
       return results;
     }
 
-    const files = fs.readdirSync(directoryPath).filter((f) => f.endsWith('.yaml') || f.endsWith('.yml'));
+    const files = fs
+      .readdirSync(directoryPath)
+      .filter((f) => f.endsWith('.yaml') || f.endsWith('.yml'));
     results.total = files.length;
 
     for (const file of files) {

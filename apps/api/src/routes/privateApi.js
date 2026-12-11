@@ -112,4 +112,3 @@ privateApiRouter.use('/api/v1/safety', reportsRouter);
 privateApiRouter.use('/safety', reportsRouter);
 
 export default privateApiRouter;
-

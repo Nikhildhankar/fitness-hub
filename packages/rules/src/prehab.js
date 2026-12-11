@@ -8,7 +8,10 @@ export const DEFAULT_PREHAB_MOVEMENTS = [
     body_regions: ['lower_back', 'core', 'hip_l', 'hip_r'],
     kind: 'prehab',
     dose: { sets: 2, reps: 8, hold_s: 3, rest_s: 15 },
-    cues: ['Neutral lumbar spine, no tilting hips', 'Reach opposite arm and leg long without hyperextending'],
+    cues: [
+      'Neutral lumbar spine, no tilting hips',
+      'Reach opposite arm and leg long without hyperextending'
+    ]
   },
   {
     id: 'prehab-glute-bridge',
@@ -16,7 +19,7 @@ export const DEFAULT_PREHAB_MOVEMENTS = [
     body_regions: ['lower_back', 'glutes', 'hip_l', 'hip_r'],
     kind: 'prehab',
     dose: { sets: 2, reps: 10, hold_s: 3, rest_s: 15 },
-    cues: ['Drive through heels, squeeze glutes at top', 'Avoid arching through lower back'],
+    cues: ['Drive through heels, squeeze glutes at top', 'Avoid arching through lower back']
   },
   {
     id: 'prehab-band-external-rotation',
@@ -24,7 +27,7 @@ export const DEFAULT_PREHAB_MOVEMENTS = [
     body_regions: ['shoulder_l', 'shoulder_r'],
     kind: 'prehab',
     dose: { sets: 2, reps: 12, hold_s: 1, rest_s: 20 },
-    cues: ['Elbow pinned to ribcage at 90 degrees', 'Rotate forearm outward smoothly with control'],
+    cues: ['Elbow pinned to ribcage at 90 degrees', 'Rotate forearm outward smoothly with control']
   },
   {
     id: 'prehab-scapular-wall-slides',
@@ -32,7 +35,7 @@ export const DEFAULT_PREHAB_MOVEMENTS = [
     body_regions: ['shoulder_l', 'shoulder_r', 'upper_back'],
     kind: 'prehab',
     dose: { sets: 2, reps: 10, hold_s: 2, rest_s: 15 },
-    cues: ['Keep forearms and lower back in contact with wall', 'Reach upward into a Y shape'],
+    cues: ['Keep forearms and lower back in contact with wall', 'Reach upward into a Y shape']
   },
   {
     id: 'prehab-spanish-squat-isometric',
@@ -40,7 +43,7 @@ export const DEFAULT_PREHAB_MOVEMENTS = [
     body_regions: ['knee_l', 'knee_r', 'quads'],
     kind: 'prehab',
     dose: { sets: 3, reps: 1, hold_s: 30, rest_s: 30 },
-    cues: ['Band behind knees, shin vertical', 'Sit back into 60 degree squat and hold firmly'],
+    cues: ['Band behind knees, shin vertical', 'Sit back into 60 degree squat and hold firmly']
   },
   {
     id: 'prehab-tibialis-raise',
@@ -48,8 +51,8 @@ export const DEFAULT_PREHAB_MOVEMENTS = [
     body_regions: ['ankle_l', 'ankle_r', 'shins'],
     kind: 'prehab',
     dose: { sets: 2, reps: 15, hold_s: 1, rest_s: 15 },
-    cues: ['Back against wall, pull toes up toward shins as high as possible', 'Control descent'],
-  },
+    cues: ['Back against wall, pull toes up toward shins as high as possible', 'Control descent']
+  }
 ];
 
 /**
@@ -66,7 +69,7 @@ export function generatePrehabBlock({
   injuries = [],
   libraryExercises = [],
   rules = [],
-  maxMinutes = 8,
+  maxMinutes = 8
 }) {
   if (!Array.isArray(injuries) || injuries.length === 0) {
     return null;
@@ -87,8 +90,8 @@ export function generatePrehabBlock({
   }
 
   const pool = [
-    ...libraryExercises.filter(e => e.kind === 'prehab'),
-    ...DEFAULT_PREHAB_MOVEMENTS,
+    ...libraryExercises.filter((e) => e.kind === 'prehab'),
+    ...DEFAULT_PREHAB_MOVEMENTS
   ];
 
   const eligibleCandidates = [];
@@ -105,13 +108,18 @@ export function generatePrehabBlock({
     }
 
     // Check if relevant to any injured region
-    const targetsInjuredRegion = Array.isArray(item.body_regions) &&
-      item.body_regions.some(r => injuredRegions.has(r) || Array.from(injuredRegions).some(ir => ir.startsWith(r) || r.startsWith(ir)));
+    const targetsInjuredRegion =
+      Array.isArray(item.body_regions) &&
+      item.body_regions.some(
+        (r) =>
+          injuredRegions.has(r) ||
+          Array.from(injuredRegions).some((ir) => ir.startsWith(r) || r.startsWith(ir))
+      );
 
     if (targetsInjuredRegion) {
       eligibleCandidates.push({
         item,
-        classification,
+        classification
       });
     }
   }
@@ -138,13 +146,13 @@ export function generatePrehabBlock({
         id: item.id,
         name: item.name,
         body_regions: item.body_regions,
-        kind: 'prehab',
+        kind: 'prehab'
       },
       dose: item.dose,
       cues: item.cues || [],
       estimatedDurationSeconds: duration,
       action: classification.action,
-      reasons: classification.reasons,
+      reasons: classification.reasons
     });
 
     currentSeconds += duration;
@@ -153,7 +161,7 @@ export function generatePrehabBlock({
   return {
     targetMinutes,
     durationSeconds: currentSeconds,
-    exercises,
+    exercises
   };
 }
 
@@ -174,18 +182,18 @@ export function insertPrehabBlock({ sessionPlan, prehabBlock }) {
     return sessionPlan;
   }
 
-  const existingEstimated = sessionPlan.estimatedTotalSeconds || (
+  const existingEstimated =
+    sessionPlan.estimatedTotalSeconds ||
     (sessionPlan.warmup?.durationSeconds || 0) +
-    (sessionPlan.main?.durationSeconds || 0) +
-    (sessionPlan.cooldown?.durationSeconds || 0)
-  );
+      (sessionPlan.main?.durationSeconds || 0) +
+      (sessionPlan.cooldown?.durationSeconds || 0);
 
   return {
     ...sessionPlan,
     prehab: {
       durationSeconds: prehabBlock.durationSeconds,
-      exercises: prehabBlock.exercises,
+      exercises: prehabBlock.exercises
     },
-    estimatedTotalSeconds: existingEstimated + prehabBlock.durationSeconds,
+    estimatedTotalSeconds: existingEstimated + prehabBlock.durationSeconds
   };
 }

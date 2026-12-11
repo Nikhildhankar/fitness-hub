@@ -76,8 +76,8 @@ describe('Workout Builder & Plan Management API (WORK-04, WORK-05, WORK-06)', ()
     const exRes = await client.query(
       `SELECT id, slug, name FROM exercises WHERE slug IN ('barbell-back-squat', 'overhead-press')`
     );
-    squatExercise = exRes.rows.find(e => e.slug === 'barbell-back-squat');
-    pressExercise = exRes.rows.find(e => e.slug === 'overhead-press');
+    squatExercise = exRes.rows.find((e) => e.slug === 'barbell-back-squat');
+    pressExercise = exRes.rows.find((e) => e.slug === 'overhead-press');
 
     // If exercises not in DB, seed a minimal squat and press
     if (!squatExercise) {
@@ -151,8 +151,8 @@ describe('Workout Builder & Plan Management API (WORK-04, WORK-05, WORK-06)', ()
                   sets: 4,
                   reps: 8,
                   restSeconds: 90,
-                  rpe: 8,
-                },
+                  rpe: 8
+                }
               },
               {
                 exerciseId: pressExercise.id,
@@ -160,12 +160,12 @@ describe('Workout Builder & Plan Management API (WORK-04, WORK-05, WORK-06)', ()
                 prescription: {
                   sets: 3,
                   reps: 10,
-                  restSeconds: 60,
-                },
-              },
-            ],
-          },
-        ],
+                  restSeconds: 60
+                }
+              }
+            ]
+          }
+        ]
       };
 
       const key = crypto.randomUUID();
@@ -200,13 +200,11 @@ describe('Workout Builder & Plan Management API (WORK-04, WORK-05, WORK-06)', ()
     });
 
     it('lists user plans with template filtering and cursor pagination', async () => {
-      const res = await request(app)
-        .get('/api/v1/plans?templates=true')
-        .set('Cookie', cookieA);
+      const res = await request(app).get('/api/v1/plans?templates=true').set('Cookie', cookieA);
 
       expect(res.status).toBe(200);
       expect(Array.isArray(res.body.items)).toBe(true);
-      expect(res.body.items.some(p => p.id === createdPlanId)).toBe(true);
+      expect(res.body.items.some((p) => p.id === createdPlanId)).toBe(true);
     });
 
     it('updates plan name and replaces sections with PATCH /api/v1/plans/:id', async () => {
@@ -223,12 +221,12 @@ describe('Workout Builder & Plan Management API (WORK-04, WORK-05, WORK-06)', ()
                   sets: 5,
                   reps: 5,
                   restSeconds: 120,
-                  rpe: 9,
-                },
-              },
-            ],
-          },
-        ],
+                  rpe: 9
+                }
+              }
+            ]
+          }
+        ]
       };
 
       const res = await request(app)
@@ -278,7 +276,9 @@ describe('Workout Builder & Plan Management API (WORK-04, WORK-05, WORK-06)', ()
       expect(postRes.status).toBe(200);
       expect(postRes.body.hasBlockedItems).toBe(true);
 
-      const squatItem = postRes.body.sections[0].items.find(i => i.exerciseId === squatExercise.id);
+      const squatItem = postRes.body.sections[0].items.find(
+        (i) => i.exerciseId === squatExercise.id
+      );
       expect(squatItem.blockedReason).toBeDefined();
       expect(squatItem.blockedReason).toContain('axial load blocked');
     });
@@ -290,7 +290,7 @@ describe('Workout Builder & Plan Management API (WORK-04, WORK-05, WORK-06)', ()
         minutes: 30,
         place: 'gym',
         goal: 'strength',
-        seed: 42,
+        seed: 42
       };
 
       const res = await request(app)
@@ -305,7 +305,9 @@ describe('Workout Builder & Plan Management API (WORK-04, WORK-05, WORK-06)', ()
       expect(res.body.estimatedMinutes).toBeLessThanOrEqual(33);
 
       // Verify that Barbell Back Squat (blocked by lower back injury) is NOT in generated plan
-      const allGenExerciseIds = res.body.plan.sections.flatMap(s => s.items.map(i => i.exerciseId));
+      const allGenExerciseIds = res.body.plan.sections.flatMap((s) =>
+        s.items.map((i) => i.exerciseId)
+      );
       expect(allGenExerciseIds).not.toContain(squatExercise.id);
     });
 

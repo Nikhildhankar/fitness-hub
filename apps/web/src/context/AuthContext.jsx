@@ -47,14 +47,14 @@ const BASE_USER_TEMPLATE = {
     ai_coach: false,
     media_upload: true,
     photos: true,
-    reminders: true,
+    reminders: true
   },
   activeInjuries: [],
   contextSettings: {
     environment: 'both',
     equipment: ['barbell', 'dumbbell', 'bench', 'squat_rack', 'cable', 'pullup_bar'],
-    experience: 'intermediate',
-  },
+    experience: 'intermediate'
+  }
 };
 
 export function AuthProvider({ children }) {
@@ -112,7 +112,7 @@ export function AuthProvider({ children }) {
             setUser((prev) => ({
               ...BASE_USER_TEMPLATE,
               ...prev,
-              ...remoteData.user,
+              ...remoteData.user
             }));
           }
         }
@@ -129,7 +129,7 @@ export function AuthProvider({ children }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password })
       });
 
       const data = await res.json();
@@ -151,7 +151,7 @@ export function AuthProvider({ children }) {
         }
         const authenticatedUser = {
           ...BASE_USER_TEMPLATE,
-          ...data.user,
+          ...data.user
         };
         setUser(authenticatedUser);
         setIsOnboarded(true);
@@ -175,7 +175,7 @@ export function AuthProvider({ children }) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify(payload),
+      body: JSON.stringify(payload)
     });
 
     const data = await res.json();
@@ -190,7 +190,7 @@ export function AuthProvider({ children }) {
 
     const authenticatedUser = {
       ...BASE_USER_TEMPLATE,
-      ...data.user,
+      ...data.user
     };
     setUser(authenticatedUser);
     setIsOnboarded(true);
@@ -207,8 +207,8 @@ export function AuthProvider({ children }) {
         email,
         password,
         dob,
-        displayName: displayName || email.split('@')[0],
-      }),
+        displayName: displayName || email.split('@')[0]
+      })
     });
 
     const data = await res.json();
@@ -228,7 +228,7 @@ export function AuthProvider({ children }) {
     if (data.user) {
       const authenticatedUser = {
         ...BASE_USER_TEMPLATE,
-        ...data.user,
+        ...data.user
       };
       setUser(authenticatedUser);
       setIsOnboarded(false);
@@ -242,7 +242,7 @@ export function AuthProvider({ children }) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ token }),
+      body: JSON.stringify({ token })
     });
 
     const data = await res.json();
@@ -274,7 +274,7 @@ export function AuthProvider({ children }) {
     // 1. Optimistic local update
     setUser((prev) => ({
       ...prev,
-      ...patchData,
+      ...patchData
     }));
 
     // 2. Persist to API
@@ -283,7 +283,7 @@ export function AuthProvider({ children }) {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify(patchData),
+        body: JSON.stringify(patchData)
       });
       if (res.ok) {
         const updated = await res.json();
@@ -305,21 +305,21 @@ export function AuthProvider({ children }) {
   const updateInjuries = (injuries) => {
     setUser((prev) => ({
       ...prev,
-      activeInjuries: injuries,
+      activeInjuries: injuries
     }));
   };
 
   const updateConsents = (consents) => {
     setUser((prev) => ({
       ...prev,
-      consents: { ...prev?.consents, ...consents },
+      consents: { ...prev?.consents, ...consents }
     }));
   };
 
   const completeOnboarding = (profileData) => {
     setUser((prev) => ({
       ...prev,
-      ...profileData,
+      ...profileData
     }));
     setIsOnboarded(true);
     localStorage.setItem('fh_onboarded', 'true');
@@ -340,7 +340,7 @@ export function AuthProvider({ children }) {
         toggleMindsetMode,
         updateInjuries,
         updateConsents,
-        completeOnboarding,
+        completeOnboarding
       }}
     >
       {children}

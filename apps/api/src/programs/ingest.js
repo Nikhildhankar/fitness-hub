@@ -34,17 +34,17 @@ const programSchema = z.object({
                   reps: z.number().int().min(1).max(100).optional(),
                   durationSeconds: z.number().int().min(1).max(3600).optional(),
                   restSeconds: z.number().int().min(0).max(600).default(90),
-                  rpe: z.number().min(1).max(10).optional(),
+                  rpe: z.number().min(1).max(10).optional()
                 }),
                 tempo: z.string().optional(),
-                cues: z.array(z.string()).optional(),
+                cues: z.array(z.string()).optional()
               })
-            ),
+            )
           })
-        ),
+        )
       })
-    ),
-  }),
+    )
+  })
 });
 
 /**
@@ -58,7 +58,7 @@ export async function ingestPrograms(options = {}) {
     total: 0,
     inserted: 0,
     updated: 0,
-    errors: [],
+    errors: []
   };
 
   try {
@@ -66,12 +66,14 @@ export async function ingestPrograms(options = {}) {
       throw new Error(`Directory not found: ${directoryPath}`);
     }
 
-    const files = fs.readdirSync(directoryPath).filter(f => f.endsWith('.yaml') || f.endsWith('.yml'));
+    const files = fs
+      .readdirSync(directoryPath)
+      .filter((f) => f.endsWith('.yaml') || f.endsWith('.yml'));
     results.total = files.length;
 
     // Load existing exercises for slug -> id mapping
     const exRes = await client.query('SELECT id, slug FROM exercises');
-    const slugToId = new Map(exRes.rows.map(r => [r.slug, r.id]));
+    const slugToId = new Map(exRes.rows.map((r) => [r.slug, r.id]));
 
     await client.query('BEGIN');
 
@@ -96,24 +98,25 @@ export async function ingestPrograms(options = {}) {
       const program = parseResult.data;
 
       // Populate exerciseId for items if exerciseSlug matches an existing exercise
-      const resolvedSchedule = program.definition.schedule.map(w => ({
+      const resolvedSchedule = program.definition.schedule.map((w) => ({
         ...w,
-        days: w.days.map(d => ({
+        days: w.days.map((d) => ({
           ...d,
-          items: d.items.map(i => {
-            const exerciseId = i.exerciseId || (i.exerciseSlug ? slugToId.get(i.exerciseSlug) : null);
+          items: d.items.map((i) => {
+            const exerciseId =
+              i.exerciseId || (i.exerciseSlug ? slugToId.get(i.exerciseSlug) : null);
             return {
               ...i,
-              exerciseId: exerciseId || null,
+              exerciseId: exerciseId || null
             };
-          }),
-        })),
+          })
+        }))
       }));
 
       const finalDefinition = {
         ...program.definition,
         description: program.description || null,
-        schedule: resolvedSchedule,
+        schedule: resolvedSchedule
       };
 
       const upsertRes = await client.query(
@@ -134,7 +137,7 @@ export async function ingestPrograms(options = {}) {
           program.equipment,
           program.level,
           JSON.stringify(finalDefinition),
-          program.status,
+          program.status
         ]
       );
 
@@ -158,11 +161,11 @@ export async function ingestPrograms(options = {}) {
 // Standalone execution support
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   ingestPrograms()
-    .then(res => {
+    .then((res) => {
       console.log('Programs ingestion completed:', res);
       process.exit(0);
     })
-    .catch(err => {
+    .catch((err) => {
       console.error('Programs ingestion failed:', err);
       process.exit(1);
     });

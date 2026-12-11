@@ -4,7 +4,7 @@ import {
   checkPainStepBack,
   getNextPhase,
   getPreviousPhase,
-  REHAB_PHASES_ORDER,
+  REHAB_PHASES_ORDER
 } from '../src/rehab-criteria.js';
 
 describe('Rehab Graduation Criteria & State Machine (REHAB-02, REHAB-08, Algorithm 5.2)', () => {
@@ -36,13 +36,13 @@ describe('Rehab Graduation Criteria & State Machine (REHAB-02, REHAB-08, Algorit
       { type: 'sessions_completed', value: 6, label: '6 sessions logged' },
       { type: 'days_in_phase_min', value: 14, label: 'At least 14 days in phase' },
       { type: 'rom_self_report', label: 'Pain-free range of motion' },
-      { type: 'strength_test_self_report', label: 'Single leg balance test' },
+      { type: 'strength_test_self_report', label: 'Single leg balance test' }
     ];
 
     it('returns eligible: false when criteria are not satisfied', () => {
       const logs = [
         { on_date: '2026-09-10', pain_after: 4, completed_items: [{ done: true }] },
-        { on_date: '2026-09-08', pain_after: 3, completed_items: [{ done: true }] },
+        { on_date: '2026-09-08', pain_after: 3, completed_items: [{ done: true }] }
       ];
 
       const res = evaluateGraduationCriteria({
@@ -50,28 +50,28 @@ describe('Rehab Graduation Criteria & State Machine (REHAB-02, REHAB-08, Algorit
         logs,
         phaseStartedOn: '2026-09-01',
         currentDate: '2026-09-10', // 9 days in phase
-        userAnswers: { rom_self_report: false, strength_test_self_report: false },
+        userAnswers: { rom_self_report: false, strength_test_self_report: false }
       });
 
       expect(res.eligible).toBe(false);
       expect(res.criteriaStatus.length).toBe(5);
 
-      const painStatus = res.criteriaStatus.find(c => c.type === 'pain_max');
+      const painStatus = res.criteriaStatus.find((c) => c.type === 'pain_max');
       expect(painStatus.met).toBe(false); // 4 > 2
       expect(painStatus.current).toBe(4);
 
-      const sessionStatus = res.criteriaStatus.find(c => c.type === 'sessions_completed');
+      const sessionStatus = res.criteriaStatus.find((c) => c.type === 'sessions_completed');
       expect(sessionStatus.met).toBe(false); // 2 < 6
       expect(sessionStatus.current).toBe(2);
 
-      const daysStatus = res.criteriaStatus.find(c => c.type === 'days_in_phase_min');
+      const daysStatus = res.criteriaStatus.find((c) => c.type === 'days_in_phase_min');
       expect(daysStatus.met).toBe(false); // 9 < 14
       expect(daysStatus.current).toBe(9);
 
-      const romStatus = res.criteriaStatus.find(c => c.type === 'rom_self_report');
+      const romStatus = res.criteriaStatus.find((c) => c.type === 'rom_self_report');
       expect(romStatus.met).toBe(false);
 
-      const strengthStatus = res.criteriaStatus.find(c => c.type === 'strength_test_self_report');
+      const strengthStatus = res.criteriaStatus.find((c) => c.type === 'strength_test_self_report');
       expect(strengthStatus.met).toBe(false);
     });
 
@@ -82,7 +82,7 @@ describe('Rehab Graduation Criteria & State Machine (REHAB-02, REHAB-08, Algorit
         { on_date: '2026-09-16', pain_after: 2, completed_items: [{ done: true }] },
         { on_date: '2026-09-14', pain_after: 2, completed_items: [{ done: true }] },
         { on_date: '2026-09-12', pain_after: 3, completed_items: [{ done: true }] },
-        { on_date: '2026-09-10', pain_after: 3, completed_items: [{ done: true }] },
+        { on_date: '2026-09-10', pain_after: 3, completed_items: [{ done: true }] }
       ];
 
       const res = evaluateGraduationCriteria({
@@ -90,11 +90,11 @@ describe('Rehab Graduation Criteria & State Machine (REHAB-02, REHAB-08, Algorit
         logs,
         phaseStartedOn: '2026-09-01',
         currentDate: '2026-09-20', // 19 days in phase
-        userAnswers: { rom_self_report: true, strength_test_self_report: true },
+        userAnswers: { rom_self_report: true, strength_test_self_report: true }
       });
 
       expect(res.eligible).toBe(true);
-      expect(res.criteriaStatus.every(c => c.met)).toBe(true);
+      expect(res.criteriaStatus.every((c) => c.met)).toBe(true);
     });
 
     it('handles empty criteria gracefully', () => {
@@ -110,7 +110,7 @@ describe('Rehab Graduation Criteria & State Machine (REHAB-02, REHAB-08, Algorit
     it('does not step back with fewer than 2 logs', () => {
       const res = checkPainStepBack({
         logs: [{ on_date: '2026-09-10', pain_after: 8 }],
-        stopThreshold,
+        stopThreshold
       });
       expect(res.shouldStepBack).toBe(false);
     });
@@ -119,9 +119,9 @@ describe('Rehab Graduation Criteria & State Machine (REHAB-02, REHAB-08, Algorit
       const res = checkPainStepBack({
         logs: [
           { on_date: '2026-09-12', pain_after: 2 },
-          { on_date: '2026-09-10', pain_after: 3 },
+          { on_date: '2026-09-10', pain_after: 3 }
         ],
-        stopThreshold,
+        stopThreshold
       });
       expect(res.shouldStepBack).toBe(false);
     });
@@ -130,21 +130,23 @@ describe('Rehab Graduation Criteria & State Machine (REHAB-02, REHAB-08, Algorit
       const res = checkPainStepBack({
         logs: [
           { on_date: '2026-09-14', pain_after: 4 },
-          { on_date: '2026-09-12', pain_after: 4 },
+          { on_date: '2026-09-12', pain_after: 4 }
         ],
-        stopThreshold,
+        stopThreshold
       });
       expect(res.shouldStepBack).toBe(true);
-      expect(res.reason).toContain('Pain exceeded threshold (3/10) in 2 consecutive sessions (4/10 then 4/10)');
+      expect(res.reason).toContain(
+        'Pain exceeded threshold (3/10) in 2 consecutive sessions (4/10 then 4/10)'
+      );
     });
 
     it('triggers step back when pain worsens above threshold across consecutive sessions', () => {
       const res = checkPainStepBack({
         logs: [
           { on_date: '2026-09-14', pain_after: 6 },
-          { on_date: '2026-09-12', pain_after: 4 },
+          { on_date: '2026-09-12', pain_after: 4 }
         ],
-        stopThreshold,
+        stopThreshold
       });
       expect(res.shouldStepBack).toBe(true);
       expect(res.reason).toContain('Pain escalated');

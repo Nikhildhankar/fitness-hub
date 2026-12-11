@@ -10,7 +10,7 @@ import {
   validateLoginForm,
   isAdult,
   calculateAge,
-  MIN_PASSWORD_LENGTH,
+  MIN_PASSWORD_LENGTH
 } from '../src/components/auth/authSchema.js';
 import InjuriesPage from '../src/pages/InjuriesPage.jsx';
 import ProgressPage from '../src/pages/ProgressPage.jsx';
@@ -32,10 +32,10 @@ const mockUser = {
       severity: 4,
       status: 'active',
       side: 'right',
-      onset: 'gradual',
-    },
+      onset: 'gradual'
+    }
   ],
-  mindsetMode: false,
+  mindsetMode: false
 };
 
 let currentPath = '/today';
@@ -56,22 +56,22 @@ vi.mock('../src/context/AuthContext.jsx', () => ({
     verifyTotp: mockVerifyTotp,
     toggleMindsetMode: mockToggleMindsetMode,
     updateInjuries: mockUpdateInjuries,
-    logout: vi.fn(),
-  }),
+    logout: vi.fn()
+  })
 }));
 
 vi.mock('../src/router/Router.jsx', () => ({
   useRouter: () => ({
     currentPath,
-    navigate: mockNavigate,
+    navigate: mockNavigate
   }),
-  Link: ({ to, children }) => <a href={to}>{children}</a>,
+  Link: ({ to, children }) => <a href={to}>{children}</a>
 }));
 
 vi.mock('../src/context/ToastContext.jsx', () => ({
   useToast: () => ({
-    showToast: vi.fn(),
-  }),
+    showToast: vi.fn()
+  })
 }));
 
 describe('Phase E: Merge and Cleanup Architecture & Dead-Control Gate', () => {
@@ -129,7 +129,7 @@ describe('Phase E: Merge and Cleanup Architecture & Dead-Control Gate', () => {
         email: 'test@example.com',
         password: 'Pass9',
         dob: '2000-01-01',
-        consents: { health_data: true },
+        consents: { health_data: true }
       });
       expect(shortPwd.valid).toBe(false);
       expect(shortPwd.errors.password).toContain(`${MIN_PASSWORD_LENGTH} characters`);
@@ -139,7 +139,7 @@ describe('Phase E: Merge and Cleanup Architecture & Dead-Control Gate', () => {
         email: 'test@example.com',
         password: 'ValidPassword123!',
         dob: '2015-05-10',
-        consents: { health_data: true },
+        consents: { health_data: true }
       });
       expect(underage.valid).toBe(false);
       expect(underage.errors.dob).toContain('18 years old');
@@ -149,7 +149,7 @@ describe('Phase E: Merge and Cleanup Architecture & Dead-Control Gate', () => {
         email: 'test@example.com',
         password: 'ValidPassword123!',
         dob: '1995-03-20',
-        consents: { health_data: false },
+        consents: { health_data: false }
       });
       expect(noConsent.valid).toBe(false);
       expect(noConsent.errors.health_data).toBeDefined();
@@ -159,7 +159,7 @@ describe('Phase E: Merge and Cleanup Architecture & Dead-Control Gate', () => {
         email: 'athlete@example.com',
         password: 'ValidPassword123!',
         dob: '1998-07-15',
-        consents: { health_data: true },
+        consents: { health_data: true }
       });
       expect(validForm.valid).toBe(true);
       expect(Object.keys(validForm.errors).length).toBe(0);

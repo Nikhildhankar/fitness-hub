@@ -21,16 +21,19 @@ export function ToastProvider({ children }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const showToast = useCallback((message, type = 'success', duration = 3500) => {
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setToasts((prev) => [...prev, { id, message, type }]);
+  const showToast = useCallback(
+    (message, type = 'success', duration = 3500) => {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      setToasts((prev) => [...prev, { id, message, type }]);
 
-    if (duration > 0) {
-      setTimeout(() => {
-        removeToast(id);
-      }, duration);
-    }
-  }, [removeToast]);
+      if (duration > 0) {
+        setTimeout(() => {
+          removeToast(id);
+        }, duration);
+      }
+    },
+    [removeToast]
+  );
 
   return (
     <ToastContext.Provider value={{ showToast, toasts, removeToast }}>
@@ -47,8 +50,8 @@ export function ToastProvider({ children }) {
               t.type === 'error'
                 ? 'bg-rose-900 border-rose-700 text-white'
                 : t.type === 'warn'
-                ? 'bg-amber-900 border-amber-700 text-amber-100'
-                : 'bg-stone-900 border-stone-800 text-white'
+                  ? 'bg-amber-900 border-amber-700 text-amber-100'
+                  : 'bg-stone-900 border-stone-800 text-white'
             }`}
           >
             <div className="flex items-center space-x-2.5">

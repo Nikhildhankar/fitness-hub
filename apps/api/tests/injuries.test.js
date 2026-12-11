@@ -56,10 +56,7 @@ describe('Injury Log & Health Profile API (INJ-01, INJ-04, HLTH-01, HLTH-02, SEC
   afterAll(async () => {
     if (client) {
       if (userA && userB) {
-        await client.query(
-          `DELETE FROM users WHERE id IN ($1, $2)`,
-          [userA.id, userB.id]
-        );
+        await client.query(`DELETE FROM users WHERE id IN ($1, $2)`, [userA.id, userB.id]);
       }
       client.release();
     }
@@ -68,18 +65,14 @@ describe('Injury Log & Health Profile API (INJ-01, INJ-04, HLTH-01, HLTH-02, SEC
   describe('Consent Enforcement Gate (SECURITY S-60, PRD W3)', () => {
     it('rejects access with 403 CONSENT_REQUIRED when health_data consent is missing', async () => {
       // User A initially has no health_data consent
-      const res = await request(app)
-        .get('/api/v1/injuries')
-        .set('Cookie', cookieA);
+      const res = await request(app).get('/api/v1/injuries').set('Cookie', cookieA);
 
       expect(res.status).toBe(403);
       expect(res.body.code).toBe('CONSENT_REQUIRED');
     });
 
     it('rejects health-profile access with 403 CONSENT_REQUIRED when health_data consent is missing', async () => {
-      const res = await request(app)
-        .get('/api/v1/health-profile')
-        .set('Cookie', cookieA);
+      const res = await request(app).get('/api/v1/health-profile').set('Cookie', cookieA);
 
       expect(res.status).toBe(403);
       expect(res.body.code).toBe('CONSENT_REQUIRED');
@@ -93,9 +86,7 @@ describe('Injury Log & Health Profile API (INJ-01, INJ-04, HLTH-01, HLTH-02, SEC
         [userA.id, userB.id]
       );
 
-      const res = await request(app)
-        .get('/api/v1/injuries')
-        .set('Cookie', cookieA);
+      const res = await request(app).get('/api/v1/injuries').set('Cookie', cookieA);
 
       expect(res.status).toBe(200);
       expect(Array.isArray(res.body)).toBe(true);
@@ -113,7 +104,7 @@ describe('Injury Log & Health Profile API (INJ-01, INJ-04, HLTH-01, HLTH-02, SEC
         diagnosis: 'L5-S1 disc bulge with radiating pain',
         clinicianConfirmed: true,
         notes: 'Advised by physio to avoid axial compression and heavy spinal flexion.',
-        status: 'active',
+        status: 'active'
       };
 
       const res = await request(app)
@@ -167,7 +158,7 @@ describe('Injury Log & Health Profile API (INJ-01, INJ-04, HLTH-01, HLTH-02, SEC
       const patchPayload = {
         severity: 5,
         status: 'recovering',
-        notes: 'Pain reduced significantly after 2 weeks of core activation and walking.',
+        notes: 'Pain reduced significantly after 2 weeks of core activation and walking.'
       };
 
       const res = await request(app)
@@ -195,7 +186,7 @@ describe('Injury Log & Health Profile API (INJ-01, INJ-04, HLTH-01, HLTH-02, SEC
       const updatePayload = {
         severity: 3,
         status: 'recovering',
-        note: 'Physiotherapist approved beginning light hinge variations.',
+        note: 'Physiotherapist approved beginning light hinge variations.'
       };
 
       const res = await request(app)
@@ -222,17 +213,15 @@ describe('Injury Log & Health Profile API (INJ-01, INJ-04, HLTH-01, HLTH-02, SEC
     it('flags staleCheckInDue: true when last_reviewed_at is older than 28 days', async () => {
       // Set last_reviewed_at to 35 days ago
       const thirtyFiveDaysAgo = new Date(Date.now() - 35 * 24 * 60 * 60 * 1000);
-      await client.query(
-        `UPDATE injuries SET last_reviewed_at = $1 WHERE id = $2`,
-        [thirtyFiveDaysAgo, createdInjuryId]
-      );
+      await client.query(`UPDATE injuries SET last_reviewed_at = $1 WHERE id = $2`, [
+        thirtyFiveDaysAgo,
+        createdInjuryId
+      ]);
 
-      const res = await request(app)
-        .get('/api/v1/injuries')
-        .set('Cookie', cookieA);
+      const res = await request(app).get('/api/v1/injuries').set('Cookie', cookieA);
 
       expect(res.status).toBe(200);
-      const injury = res.body.find(i => i.id === createdInjuryId);
+      const injury = res.body.find((i) => i.id === createdInjuryId);
       expect(injury).toBeDefined();
       expect(injury.staleCheckInDue).toBe(true);
     });
@@ -256,11 +245,9 @@ describe('Injury Log & Health Profile API (INJ-01, INJ-04, HLTH-01, HLTH-02, SEC
         [fortyDaysAgo, createdInjuryId]
       );
 
-      const res = await request(app)
-        .get('/api/v1/injuries')
-        .set('Cookie', cookieA);
+      const res = await request(app).get('/api/v1/injuries').set('Cookie', cookieA);
 
-      const injury = res.body.find(i => i.id === createdInjuryId);
+      const injury = res.body.find((i) => i.id === createdInjuryId);
       expect(injury.status).toBe('resolved');
       expect(injury.staleCheckInDue).toBe(false);
     });
@@ -269,10 +256,9 @@ describe('Injury Log & Health Profile API (INJ-01, INJ-04, HLTH-01, HLTH-02, SEC
   describe('Exercise Effects Endpoint (INJ-01, INJ-03)', () => {
     it('evaluates rules engine against library exercises for the injury', async () => {
       // Reactivate injury with high severity
-      await client.query(
-        `UPDATE injuries SET status = 'active', severity = 8 WHERE id = $1`,
-        [createdInjuryId]
-      );
+      await client.query(`UPDATE injuries SET status = 'active', severity = 8 WHERE id = $1`, [
+        createdInjuryId
+      ]);
 
       const res = await request(app)
         .get(`/api/v1/injuries/${createdInjuryId}/exercise-effects`)
@@ -293,9 +279,7 @@ describe('Injury Log & Health Profile API (INJ-01, INJ-04, HLTH-01, HLTH-02, SEC
 
   describe('Health Profile API (HLTH-01, HLTH-02)', () => {
     it('returns empty lists for fresh health profile', async () => {
-      const res = await request(app)
-        .get('/api/v1/health-profile')
-        .set('Cookie', cookieA);
+      const res = await request(app).get('/api/v1/health-profile').set('Cookie', cookieA);
 
       expect(res.status).toBe(200);
       expect(res.body.conditions).toEqual([]);
@@ -306,11 +290,9 @@ describe('Injury Log & Health Profile API (INJ-01, INJ-04, HLTH-01, HLTH-02, SEC
       const payload = {
         conditions: [
           { name: 'Asthma (exercise-induced)', confirmedByClinician: true },
-          { name: 'Mild hypertension', confirmedByClinician: false },
+          { name: 'Mild hypertension', confirmedByClinician: false }
         ],
-        surgeries: [
-          { name: 'Right ACL reconstruction', year: 2021 },
-        ],
+        surgeries: [{ name: 'Right ACL reconstruction', year: 2021 }]
       };
 
       const putRes = await request(app)
@@ -334,9 +316,7 @@ describe('Injury Log & Health Profile API (INJ-01, INJ-04, HLTH-01, HLTH-02, SEC
       expect(dbRes.rows[0].conditions_enc.toString('utf-8')).not.toContain('Asthma');
 
       // Round-trip get
-      const getRes = await request(app)
-        .get('/api/v1/health-profile')
-        .set('Cookie', cookieA);
+      const getRes = await request(app).get('/api/v1/health-profile').set('Cookie', cookieA);
 
       expect(getRes.status).toBe(200);
       expect(getRes.body.conditions[0].name).toBe('Asthma (exercise-induced)');
@@ -375,9 +355,7 @@ describe('Injury Log & Health Profile API (INJ-01, INJ-04, HLTH-01, HLTH-02, SEC
     });
 
     it('User B cannot view User A health profile (gets their own empty profile)', async () => {
-      const res = await request(app)
-        .get('/api/v1/health-profile')
-        .set('Cookie', cookieB);
+      const res = await request(app).get('/api/v1/health-profile').set('Cookie', cookieB);
 
       expect(res.status).toBe(200);
       expect(res.body.conditions).toEqual([]);

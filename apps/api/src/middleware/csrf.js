@@ -87,4 +87,3 @@ export function csrfProtection(req, res, next) {
 
   next();
 }
-

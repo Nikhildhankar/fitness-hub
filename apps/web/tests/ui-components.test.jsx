@@ -38,7 +38,7 @@ describe('Workout UI Components (WORK-07, WORK-08, WORK-09)', () => {
         weightKg: 80,
         reps: 8,
         rpe: 8,
-        isWarmup: false,
+        isWarmup: false
       });
     });
 
@@ -64,7 +64,7 @@ describe('Workout UI Components (WORK-07, WORK-08, WORK-09)', () => {
       expect(handleLog).toHaveBeenCalledWith(
         expect.objectContaining({
           weightKg: 42.5,
-          reps: 11,
+          reps: 11
         })
       );
     });

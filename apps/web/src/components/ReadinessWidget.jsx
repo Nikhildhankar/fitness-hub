@@ -78,16 +78,16 @@ export function ReadinessWidget({
     <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 shadow-sm text-stone-900">
       <div className="flex justify-between items-center mb-4">
         <div>
-          <span className="text-[10px] font-mono font-bold text-[#D95338] uppercase tracking-widest">Daily Check-In</span>
+          <span className="text-[10px] font-mono font-bold text-[#D95338] uppercase tracking-widest">
+            Daily Check-In
+          </span>
           <h3 className="text-base font-extrabold text-stone-900">Daily Readiness</h3>
         </div>
         <div className="flex items-center gap-2">
           {savedSuccess && (
             <span className="text-[10px] font-mono font-bold text-emerald-700">Saved ✓</span>
           )}
-          <span
-            className={getBadgeStyle(result?.recommendation)}
-          >
+          <span className={getBadgeStyle(result?.recommendation)}>
             {result?.recommendation || 'Normal'} Day
           </span>
         </div>
@@ -130,7 +130,9 @@ export function ReadinessWidget({
         <div>
           <div className="flex justify-between text-xs text-stone-700 mb-1.5 font-bold">
             <span>Muscle Soreness</span>
-            <span className="font-mono text-stone-500">{soreness === 1 ? 'None (1)' : soreness === 5 ? 'Severe (5)' : `${soreness}/5`}</span>
+            <span className="font-mono text-stone-500">
+              {soreness === 1 ? 'None (1)' : soreness === 5 ? 'Severe (5)' : `${soreness}/5`}
+            </span>
           </div>
           <div className="grid grid-cols-5 gap-2">
             {[1, 2, 3, 4, 5].map((lvl) => (

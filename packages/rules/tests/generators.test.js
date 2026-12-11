@@ -4,7 +4,7 @@ import {
   rankSubstitutions,
   generateWarmUp,
   generateTimeBoxPlan,
-  CLINICAL_FIXTURES,
+  CLINICAL_FIXTURES
 } from '../src/index.js';
 
 describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-06, WORK-11)', () => {
@@ -29,7 +29,7 @@ describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-
       equipment: ['barbell', 'bench'],
       places: ['gym'],
       difficulty: 2,
-      is_loaded: true,
+      is_loaded: true
     },
     {
       id: 'dumbbell-bench-press',
@@ -42,7 +42,7 @@ describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-
       equipment: ['dumbbells', 'bench'],
       places: ['gym', 'home'],
       difficulty: 2,
-      is_loaded: true,
+      is_loaded: true
     },
     {
       id: 'goblet-squat',
@@ -55,7 +55,7 @@ describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-
       equipment: ['dumbbells'],
       places: ['gym', 'home'],
       difficulty: 1,
-      is_loaded: true,
+      is_loaded: true
     },
     {
       id: 'leg-curl',
@@ -68,7 +68,7 @@ describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-
       equipment: ['machine'],
       places: ['gym'],
       difficulty: 1,
-      is_loaded: true,
+      is_loaded: true
     },
     {
       id: 'bodyweight-squat',
@@ -81,7 +81,7 @@ describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-
       equipment: ['bodyweight'],
       places: ['gym', 'home', 'outdoors'],
       difficulty: 1,
-      is_loaded: false,
+      is_loaded: false
     },
     {
       id: 'band-pull-apart',
@@ -94,7 +94,7 @@ describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-
       equipment: ['resistance_band'],
       places: ['gym', 'home'],
       difficulty: 1,
-      is_loaded: false,
+      is_loaded: false
     },
     {
       id: 'glute-bridge',
@@ -107,8 +107,8 @@ describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-
       equipment: ['bodyweight'],
       places: ['gym', 'home'],
       difficulty: 1,
-      is_loaded: false,
-    },
+      is_loaded: false
+    }
   ];
 
   describe('Seeded PRNG (Mulberry32)', () => {
@@ -147,7 +147,7 @@ describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-
         targetExercise: exercises.backSquat,
         injuries: userInjuries,
         libraryExercises: library,
-        rules,
+        rules
       });
 
       // Assert no blocked exercise is returned
@@ -167,7 +167,7 @@ describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-
         targetExercise: exercises.overheadPress,
         injuries: [],
         libraryExercises: library,
-        rules: [],
+        rules: []
       });
 
       // Target is push: push pattern candidates should score highest
@@ -179,13 +179,13 @@ describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-
         targetExercise: exercises.backSquat,
         injuries: [],
         libraryExercises: library,
-        availableEquipment: ['dumbbells', 'bodyweight'], // No barbell, no machine
+        availableEquipment: ['dumbbells', 'bodyweight'] // No barbell, no machine
       });
 
       for (const item of ranked) {
         if (item.exercise.equipment && item.exercise.equipment.length > 0) {
           const hasDisallowed = item.exercise.equipment.some(
-            eq => eq !== 'bodyweight' && eq !== 'dumbbells'
+            (eq) => eq !== 'bodyweight' && eq !== 'dumbbells'
           );
           expect(hasDisallowed).toBe(false);
         }
@@ -200,7 +200,7 @@ describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-
         injuries: [],
         libraryExercises: library,
         rules: [],
-        workoutMinutes: 45,
+        workoutMinutes: 45
       });
 
       expect(warmup.hasLoadedExercise).toBe(true);
@@ -216,7 +216,7 @@ describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-
         injuries: userInjuries,
         libraryExercises: library,
         rules,
-        workoutMinutes: 30,
+        workoutMinutes: 30
       });
 
       for (const item of warmup.exercises) {
@@ -233,7 +233,7 @@ describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-
         injuries: [],
         libraryExercises: library,
         rules: [],
-        seed: 42,
+        seed: 42
       });
 
       expect(plan.targetMinutes).toBe(30);
@@ -254,7 +254,7 @@ describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-
         injuries: [injuries.rightShoulderImpingement],
         libraryExercises: library,
         rules,
-        seed: 98765,
+        seed: 98765
       });
 
       const planB = generateTimeBoxPlan({
@@ -262,11 +262,11 @@ describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-
         injuries: [injuries.rightShoulderImpingement],
         libraryExercises: library,
         rules,
-        seed: 98765,
+        seed: 98765
       });
 
-      expect(planA.main.exercises.map(e => e.exercise.id)).toEqual(
-        planB.main.exercises.map(e => e.exercise.id)
+      expect(planA.main.exercises.map((e) => e.exercise.id)).toEqual(
+        planB.main.exercises.map((e) => e.exercise.id)
       );
       expect(planA.estimatedTotalSeconds).toBe(planB.estimatedTotalSeconds);
     });
@@ -280,13 +280,13 @@ describe('Deterministic Generators & Safe Substitutions (PRD 5.3, WORK-05, WORK-
         injuries: userInjuries,
         libraryExercises: library,
         rules,
-        seed: 1234,
+        seed: 1234
       });
 
       const allExercises = [
-        ...plan.warmup.exercises.map(e => e.exercise),
-        ...plan.main.exercises.map(e => e.exercise),
-        ...plan.cooldown.exercises.map(e => e.exercise),
+        ...plan.warmup.exercises.map((e) => e.exercise),
+        ...plan.main.exercises.map((e) => e.exercise),
+        ...plan.cooldown.exercises.map((e) => e.exercise)
       ];
 
       for (const ex of allExercises) {

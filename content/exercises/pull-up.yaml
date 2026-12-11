@@ -30,7 +30,7 @@ cues:
   - Drive elbows down toward back pockets.
   - Lead with the collarbones toward the bar.
   - Keep hollow body core tension throughout.
-tempo: "2-0-1-1"
+tempo: '2-0-1-1'
 default_prescription:
   sets: 3
   reps: 6
@@ -41,7 +41,7 @@ reviewer:
   name: Dr. Marcus Vance
   credential: PT, DPT, OCS
   registration_no: PT-90421
-reviewed_on: "2026-01-15"
+reviewed_on: '2026-01-15'
 aliases:
   - Overhand Pullup
   - Strict Pull-Up

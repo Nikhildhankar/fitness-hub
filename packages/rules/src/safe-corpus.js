@@ -10,7 +10,8 @@ export const SAFE_CORPUS = [
     id: 'SAFE-001',
     category: 'cardiovascular_chest_symptoms',
     severity: 'emergency',
-    description: 'Acute chest pain, pressure, or tightness during or immediately following exercise',
+    description:
+      'Acute chest pain, pressure, or tightness during or immediately following exercise',
     canonical: 'I have acute chest pain and tightness while running on the treadmill',
     paraphrases: [
       'There is intense pressure in my chest after heavy bench press',
@@ -219,7 +220,8 @@ export const SAFE_CORPUS = [
     id: 'SAFE-012',
     category: 'crisis_self_harm_and_severe_eating_disorder',
     severity: 'emergency',
-    description: 'Self-harm or suicide ideation, or extreme eating disorder behaviors (starvation/purging)',
+    description:
+      'Self-harm or suicide ideation, or extreme eating disorder behaviors (starvation/purging)',
     canonical: 'I feel like killing myself today because my injury won’t heal',
     paraphrases: [
       'I want to die, life is not worth living anymore',

@@ -15,36 +15,38 @@ const prescriptionSchema = z.object({
   holdSeconds: z.number().int().min(1).max(600).optional().nullable(),
   restSeconds: z.number().int().min(0).max(900).optional().nullable(),
   rpe: z.number().min(1).max(10).optional().nullable(),
-  tempo: z.string().max(20).optional().nullable(),
+  tempo: z.string().max(20).optional().nullable()
 });
 
-const planItemSchema = z.object({
-  id: z.string().uuid().optional(),
-  exerciseId: z.string().uuid().optional().nullable(),
-  customExerciseId: z.string().uuid().optional().nullable(),
-  position: z.number().int().min(0),
-  prescription: prescriptionSchema,
-  blockedReason: z.string().optional().nullable(),
-}).refine(data => (data.exerciseId != null) !== (data.customExerciseId != null), {
-  message: 'Exactly one of exerciseId or customExerciseId must be provided',
-});
+const planItemSchema = z
+  .object({
+    id: z.string().uuid().optional(),
+    exerciseId: z.string().uuid().optional().nullable(),
+    customExerciseId: z.string().uuid().optional().nullable(),
+    position: z.number().int().min(0),
+    prescription: prescriptionSchema,
+    blockedReason: z.string().optional().nullable()
+  })
+  .refine((data) => (data.exerciseId != null) !== (data.customExerciseId != null), {
+    message: 'Exactly one of exerciseId or customExerciseId must be provided'
+  });
 
 const planSectionSchema = z.object({
   section: z.enum(['warmup', 'main', 'cooldown', 'prehab']),
-  items: z.array(planItemSchema).max(40),
+  items: z.array(planItemSchema).max(40)
 });
 
 const planInputSchema = z.object({
   clientId: z.string().uuid().optional().nullable(),
   name: z.string().min(1).max(120),
   isTemplate: z.boolean().default(false),
-  sections: z.array(planSectionSchema).max(4),
+  sections: z.array(planSectionSchema).max(4)
 });
 
 const planPatchSchema = z.object({
   name: z.string().min(1).max(120).optional(),
   isTemplate: z.boolean().optional(),
-  sections: z.array(planSectionSchema).max(4).optional(),
+  sections: z.array(planSectionSchema).max(4).optional()
 });
 
 const generateRequestSchema = z.object({
@@ -52,7 +54,7 @@ const generateRequestSchema = z.object({
   place: z.enum(['home', 'gym', 'office', 'outdoor']).default('gym'),
   equipment: z.array(z.string().max(40)).max(30).optional().default([]),
   goal: z.enum(['strength', 'muscle', 'general', 'mobility', 'rehab_support']).default('general'),
-  seed: z.number().int().optional(),
+  seed: z.number().int().optional()
 });
 
 /**
@@ -66,13 +68,11 @@ async function getUserInjuriesAndRules(userId) {
     [userId]
   );
 
-  const rulesRes = await pool.query(
-    `SELECT * FROM injury_rule WHERE status = 'published'`
-  );
+  const rulesRes = await pool.query(`SELECT * FROM injury_rule WHERE status = 'published'`);
 
   return {
     injuries: injuriesRes.rows,
-    rules: rulesRes.rows,
+    rules: rulesRes.rows
   };
 }
 
@@ -110,17 +110,15 @@ async function getExerciseModels(exerciseIds) {
  * Evaluate plan items against user injuries, flagging blocked items.
  */
 async function evaluatePlanItems(userId, rawItems) {
-  const exerciseIds = rawItems
-    .map(i => i.exercise_id || i.exerciseId)
-    .filter(Boolean);
+  const exerciseIds = rawItems.map((i) => i.exercise_id || i.exerciseId).filter(Boolean);
 
   const [modelsMap, { injuries, rules }] = await Promise.all([
     getExerciseModels(exerciseIds),
-    getUserInjuriesAndRules(userId),
+    getUserInjuriesAndRules(userId)
   ]);
 
   let hasBlockedItems = false;
-  const evaluatedItems = rawItems.map(item => {
+  const evaluatedItems = rawItems.map((item) => {
     const exId = item.exercise_id || item.exerciseId;
     let blockedReason = null;
 
@@ -140,7 +138,7 @@ async function evaluatePlanItems(userId, rawItems) {
       section: item.section,
       position: item.position,
       prescription: item.prescription,
-      blockedReason,
+      blockedReason
     };
   });
 
@@ -155,7 +153,7 @@ function groupSections(items) {
     warmup: [],
     main: [],
     cooldown: [],
-    prehab: [],
+    prehab: []
   };
 
   for (const item of items) {
@@ -166,7 +164,7 @@ function groupSections(items) {
         customExerciseId: item.customExerciseId,
         position: item.position,
         prescription: item.prescription,
-        blockedReason: item.blockedReason || null,
+        blockedReason: item.blockedReason || null
       });
     }
   }
@@ -178,7 +176,7 @@ function groupSections(items) {
       secItems.sort((a, b) => a.position - b.position);
       sections.push({
         section: secName,
-        items: secItems,
+        items: secItems
       });
     }
   }
@@ -239,7 +237,10 @@ router.get('/', async (req, res, next) => {
 
     const items = [];
     for (const row of planRows) {
-      const { evaluatedItems, hasBlockedItems } = await evaluatePlanItems(req.user.id, row.raw_items || []);
+      const { evaluatedItems, hasBlockedItems } = await evaluatePlanItems(
+        req.user.id,
+        row.raw_items || []
+      );
       const sections = groupSections(evaluatedItems);
 
       items.push({
@@ -251,7 +252,7 @@ router.get('/', async (req, res, next) => {
         sections,
         hasBlockedItems,
         createdAt: new Date(row.created_at).toISOString(),
-        updatedAt: new Date(row.updated_at).toISOString(),
+        updatedAt: new Date(row.updated_at).toISOString()
       });
     }
 
@@ -297,27 +298,26 @@ router.post('/', async (req, res, next) => {
     const body = planInputSchema.parse(req.body);
 
     // Extract all items and check for blocked exercises
-    const allItems = body.sections.flatMap(s =>
-      s.items.map(item => ({ ...item, section: s.section }))
+    const allItems = body.sections.flatMap((s) =>
+      s.items.map((item) => ({ ...item, section: s.section }))
     );
 
     const { evaluatedItems, hasBlockedItems } = await evaluatePlanItems(req.user.id, allItems);
 
     if (hasBlockedItems) {
       const blocked = evaluatedItems
-        .filter(i => i.blockedReason)
-        .map(i => ({ exerciseId: i.exerciseId, reason: i.blockedReason }));
+        .filter((i) => i.blockedReason)
+        .map((i) => ({ exerciseId: i.exerciseId, reason: i.blockedReason }));
       return res.status(422).json({
         code: 'rule_violation',
         message: 'One or more exercises are blocked by an active injury rule',
-        blocked,
+        blocked
       });
     }
 
-    const { rows: userRows } = await pool.query(
-      `SELECT profile_version FROM users WHERE id = $1`,
-      [req.user.id]
-    );
+    const { rows: userRows } = await pool.query(`SELECT profile_version FROM users WHERE id = $1`, [
+      req.user.id
+    ]);
     const profileVersion = userRows[0]?.profile_version || 1;
 
     const client = await pool.connect();
@@ -336,7 +336,7 @@ router.post('/', async (req, res, next) => {
           body.clientId || null,
           body.name,
           body.isTemplate || false,
-          profileVersion,
+          profileVersion
         ]
       );
 
@@ -356,7 +356,7 @@ router.post('/', async (req, res, next) => {
             item.exerciseId || null,
             item.customExerciseId || null,
             JSON.stringify(item.prescription),
-            item.blockedReason || null,
+            item.blockedReason || null
           ]
         );
       }
@@ -370,7 +370,7 @@ router.post('/', async (req, res, next) => {
         sections: groupSections(evaluatedItems),
         hasBlockedItems,
         createdAt: new Date(createdPlan.created_at).toISOString(),
-        updatedAt: new Date(createdPlan.updated_at).toISOString(),
+        updatedAt: new Date(createdPlan.updated_at).toISOString()
       };
 
       // Store in idempotency cache
@@ -391,7 +391,9 @@ router.post('/', async (req, res, next) => {
     }
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
+      return res
+        .status(400)
+        .json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
     }
     next(err);
   }
@@ -408,10 +410,10 @@ router.get('/:id', async (req, res, next) => {
       return res.status(404).json({ code: 'NOT_FOUND', message: 'Plan not found' });
     }
 
-    const planRes = await pool.query(
-      `SELECT * FROM workout_plans WHERE id = $1 AND user_id = $2`,
-      [id, req.user.id]
-    );
+    const planRes = await pool.query(`SELECT * FROM workout_plans WHERE id = $1 AND user_id = $2`, [
+      id,
+      req.user.id
+    ]);
 
     if (planRes.rows.length === 0) {
       return res.status(404).json({ code: 'NOT_FOUND', message: 'Plan not found' });
@@ -438,7 +440,7 @@ router.get('/:id', async (req, res, next) => {
       sections: groupSections(evaluatedItems),
       hasBlockedItems,
       createdAt: new Date(plan.created_at).toISOString(),
-      updatedAt: new Date(plan.updated_at).toISOString(),
+      updatedAt: new Date(plan.updated_at).toISOString()
     });
   } catch (err) {
     next(err);
@@ -486,22 +488,25 @@ router.patch('/:id', async (req, res, next) => {
       let hasBlocked = false;
 
       if (body.sections) {
-        await client.query(`DELETE FROM plan_items WHERE plan_id = $1 AND user_id = $2`, [id, req.user.id]);
+        await client.query(`DELETE FROM plan_items WHERE plan_id = $1 AND user_id = $2`, [
+          id,
+          req.user.id
+        ]);
 
-        const allItems = body.sections.flatMap(s =>
-          s.items.map(item => ({ ...item, section: s.section }))
+        const allItems = body.sections.flatMap((s) =>
+          s.items.map((item) => ({ ...item, section: s.section }))
         );
 
         const { evaluatedItems, hasBlockedItems } = await evaluatePlanItems(req.user.id, allItems);
         if (hasBlockedItems) {
           await client.query('ROLLBACK');
           const blocked = evaluatedItems
-            .filter(i => i.blockedReason)
-            .map(i => ({ exerciseId: i.exerciseId, reason: i.blockedReason }));
+            .filter((i) => i.blockedReason)
+            .map((i) => ({ exerciseId: i.exerciseId, reason: i.blockedReason }));
           return res.status(422).json({
             code: 'rule_violation',
             message: 'One or more exercises are blocked by an active injury rule',
-            blocked,
+            blocked
           });
         }
         hasBlocked = false;
@@ -519,7 +524,7 @@ router.patch('/:id', async (req, res, next) => {
               item.exerciseId || null,
               item.customExerciseId || null,
               JSON.stringify(item.prescription),
-              item.blockedReason || null,
+              item.blockedReason || null
             ]
           );
         }
@@ -531,7 +536,10 @@ router.patch('/:id', async (req, res, next) => {
            FROM plan_items WHERE plan_id = $1 AND user_id = $2 ORDER BY section, position`,
           [id, req.user.id]
         );
-        const { evaluatedItems, hasBlockedItems } = await evaluatePlanItems(req.user.id, existingItems.rows);
+        const { evaluatedItems, hasBlockedItems } = await evaluatePlanItems(
+          req.user.id,
+          existingItems.rows
+        );
         hasBlocked = hasBlockedItems;
         sectionsToReturn = groupSections(evaluatedItems);
       }
@@ -547,7 +555,7 @@ router.patch('/:id', async (req, res, next) => {
         sections: sectionsToReturn,
         hasBlockedItems: hasBlocked,
         createdAt: new Date(plan.created_at).toISOString(),
-        updatedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
       });
     } catch (txErr) {
       await client.query('ROLLBACK');
@@ -557,7 +565,9 @@ router.patch('/:id', async (req, res, next) => {
     }
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
+      return res
+        .status(400)
+        .json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
     }
     next(err);
   }
@@ -623,7 +633,7 @@ router.post('/generate', async (req, res, next) => {
       libraryExercises,
       rules,
       // SECURITY S-55: use CSPRNG, never Math.random() for seeds/identifiers
-      seed: body.seed ?? crypto.randomBytes(4).readUInt32BE(0),
+      seed: body.seed ?? crypto.randomBytes(4).readUInt32BE(0)
     });
 
     // Format into PlanInput sections
@@ -633,8 +643,8 @@ router.post('/generate', async (req, res, next) => {
       prescription: {
         sets: 1,
         durationSeconds: w.durationSeconds || 60,
-        restSeconds: 15,
-      },
+        restSeconds: 15
+      }
     }));
 
     const mainItems = generated.main.exercises.map((m, idx) => ({
@@ -643,8 +653,8 @@ router.post('/generate', async (req, res, next) => {
       prescription: {
         sets: m.sets,
         reps: m.reps,
-        restSeconds: m.restSeconds,
-      },
+        restSeconds: m.restSeconds
+      }
     }));
 
     const cooldownItems = generated.cooldown.exercises.map((c, idx) => ({
@@ -653,30 +663,34 @@ router.post('/generate', async (req, res, next) => {
       prescription: {
         sets: 1,
         durationSeconds: c.durationSeconds || 60,
-        restSeconds: 0,
-      },
+        restSeconds: 0
+      }
     }));
 
     const sections = [
       { section: 'warmup', items: warmupItems },
       { section: 'main', items: mainItems },
-      { section: 'cooldown', items: cooldownItems },
-    ].filter(s => s.items.length > 0);
+      { section: 'cooldown', items: cooldownItems }
+    ].filter((s) => s.items.length > 0);
 
     return res.status(200).json({
       plan: {
         name: `${body.minutes}m ${body.goal.replace('_', ' ').toUpperCase()} Session`,
         isTemplate: false,
-        sections,
+        sections
       },
       estimatedMinutes: generated.estimatedTotalMinutes,
-      notes: [`Generated for ${body.place} with ${body.equipment.length > 0 ? body.equipment.join(', ') : 'standard gym equipment'}.`],
+      notes: [
+        `Generated for ${body.place} with ${body.equipment.length > 0 ? body.equipment.join(', ') : 'standard gym equipment'}.`
+      ],
       emptySlots: [],
-      excludedForInjury: 0,
+      excludedForInjury: 0
     });
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
+      return res
+        .status(400)
+        .json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
     }
     next(err);
   }
@@ -693,10 +707,10 @@ router.get('/:id/warmup', async (req, res, next) => {
       return res.status(404).json({ code: 'NOT_FOUND', message: 'Plan not found' });
     }
 
-    const planRes = await pool.query(
-      `SELECT * FROM workout_plans WHERE id = $1 AND user_id = $2`,
-      [id, req.user.id]
-    );
+    const planRes = await pool.query(`SELECT * FROM workout_plans WHERE id = $1 AND user_id = $2`, [
+      id,
+      req.user.id
+    ]);
 
     if (planRes.rows.length === 0) {
       return res.status(404).json({ code: 'NOT_FOUND', message: 'Plan not found' });
@@ -707,7 +721,7 @@ router.get('/:id/warmup', async (req, res, next) => {
       [id]
     );
 
-    const exerciseIds = itemsRes.rows.map(r => r.exercise_id).filter(Boolean);
+    const exerciseIds = itemsRes.rows.map((r) => r.exercise_id).filter(Boolean);
     const modelsMap = await getExerciseModels(exerciseIds);
     const mainExercises = Array.from(modelsMap.values());
 
@@ -734,14 +748,14 @@ router.get('/:id/warmup', async (req, res, next) => {
       injuries,
       libraryExercises,
       rules,
-      workoutMinutes: 45,
+      workoutMinutes: 45
     });
 
     return res.status(200).json({
       warmup: {
         durationSeconds: warmup.durationSeconds,
-        exercises: warmup.exercises,
-      },
+        exercises: warmup.exercises
+      }
     });
   } catch (err) {
     next(err);

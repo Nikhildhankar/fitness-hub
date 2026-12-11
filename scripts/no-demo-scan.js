@@ -10,7 +10,7 @@ const rootDir = path.resolve(__dirname, '..');
 // Scan target directories
 const TARGET_DIRS = [
   path.join(rootDir, 'apps', 'web', 'src'),
-  path.join(rootDir, 'apps', 'api', 'src'),
+  path.join(rootDir, 'apps', 'api', 'src')
 ];
 
 // Patterns strictly prohibited in production code

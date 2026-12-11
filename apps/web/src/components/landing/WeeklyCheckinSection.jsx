@@ -4,7 +4,10 @@ export default function WeeklyCheckinSection({ onOpenCheckInModal }) {
   const [selectedPain, setSelectedPain] = useState(3);
 
   return (
-    <section id="check-ins" className="py-20 max-w-7xl mx-auto px-4 sm:px-8 border-b border-stone-200">
+    <section
+      id="check-ins"
+      className="py-20 max-w-7xl mx-auto px-4 sm:px-8 border-b border-stone-200"
+    >
       <div className="mb-12">
         <div className="text-xs font-bold uppercase tracking-widest text-stone-500 mb-2">
           Weekly check-in
@@ -13,8 +16,8 @@ export default function WeeklyCheckinSection({ onOpenCheckInModal }) {
           Once a week. Weight, <br className="hidden sm:inline" /> photos, pain.
         </h2>
         <p className="text-stone-600 text-base sm:text-lg max-w-2xl leading-relaxed">
-          Photos are your choice, private by default, never judged or scored, and deletable any time.
-          Prefer no numbers? Mindset mode hides them.
+          Photos are your choice, private by default, never judged or scored, and deletable any
+          time. Prefer no numbers? Mindset mode hides them.
         </p>
       </div>
 
@@ -37,7 +40,9 @@ export default function WeeklyCheckinSection({ onOpenCheckInModal }) {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-stone-700 mb-2">Pain this week (0 to 10)</label>
+            <label className="block text-xs font-bold text-stone-700 mb-2">
+              Pain this week (0 to 10)
+            </label>
             <div className="flex flex-wrap gap-1.5">
               {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
                 <button
@@ -92,10 +97,12 @@ export default function WeeklyCheckinSection({ onOpenCheckInModal }) {
                 { week: 'Week 1', bg: 'bg-stone-200/70' },
                 { week: 'Week 3', bg: 'bg-stone-200/70' },
                 { week: 'Week 5', bg: 'bg-stone-200/70' },
-                { week: 'Week 6', bg: 'bg-stone-200/70' },
+                { week: 'Week 6', bg: 'bg-stone-200/70' }
               ].map((item, idx) => (
                 <div key={idx} className="space-y-1.5 text-center">
-                  <div className={`h-24 sm:h-28 rounded-xl ${item.bg} border border-stone-300/80 flex items-center justify-center text-stone-400 text-xs`}>
+                  <div
+                    className={`h-24 sm:h-28 rounded-xl ${item.bg} border border-stone-300/80 flex items-center justify-center text-stone-400 text-xs`}
+                  >
                     🔒
                   </div>
                   <span className="text-[11px] font-mono text-stone-500">{item.week}</span>
@@ -108,8 +115,8 @@ export default function WeeklyCheckinSection({ onOpenCheckInModal }) {
           <div className="bg-white border border-stone-300 rounded-[28px] p-6 sm:p-8 shadow-sm space-y-3">
             <h3 className="font-extrabold text-lg text-stone-900">Is it working?</h3>
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              A plain-language summary of weight trend, strength, consistency and pain.
-              It says “not enough data yet” instead of guessing.
+              A plain-language summary of weight trend, strength, consistency and pain. It says “not
+              enough data yet” instead of guessing.
             </p>
 
             <div className="h-14 w-full bg-stone-50 rounded-xl p-2 flex items-center justify-between border border-stone-200 px-4">

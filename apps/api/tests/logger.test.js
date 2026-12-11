@@ -14,23 +14,26 @@ describe('Logger Redaction (SECURITY S-86)', () => {
 
     const testLogger = createLogger(destination);
 
-    testLogger.info({
-      user: 'test-user',
-      password: 'superSecretPassword123',
-      token: 'jwt.token.secretvalue',
-      injury: 'ACL rupture right knee',
-      dob: '1990-01-01',
-      symptoms: 'sharp stabbing pain',
-      req: {
-        headers: {
-          authorization: 'Bearer secret_token',
-          cookie: 'session_id=secret_cookie_val'
-        },
-        body: {
-          note: 'personal medical note'
+    testLogger.info(
+      {
+        user: 'test-user',
+        password: 'superSecretPassword123',
+        token: 'jwt.token.secretvalue',
+        injury: 'ACL rupture right knee',
+        dob: '1990-01-01',
+        symptoms: 'sharp stabbing pain',
+        req: {
+          headers: {
+            authorization: 'Bearer secret_token',
+            cookie: 'session_id=secret_cookie_val'
+          },
+          body: {
+            note: 'personal medical note'
+          }
         }
-      }
-    }, 'Sensitive log entry');
+      },
+      'Sensitive log entry'
+    );
 
     // Parse emitted log output
     const logObj = JSON.parse(output.trim());

@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+pnpm-lock.yaml
+.planning
+.agent
+.agents
+.git
+*.png
+*.svg
+*.ico
+*.pdf

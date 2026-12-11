@@ -13,7 +13,7 @@ export default function FlareUpModal({
   onClose,
   plan,
   onSubmitFlareUp,
-  availableExercises = [],
+  availableExercises = []
 }) {
   const [suspectedTriggers, setSuspectedTriggers] = useState([]);
   const [triggerExerciseId, setTriggerExerciseId] = useState('');
@@ -26,18 +26,24 @@ export default function FlareUpModal({
   if (!isOpen) return null;
 
   const triggerOptions = [
-    { id: 'exercise', label: 'Specific Exercise', desc: 'Aggravated by a particular movement or technique' },
-    { id: 'load', label: 'Training Load / Volume', desc: 'Heavy weight, extra sets, or rapid progression' },
+    {
+      id: 'exercise',
+      label: 'Specific Exercise',
+      desc: 'Aggravated by a particular movement or technique'
+    },
+    {
+      id: 'load',
+      label: 'Training Load / Volume',
+      desc: 'Heavy weight, extra sets, or rapid progression'
+    },
     { id: 'sleep', label: 'Poor Sleep', desc: 'Insufficient recovery or restless nights' },
     { id: 'stress', label: 'High Stress', desc: 'Work, life stress, or systemic fatigue' },
-    { id: 'other', label: 'Other', desc: 'Cold weather, awkward posture, travel, etc.' },
+    { id: 'other', label: 'Other', desc: 'Cold weather, awkward posture, travel, etc.' }
   ];
 
   const handleToggleTrigger = (triggerId) => {
-    setSuspectedTriggers(prev =>
-      prev.includes(triggerId)
-        ? prev.filter(t => t !== triggerId)
-        : [...prev, triggerId]
+    setSuspectedTriggers((prev) =>
+      prev.includes(triggerId) ? prev.filter((t) => t !== triggerId) : [...prev, triggerId]
     );
   };
 
@@ -52,7 +58,7 @@ export default function FlareUpModal({
         suspectedTriggers,
         triggerExerciseId: triggerExerciseId || null,
         note: note.trim() || undefined,
-        redFlagsReported: redFlagsChecked,
+        redFlagsReported: redFlagsChecked
       });
       setResult(res);
     } catch (err) {
@@ -87,7 +93,9 @@ export default function FlareUpModal({
                 <div className="fh-still p-5 rounded-2xl bg-rose-50 border-2 border-rose-400 text-rose-950">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="w-3 h-3 rounded-full bg-rose-600" />
-                    <h3 className="font-extrabold text-rose-900 text-base">URGENT MEDICAL NOTICE (Red Flag)</h3>
+                    <h3 className="font-extrabold text-rose-900 text-base">
+                      URGENT MEDICAL NOTICE (Red Flag)
+                    </h3>
                   </div>
                   <p className="text-xs leading-relaxed text-rose-800 font-medium">
                     {result.guidance}
@@ -109,8 +117,12 @@ export default function FlareUpModal({
                 </div>
 
                 <div className="p-4 rounded-2xl bg-[#FAF8F5] border-2 border-stone-200 text-xs text-stone-700">
-                  <span className="font-bold text-stone-900 block mb-0.5">Emergency Contact Numbers:</span>
-                  <span>• General Emergency / Ambulance: <strong>112</strong> or <strong>108</strong></span>
+                  <span className="font-bold text-stone-900 block mb-0.5">
+                    Emergency Contact Numbers:
+                  </span>
+                  <span>
+                    • General Emergency / Ambulance: <strong>112</strong> or <strong>108</strong>
+                  </span>
                 </div>
 
                 <button
@@ -124,17 +136,19 @@ export default function FlareUpModal({
             ) : (
               <div className="space-y-4">
                 <div className="p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950">
-                  <h3 className="font-extrabold text-amber-950 text-base mb-1">Flare-Up Plan Activated</h3>
-                  <p className="text-xs text-amber-900 leading-relaxed">
-                    {result.guidance}
-                  </p>
+                  <h3 className="font-extrabold text-amber-950 text-base mb-1">
+                    Flare-Up Plan Activated
+                  </h3>
+                  <p className="text-xs text-amber-900 leading-relaxed">{result.guidance}</p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-[#FAF8F5] border-2 border-stone-200 space-y-2 text-xs">
                   <div className="flex items-center justify-between text-stone-700">
                     <span>Phase Adjustment:</span>
                     <span className="font-bold text-stone-900">
-                      {result.stepBack?.from !== result.stepBack?.to ? 'Stepped back 1 phase' : 'Held at Phase 1 (Conservative)'}
+                      {result.stepBack?.from !== result.stepBack?.to
+                        ? 'Stepped back 1 phase'
+                        : 'Held at Phase 1 (Conservative)'}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-stone-700">
@@ -172,10 +186,11 @@ export default function FlareUpModal({
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="badge-skip text-[10px]">
-                  One-Tap Triage
-                </span>
-                <h3 id="flareup-modal-title" className="text-xl font-extrabold text-stone-900 mt-1.5">
+                <span className="badge-skip text-[10px]">One-Tap Triage</span>
+                <h3
+                  id="flareup-modal-title"
+                  className="text-xl font-extrabold text-stone-900 mt-1.5"
+                >
                   Report Acute Flare-Up
                 </h3>
               </div>
@@ -190,7 +205,9 @@ export default function FlareUpModal({
             </div>
 
             <p className="text-xs text-stone-600 leading-relaxed">
-              Tapping flare-up will immediately reduce upcoming training volume by <strong className="text-stone-900">50%</strong> and step your rehab program back one phase to let sensitive tissues de-threaten.
+              Tapping flare-up will immediately reduce upcoming training volume by{' '}
+              <strong className="text-stone-900">50%</strong> and step your rehab program back one
+              phase to let sensitive tissues de-threaten.
             </p>
 
             {errorMsg && (
@@ -213,7 +230,8 @@ export default function FlareUpModal({
                     Check if you have any severe red flags:
                   </span>
                   <span className="text-stone-600 block text-[11px] leading-snug">
-                    Numbness in groin/saddle area, loss of bowel/bladder control, inability to bear weight, unexplained fever, or radiating chest tightness.
+                    Numbness in groin/saddle area, loss of bowel/bladder control, inability to bear
+                    weight, unexplained fever, or radiating chest tightness.
                   </span>
                 </div>
               </label>
@@ -225,7 +243,7 @@ export default function FlareUpModal({
                 Suspected Triggers (Optional)
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {triggerOptions.map(opt => {
+                {triggerOptions.map((opt) => {
                   const active = suspectedTriggers.includes(opt.id);
                   return (
                     <button
@@ -239,7 +257,9 @@ export default function FlareUpModal({
                       }`}
                     >
                       <div className="font-bold">{opt.label}</div>
-                      <div className="text-[10px] text-stone-500 leading-tight mt-0.5">{opt.desc}</div>
+                      <div className="text-[10px] text-stone-500 leading-tight mt-0.5">
+                        {opt.desc}
+                      </div>
                     </button>
                   );
                 })}
@@ -258,8 +278,10 @@ export default function FlareUpModal({
                   className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#FAF8F5] border-2 border-stone-200 text-stone-900 focus:outline-none focus:border-stone-900"
                 >
                   <option value="">Select exercise...</option>
-                  {availableExercises.map(ex => (
-                    <option key={ex.id} value={ex.id}>{ex.name}</option>
+                  {availableExercises.map((ex) => (
+                    <option key={ex.id} value={ex.id}>
+                      {ex.name}
+                    </option>
                   ))}
                 </select>
               </div>

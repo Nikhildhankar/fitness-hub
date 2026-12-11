@@ -37,7 +37,10 @@ const envSchema = z.object({
   SMTP_HOST: z.string().default('localhost'),
   SMTP_PORT: z.coerce.number().default(1025),
   SMTP_SECURE: z
-    .preprocess((v) => (typeof v === 'string' ? v.toLowerCase() === 'true' : Boolean(v)), z.boolean())
+    .preprocess(
+      (v) => (typeof v === 'string' ? v.toLowerCase() === 'true' : Boolean(v)),
+      z.boolean()
+    )
     .default(false),
   SMTP_USER: z.string().default(''),
   SMTP_PASS: z.string().default(''),

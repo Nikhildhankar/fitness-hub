@@ -37,7 +37,7 @@ function getSafeAlternatives(exercise, activeInjuries) {
       (c) =>
         (!regressionName || c.name.toLowerCase() !== regressionName) &&
         (!targetPattern || (c.pattern || '').toLowerCase() !== targetPattern)
-    ),
+    )
   ];
 
   return prioritized.slice(0, 4);
@@ -46,7 +46,7 @@ function getSafeAlternatives(exercise, activeInjuries) {
 export default function TodayWorkoutView({
   onOpenFlareUpModal,
   onOpenRehabLogger,
-  onUpdateInjury,
+  onUpdateInjury
 }) {
   const { user } = useAuth();
   const activeInjuries = user?.activeInjuries || [];
@@ -90,7 +90,9 @@ export default function TodayWorkoutView({
     // Adapt base routine to user's reported injuries
     const hasKnee = activeInjuries.some((i) => (i.area || '').includes('knee'));
     const hasShoulder = activeInjuries.some((i) => (i.area || '').includes('shoulder'));
-    const hasBack = activeInjuries.some((i) => (i.area || '').includes('lumbar') || (i.area || '').includes('back'));
+    const hasBack = activeInjuries.some(
+      (i) => (i.area || '').includes('lumbar') || (i.area || '').includes('back')
+    );
 
     if (hasShoulder) {
       return [
@@ -98,7 +100,7 @@ export default function TodayWorkoutView({
         { name: 'Incline Dumbbell Press (30°)', pattern: 'Horizontal Push' },
         { name: 'Chest-Supported Dumbbell Row', pattern: 'Horizontal Pull' },
         { name: 'Cable Lateral Raise', pattern: 'Isolation' },
-        { name: 'Scapular Wall Slide with Roller', pattern: 'Rehab' },
+        { name: 'Scapular Wall Slide with Roller', pattern: 'Rehab' }
       ];
     }
 
@@ -108,7 +110,7 @@ export default function TodayWorkoutView({
         { name: 'Trap Bar Deadlift (High Handles)', pattern: 'Hinge' },
         { name: 'Standard Push-Up', pattern: 'Horizontal Push' },
         { name: 'Seated Cable Row', pattern: 'Horizontal Pull' },
-        { name: 'Bird-Dog Spinal Hold', pattern: 'Core / Rehab' },
+        { name: 'Bird-Dog Spinal Hold', pattern: 'Core / Rehab' }
       ];
     }
 
@@ -118,7 +120,7 @@ export default function TodayWorkoutView({
         { name: 'Barbell Back Squat', pattern: 'Squat' },
         { name: 'Leg Extension', pattern: 'Quad Isolation' },
         { name: 'Glute bridge', pattern: 'Hip Extension' },
-        { name: 'Romanian deadlift', pattern: 'Hinge' },
+        { name: 'Romanian deadlift', pattern: 'Hinge' }
       ];
     }
 
@@ -128,7 +130,7 @@ export default function TodayWorkoutView({
       { name: 'Romanian Deadlift (Barbell)', pattern: 'Hinge' },
       { name: 'Chest-Supported Dumbbell Row', pattern: 'Horizontal Pull' },
       { name: 'Box Squat (Neutral Stance)', pattern: 'Squat' },
-      { name: 'RKC Hardstyle Plank', pattern: 'Core' },
+      { name: 'RKC Hardstyle Plank', pattern: 'Core' }
     ];
   }, [activeWorkout, activeInjuries]);
 
@@ -141,15 +143,15 @@ export default function TodayWorkoutView({
         name: e.name,
         note: safety.reason,
         status: safety.status === 'SKIP' ? 'BLOCK' : safety.status,
-        tagClass: safety.badgeClass || (
-          safety.status === 'block' || safety.status === 'SKIP'
+        tagClass:
+          safety.badgeClass ||
+          (safety.status === 'block' || safety.status === 'SKIP'
             ? 'badge-block'
             : safety.status === 'review_required'
-            ? 'badge-review'
-            : safety.status === 'MODIFY'
-            ? 'badge-modify'
-            : 'badge-allow'
-        ),
+              ? 'badge-review'
+              : safety.status === 'MODIFY'
+                ? 'badge-modify'
+                : 'badge-allow')
       };
     });
   }, [baseExercises, activeInjuries]);
@@ -238,7 +240,10 @@ export default function TodayWorkoutView({
 
   // Compute session metrics
   const sessionMetrics = useMemo(() => {
-    const totalVolume = loggedSets.reduce((acc, s) => acc + (Number(s.weightKg) || 0) * (Number(s.reps) || 0), 0);
+    const totalVolume = loggedSets.reduce(
+      (acc, s) => acc + (Number(s.weightKg) || 0) * (Number(s.reps) || 0),
+      0
+    );
     const totalReps = loggedSets.reduce((acc, s) => acc + (Number(s.reps) || 0), 0);
     return { totalVolume, totalReps, totalSets: loggedSets.length };
   }, [loggedSets]);
@@ -250,16 +255,14 @@ export default function TodayWorkoutView({
         id: String(Date.now()),
         exerciseName: selectedExercise,
         setNumber: prev.length + 1,
-        ...newSet,
-      },
+        ...newSet
+      }
     ]);
   };
 
   const handleDeleteSet = (setId) => {
     setLoggedSets((prev) =>
-      prev
-        .filter((s) => s.id !== setId)
-        .map((s, idx) => ({ ...s, setNumber: idx + 1 }))
+      prev.filter((s) => s.id !== setId).map((s, idx) => ({ ...s, setNumber: idx + 1 }))
     );
   };
 
@@ -276,7 +279,7 @@ export default function TodayWorkoutView({
       const customWorkout = {
         name: 'Daily Injury-Aware Training',
         durationMinutes: 40,
-        exercises: updated,
+        exercises: updated
       };
       setActiveWorkout(customWorkout);
       localStorage.setItem(`fh_${user.id}_active_workout`, JSON.stringify(customWorkout));
@@ -302,7 +305,7 @@ export default function TodayWorkoutView({
       perceivedEffort: finishRpe,
       painReported: finishPainScore > 0,
       painScore: finishPainScore,
-      painRegion: finishPainScore > 0 ? (activeInjuries[0]?.name || 'Targeted Joint') : null,
+      painRegion: finishPainScore > 0 ? activeInjuries[0]?.name || 'Targeted Joint' : null,
       totalVolumeKg: sessionMetrics.totalVolume,
       totalSets: sessionMetrics.totalSets,
       totalReps: sessionMetrics.totalReps,
@@ -313,8 +316,8 @@ export default function TodayWorkoutView({
         isWarmup: Boolean(s.isWarmup),
         weightKg: Number(s.weightKg) || 0,
         reps: Number(s.reps) || 0,
-        rpe: Number(s.rpe) || finishRpe,
-      })),
+        rpe: Number(s.rpe) || finishRpe
+      }))
     };
 
     // 1. Persist to per-user local activity history (never global shared key)
@@ -331,9 +334,12 @@ export default function TodayWorkoutView({
 
     // 2. Post to backend API if online, or enqueue in IndexedDB for automatic replay
     const sessionPayload = {
-      clientId: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `sess-${Date.now()}`,
+      clientId:
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `sess-${Date.now()}`,
       localDate: completedSession.localDate,
-      perceivedEffort: finishRpe,
+      perceivedEffort: finishRpe
     };
 
     const queueSessionOffline = async () => {
@@ -343,7 +349,7 @@ export default function TodayWorkoutView({
           url: '/api/v1/sessions',
           method: 'POST',
           idempotencyKey: `finish-${completedSession.id}`,
-          body: sessionPayload,
+          body: sessionPayload
         });
         window.dispatchEvent(new CustomEvent('fh-sync-updated'));
       } catch {
@@ -357,9 +363,12 @@ export default function TodayWorkoutView({
       try {
         const res = await fetch('/api/v1/sessions', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': `finish-${completedSession.id}` },
+          headers: {
+            'Content-Type': 'application/json',
+            'Idempotency-Key': `finish-${completedSession.id}`
+          },
           credentials: 'include',
-          body: JSON.stringify(sessionPayload),
+          body: JSON.stringify(sessionPayload)
         });
         if (!res.ok && res.status >= 500) {
           await queueSessionOffline();
@@ -396,7 +405,8 @@ export default function TodayWorkoutView({
           Train around it. <span className="text-[#D95338]">Today.</span>
         </h1>
         <p className="text-xs sm:text-sm text-stone-600">
-          Your active sore spots dynamically steer this routine in real-time. Risky movements are modified or skipped automatically.
+          Your active sore spots dynamically steer this routine in real-time. Risky movements are
+          modified or skipped automatically.
         </p>
       </div>
 
@@ -432,7 +442,7 @@ export default function TodayWorkoutView({
                 const evaluated = evaluateReadiness({
                   sleep: data.sleep,
                   soreness: data.soreness,
-                  energy: data.energy,
+                  energy: data.energy
                 });
                 const savedRecord = { ...data, ...evaluated };
                 setTodayReadiness(savedRecord);
@@ -465,7 +475,10 @@ export default function TodayWorkoutView({
         </div>
 
         {/* Session Progress Bar (Rule 1 & Rule 2) */}
-        <div className="fh-progress h-1.5 w-full bg-stone-100 rounded-full" aria-label="Session Progress">
+        <div
+          className="fh-progress h-1.5 w-full bg-stone-100 rounded-full"
+          aria-label="Session Progress"
+        >
           <i
             className="bg-[#D95338] rounded-full"
             style={{
@@ -504,7 +517,8 @@ export default function TodayWorkoutView({
                     !
                   </span>
                   <span className="font-semibold text-stone-900">
-                    {inj.name || inj.area} · {inj.status || 'active'} · severity {inj.severity ?? 4}/10
+                    {inj.name || inj.area} · {inj.status || 'active'} · severity {inj.severity ?? 4}
+                    /10
                   </span>
                 </div>
                 <button
@@ -522,7 +536,8 @@ export default function TodayWorkoutView({
         <Stagger className="divide-y divide-stone-100">
           {exercises.map((ex, idx) => {
             const isFlagged = ex.status !== 'ALLOW' && ex.status !== 'allow';
-            const alternatives = isFlagged && swappingIdx === idx ? getSafeAlternatives(ex, activeInjuries) : [];
+            const alternatives =
+              isFlagged && swappingIdx === idx ? getSafeAlternatives(ex, activeInjuries) : [];
             return (
               <div key={idx} className="py-1">
                 <div
@@ -535,7 +550,9 @@ export default function TodayWorkoutView({
                     <div className="font-extrabold text-stone-900 text-sm sm:text-base flex items-center gap-2 flex-wrap">
                       <span>{ex.name}</span>
                       {selectedExercise === ex.name && (
-                        <span className="text-[10px] font-mono text-[#D95338] uppercase">Selected</span>
+                        <span className="text-[10px] font-mono text-[#D95338] uppercase">
+                          Selected
+                        </span>
                       )}
                     </div>
                     <div className="text-xs text-stone-500 mt-0.5">{ex.note}</div>
@@ -565,7 +582,8 @@ export default function TodayWorkoutView({
                     </div>
                     {alternatives.length === 0 ? (
                       <div className="text-xs text-stone-500">
-                        No automatic ALLOW alternative found for this pattern. Check Library for custom options.
+                        No automatic ALLOW alternative found for this pattern. Check Library for
+                        custom options.
                       </div>
                     ) : (
                       <div className="flex flex-wrap gap-1.5">
@@ -595,7 +613,9 @@ export default function TodayWorkoutView({
         >
           <div>
             <div className="font-extrabold text-sm sm:text-base">Rehab block · Phase 2</div>
-            <div className="text-xs text-stone-400">Before your main lifts · 3 targeted exercises</div>
+            <div className="text-xs text-stone-400">
+              Before your main lifts · 3 targeted exercises
+            </div>
           </div>
           <div className="flex items-center space-x-3">
             <span className="text-xs font-mono font-bold text-stone-300">8 min</span>
@@ -667,7 +687,9 @@ export default function TodayWorkoutView({
           <div className="text-xs text-stone-500 font-mono">
             <span>{sessionMetrics.totalSets} sets logged</span>
             <span className="mx-1.5">•</span>
-            <span className="font-bold text-stone-900">{sessionMetrics.totalVolume.toLocaleString()} kg total volume</span>
+            <span className="font-bold text-stone-900">
+              {sessionMetrics.totalVolume.toLocaleString()} kg total volume
+            </span>
           </div>
 
           <button
@@ -711,16 +733,26 @@ export default function TodayWorkoutView({
             {/* Quick Metrics Recap */}
             <div className="grid grid-cols-3 gap-3 text-center">
               <div className="p-3 rounded-xl bg-stone-50 border border-stone-200">
-                <div className="text-[10px] font-mono text-stone-400 uppercase font-bold">Total Sets</div>
+                <div className="text-[10px] font-mono text-stone-400 uppercase font-bold">
+                  Total Sets
+                </div>
                 <div className="text-lg font-black text-stone-900">{sessionMetrics.totalSets}</div>
               </div>
               <div className="p-3 rounded-xl bg-stone-50 border border-stone-200">
-                <div className="text-[10px] font-mono text-stone-400 uppercase font-bold">Total Volume</div>
-                <div className="text-lg font-black text-[#D95338]">{sessionMetrics.totalVolume.toLocaleString()} kg</div>
+                <div className="text-[10px] font-mono text-stone-400 uppercase font-bold">
+                  Total Volume
+                </div>
+                <div className="text-lg font-black text-[#D95338]">
+                  {sessionMetrics.totalVolume.toLocaleString()} kg
+                </div>
               </div>
               <div className="p-3 rounded-xl bg-stone-50 border border-stone-200">
-                <div className="text-[10px] font-mono text-stone-400 uppercase font-bold">Duration</div>
-                <div className="text-lg font-black text-stone-900">{activeWorkout?.durationMinutes || 40} min</div>
+                <div className="text-[10px] font-mono text-stone-400 uppercase font-bold">
+                  Duration
+                </div>
+                <div className="text-lg font-black text-stone-900">
+                  {activeWorkout?.durationMinutes || 40} min
+                </div>
               </div>
             </div>
 
@@ -756,8 +788,12 @@ export default function TodayWorkoutView({
                 <label className="font-bold text-stone-700 uppercase tracking-wider text-[11px]">
                   Pain / Soreness Sensation Check
                 </label>
-                <span className={`font-mono font-extrabold px-2 py-0.5 rounded ${finishPainScore === 0 ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}>
-                  {finishPainScore === 0 ? '0 / 10 (Pain Free)' : `${finishPainScore} / 10 Sensation`}
+                <span
+                  className={`font-mono font-extrabold px-2 py-0.5 rounded ${finishPainScore === 0 ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}
+                >
+                  {finishPainScore === 0
+                    ? '0 / 10 (Pain Free)'
+                    : `${finishPainScore} / 10 Sensation`}
                 </span>
               </div>
               <input

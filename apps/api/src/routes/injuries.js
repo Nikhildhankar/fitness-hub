@@ -22,7 +22,7 @@ const injuryInputSchema = z.object({
   diagnosis: z.string().max(500).optional().nullable(),
   clinicianConfirmed: z.boolean().default(false),
   notes: z.string().max(2000).optional().nullable(),
-  status: z.enum(['active', 'recovering', 'resolved']).default('active'),
+  status: z.enum(['active', 'recovering', 'resolved']).default('active')
 });
 
 const injuryPatchSchema = z.object({
@@ -33,13 +33,13 @@ const injuryPatchSchema = z.object({
   diagnosis: z.string().max(500).optional().nullable(),
   clinicianConfirmed: z.boolean().optional(),
   notes: z.string().max(2000).optional().nullable(),
-  status: z.enum(['active', 'recovering', 'resolved']).optional(),
+  status: z.enum(['active', 'recovering', 'resolved']).optional()
 });
 
 const injuryUpdateInputSchema = z.object({
   severity: z.number().int().min(0).max(10).optional().nullable(),
   status: z.enum(['active', 'recovering', 'resolved']).optional().nullable(),
-  note: z.string().max(1000).optional().nullable(),
+  note: z.string().max(1000).optional().nullable()
 });
 
 /**
@@ -77,7 +77,8 @@ function formatInjury(row, dek) {
   const notes = safeDecrypt(row.notes_enc, dek);
 
   const lastReviewedAt = new Date(row.last_reviewed_at);
-  const isStale = row.status !== 'resolved' && (Date.now() - lastReviewedAt.getTime()) > STALE_THRESHOLD_MS;
+  const isStale =
+    row.status !== 'resolved' && Date.now() - lastReviewedAt.getTime() > STALE_THRESHOLD_MS;
 
   return {
     id: row.id,
@@ -92,7 +93,7 @@ function formatInjury(row, dek) {
     status: row.status,
     lastReviewedAt: row.last_reviewed_at ? new Date(row.last_reviewed_at).toISOString() : null,
     staleCheckInDue: isStale,
-    createdAt: row.created_at ? new Date(row.created_at).toISOString() : null,
+    createdAt: row.created_at ? new Date(row.created_at).toISOString() : null
   };
 }
 
@@ -106,7 +107,7 @@ function formatUpdateRecord(row, dek) {
     at: row.at ? new Date(row.at).toISOString() : null,
     severity: row.severity !== null && row.severity !== undefined ? row.severity : null,
     status: row.status || null,
-    note,
+    note
   };
 }
 
@@ -137,7 +138,7 @@ router.get('/', async (req, res, next) => {
     query += ` ORDER BY created_at DESC`;
 
     const { rows } = await pool.query(query, params);
-    const injuries = rows.map(r => formatInjury(r, dek));
+    const injuries = rows.map((r) => formatInjury(r, dek));
 
     return res.status(200).json(injuries);
   } catch (err) {
@@ -179,7 +180,7 @@ router.post('/', async (req, res, next) => {
           diagnosisEnc,
           parsed.clinicianConfirmed,
           notesEnc,
-          parsed.status,
+          parsed.status
         ]
       );
 
@@ -190,13 +191,7 @@ router.post('/', async (req, res, next) => {
         `INSERT INTO injury_update (
           user_id, injury_id, severity, status, note_enc
         ) VALUES ($1, $2, $3, $4, $5)`,
-        [
-          req.user.id,
-          created.id,
-          parsed.severity,
-          parsed.status,
-          notesEnc,
-        ]
+        [req.user.id, created.id, parsed.severity, parsed.status, notesEnc]
       );
 
       await client.query('COMMIT');
@@ -209,7 +204,9 @@ router.post('/', async (req, res, next) => {
     }
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
+      return res
+        .status(400)
+        .json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
     }
     next(err);
   }
@@ -224,10 +221,10 @@ router.get('/:id', async (req, res, next) => {
     const { id } = req.params;
     const { dek } = await getOrInitUserKey(req.user.id);
 
-    const injuryRes = await pool.query(
-      `SELECT * FROM injuries WHERE id = $1 AND user_id = $2`,
-      [id, req.user.id]
-    );
+    const injuryRes = await pool.query(`SELECT * FROM injuries WHERE id = $1 AND user_id = $2`, [
+      id,
+      req.user.id
+    ]);
 
     if (injuryRes.rows.length === 0) {
       return res.status(404).json({ code: 'NOT_FOUND', message: 'Injury not found' });
@@ -239,7 +236,7 @@ router.get('/:id', async (req, res, next) => {
     );
 
     const injury = formatInjury(injuryRes.rows[0], dek);
-    const updates = updatesRes.rows.map(r => formatUpdateRecord(r, dek));
+    const updates = updatesRes.rows.map((r) => formatUpdateRecord(r, dek));
 
     return res.status(200).json({ injury, updates });
   } catch (err) {
@@ -276,21 +273,33 @@ router.patch('/:id', async (req, res, next) => {
       const newSide = parsed.side !== undefined ? parsed.side : existing.side;
       const newOnsetOn = parsed.onsetOn !== undefined ? parsed.onsetOn : existing.onset_on;
       const newSeverity = parsed.severity !== undefined ? parsed.severity : existing.severity;
-      const newConfirmed = parsed.clinicianConfirmed !== undefined ? parsed.clinicianConfirmed : existing.clinician_confirmed;
+      const newConfirmed =
+        parsed.clinicianConfirmed !== undefined
+          ? parsed.clinicianConfirmed
+          : existing.clinician_confirmed;
       const newStatus = parsed.status !== undefined ? parsed.status : existing.status;
-      const resolvedOn = newStatus === 'resolved' ? (existing.resolved_on || new Date()) : null;
+      const resolvedOn = newStatus === 'resolved' ? existing.resolved_on || new Date() : null;
 
-      const newCauseEnc = parsed.cause !== undefined
-        ? (parsed.cause ? encryptEnvelope(parsed.cause, dek, keyId) : null)
-        : existing.cause_enc;
+      const newCauseEnc =
+        parsed.cause !== undefined
+          ? parsed.cause
+            ? encryptEnvelope(parsed.cause, dek, keyId)
+            : null
+          : existing.cause_enc;
 
-      const newDiagEnc = parsed.diagnosis !== undefined
-        ? (parsed.diagnosis ? encryptEnvelope(parsed.diagnosis, dek, keyId) : null)
-        : existing.diagnosis_enc;
+      const newDiagEnc =
+        parsed.diagnosis !== undefined
+          ? parsed.diagnosis
+            ? encryptEnvelope(parsed.diagnosis, dek, keyId)
+            : null
+          : existing.diagnosis_enc;
 
-      const newNotesEnc = parsed.notes !== undefined
-        ? (parsed.notes ? encryptEnvelope(parsed.notes, dek, keyId) : null)
-        : existing.notes_enc;
+      const newNotesEnc =
+        parsed.notes !== undefined
+          ? parsed.notes
+            ? encryptEnvelope(parsed.notes, dek, keyId)
+            : null
+          : existing.notes_enc;
 
       const updateRes = await client.query(
         `UPDATE injuries SET
@@ -317,7 +326,7 @@ router.patch('/:id', async (req, res, next) => {
           newDiagEnc,
           newNotesEnc,
           id,
-          req.user.id,
+          req.user.id
         ]
       );
 
@@ -326,13 +335,7 @@ router.patch('/:id', async (req, res, next) => {
         `INSERT INTO injury_update (
           user_id, injury_id, severity, status, note_enc
         ) VALUES ($1, $2, $3, $4, $5)`,
-        [
-          req.user.id,
-          id,
-          newSeverity,
-          newStatus,
-          newNotesEnc,
-        ]
+        [req.user.id, id, newSeverity, newStatus, newNotesEnc]
       );
 
       await client.query('COMMIT');
@@ -345,7 +348,9 @@ router.patch('/:id', async (req, res, next) => {
     }
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
+      return res
+        .status(400)
+        .json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
     }
     next(err);
   }
@@ -398,7 +403,10 @@ router.post('/:id/updates', async (req, res, next) => {
       }
 
       const existing = existingRes.rows[0];
-      const newSeverity = parsed.severity !== undefined && parsed.severity !== null ? parsed.severity : existing.severity;
+      const newSeverity =
+        parsed.severity !== undefined && parsed.severity !== null
+          ? parsed.severity
+          : existing.severity;
       const newStatus = parsed.status || existing.status;
       const noteEnc = parsed.note ? encryptEnvelope(parsed.note, dek, keyId) : null;
 
@@ -429,7 +437,9 @@ router.post('/:id/updates', async (req, res, next) => {
     }
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
+      return res
+        .status(400)
+        .json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
     }
     next(err);
   }
@@ -444,10 +454,10 @@ router.get('/:id/exercise-effects', async (req, res, next) => {
     const { id } = req.params;
     const { action: actionFilter } = req.query;
 
-    const injuryRes = await pool.query(
-      `SELECT * FROM injuries WHERE id = $1 AND user_id = $2`,
-      [id, req.user.id]
-    );
+    const injuryRes = await pool.query(`SELECT * FROM injuries WHERE id = $1 AND user_id = $2`, [
+      id,
+      req.user.id
+    ]);
 
     if (injuryRes.rows.length === 0) {
       return res.status(404).json({ code: 'NOT_FOUND', message: 'Injury not found' });
@@ -493,23 +503,23 @@ router.get('/:id/exercise-effects', async (req, res, next) => {
           name: ex.name,
           difficulty: ex.difficulty,
           movementPattern: ex.movement_pattern,
-          isLoaded: ex.is_loaded,
+          isLoaded: ex.is_loaded
         },
         effect: {
           action: cls.action,
-          reasons: (cls.reasons || []).map(r => ({
+          reasons: (cls.reasons || []).map((r) => ({
             ruleId: null,
             text: r,
             modifyTo: cls.modifyTo || null,
-            modifyNote: cls.modifyNote || null,
-          })),
-        },
+            modifyNote: cls.modifyNote || null
+          }))
+        }
       });
     }
 
     return res.status(200).json({
       items,
-      nextCursor: null,
+      nextCursor: null
     });
   } catch (err) {
     next(err);

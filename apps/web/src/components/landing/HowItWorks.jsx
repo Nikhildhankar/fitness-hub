@@ -20,7 +20,8 @@ export default function HowItWorks() {
           </div>
           <h3 className="text-xl font-bold text-stone-900">Log the injury</h3>
           <p className="text-stone-600 text-sm leading-relaxed">
-            Pick the area, side and how bad it is. Add a note if you want. Update it whenever it changes.
+            Pick the area, side and how bad it is. Add a note if you want. Update it whenever it
+            changes.
           </p>
         </div>
 
@@ -42,7 +43,8 @@ export default function HowItWorks() {
           </div>
           <h3 className="text-xl font-bold text-stone-900">Rehab and recover</h3>
           <p className="text-stone-600 text-sm leading-relaxed">
-            A phased physio block rides along with your workouts, plus stretching and prehab to keep it from flaring back.
+            A phased physio block rides along with your workouts, plus stretching and prehab to keep
+            it from flaring back.
           </p>
         </div>
       </div>

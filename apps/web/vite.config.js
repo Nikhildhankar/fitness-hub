@@ -12,7 +12,8 @@ export default defineConfig({
       manifest: {
         name: 'Fitness Hub',
         short_name: 'FitnessHub',
-        description: 'Injury-aware training, reviewed physio rehab, and deterministic safety rules.',
+        description:
+          'Injury-aware training, reviewed physio rehab, and deterministic safety rules.',
         theme_color: '#FBF9F5',
         background_color: '#FBF9F5',
         display: 'standalone',
@@ -46,7 +47,6 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    globals: true,
-  },
+    globals: true
+  }
 });
-

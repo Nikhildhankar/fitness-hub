@@ -36,14 +36,12 @@ describe('Authentication & Zero-Enumeration Routes (PLAT-02, PLAT-03, SECURITY S
   });
 
   it('successfully registers an adult user (>= 18) and encrypts DOB', async () => {
-    const res = await request(app)
-      .post('/api/v1/auth/register')
-      .send({
-        email: testEmail,
-        password: 'InitialPassword123!',
-        dob: adultDob,
-        displayName: 'Test Adult'
-      });
+    const res = await request(app).post('/api/v1/auth/register').send({
+      email: testEmail,
+      password: 'InitialPassword123!',
+      dob: adultDob,
+      displayName: 'Test Adult'
+    });
 
     expect(res.status).toBe(201);
     expect(res.body.code).toBe('REGISTERED');
@@ -76,25 +74,21 @@ describe('Authentication & Zero-Enumeration Routes (PLAT-02, PLAT-03, SECURITY S
   });
 
   it('returns 409 ACCOUNT_EXISTS on duplicate registration', async () => {
-    const res = await request(app)
-      .post('/api/v1/auth/register')
-      .send({
-        email: testEmail,
-        password: 'DifferentPassword123!',
-        dob: adultDob
-      });
+    const res = await request(app).post('/api/v1/auth/register').send({
+      email: testEmail,
+      password: 'DifferentPassword123!',
+      dob: adultDob
+    });
 
     expect(res.status).toBe(409);
     expect(res.body.code).toBe('ACCOUNT_EXISTS');
   });
 
   it('allows immediate login without email verification barrier', async () => {
-    const res = await request(app)
-      .post('/api/v1/session/login')
-      .send({
-        email: testEmail,
-        password: 'InitialPassword123!'
-      });
+    const res = await request(app).post('/api/v1/session/login').send({
+      email: testEmail,
+      password: 'InitialPassword123!'
+    });
 
     expect(res.status).toBe(200);
     expect(res.body.code).toBe('AUTHENTICATED');
@@ -114,12 +108,10 @@ describe('Authentication & Zero-Enumeration Routes (PLAT-02, PLAT-03, SECURITY S
   });
 
   it('returns 401 INVALID_CREDENTIALS when password is wrong (zero enumeration S-14)', async () => {
-    const res = await request(app)
-      .post('/api/v1/session/login')
-      .send({
-        email: testEmail,
-        password: 'WrongPassword999!'
-      });
+    const res = await request(app).post('/api/v1/session/login').send({
+      email: testEmail,
+      password: 'WrongPassword999!'
+    });
 
     expect(res.status).toBe(401);
     expect(res.body.code).toBe('INVALID_CREDENTIALS');
@@ -132,12 +124,10 @@ describe('Authentication & Zero-Enumeration Routes (PLAT-02, PLAT-03, SECURITY S
     expect(typeof csrfRes.body.csrfToken).toBe('string');
     expect(csrfRes.headers['set-cookie']).toBeDefined();
 
-    const loginRes = await request(app)
-      .post('/api/v1/auth/login')
-      .send({
-        email: testEmail,
-        password: 'InitialPassword123!'
-      });
+    const loginRes = await request(app).post('/api/v1/auth/login').send({
+      email: testEmail,
+      password: 'InitialPassword123!'
+    });
 
     expect(loginRes.status).toBe(200);
     expect(loginRes.body.code).toBe('AUTHENTICATED');
@@ -166,7 +156,9 @@ describe('Authentication & Zero-Enumeration Routes (PLAT-02, PLAT-03, SECURITY S
     expect(res.body.code).toBe('VERIFIED');
 
     // Confirm email_verified_at is set
-    const verifiedUser = (await sql`SELECT email_verified_at FROM users WHERE id = ${user.id}`.execute(db)).rows[0];
+    const verifiedUser = (
+      await sql`SELECT email_verified_at FROM users WHERE id = ${user.id}`.execute(db)
+    ).rows[0];
     expect(verifiedUser.email_verified_at).not.toBeNull();
   });
 
@@ -180,9 +172,7 @@ describe('Authentication & Zero-Enumeration Routes (PLAT-02, PLAT-03, SECURITY S
   });
 
   it('returns 200 on forgot-password for existing user (zero enumeration)', async () => {
-    const res = await request(app)
-      .post('/api/v1/auth/forgot-password')
-      .send({ email: testEmail });
+    const res = await request(app).post('/api/v1/auth/forgot-password').send({ email: testEmail });
 
     expect(res.status).toBe(200);
     expect(res.body.code).toBe('OK');
@@ -211,18 +201,18 @@ describe('Authentication & Zero-Enumeration Routes (PLAT-02, PLAT-03, SECURITY S
     resetToken = rawToken;
     const newPassword = 'BrandNewPassword999!';
 
-    const res = await request(app)
-      .post('/api/v1/auth/reset-password')
-      .send({
-        token: resetToken,
-        newPassword
-      });
+    const res = await request(app).post('/api/v1/auth/reset-password').send({
+      token: resetToken,
+      newPassword
+    });
 
     expect(res.status).toBe(200);
     expect(res.body.code).toBe('PASSWORD_RESET');
 
     // Verify database password hash was updated
-    const updatedUser = (await sql`SELECT password_hash FROM users WHERE id = ${user.id}`.execute(db)).rows[0];
+    const updatedUser = (
+      await sql`SELECT password_hash FROM users WHERE id = ${user.id}`.execute(db)
+    ).rows[0];
     const isNewValid = await verifyPassword(updatedUser.password_hash, newPassword);
     const isOldValid = await verifyPassword(updatedUser.password_hash, 'InitialPassword123!');
 

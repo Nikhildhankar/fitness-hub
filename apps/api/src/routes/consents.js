@@ -5,13 +5,7 @@ import { requireAuth } from '../middleware/auth.js';
 
 export const consentsRouter = Router();
 
-const CONSENT_TYPES = [
-  'health_data',
-  'photos',
-  'media_upload',
-  'reminders',
-  'analytics'
-];
+const CONSENT_TYPES = ['health_data', 'photos', 'media_upload', 'reminders', 'analytics'];
 
 const updateConsentSchema = z.object({
   type: z.enum(CONSENT_TYPES),

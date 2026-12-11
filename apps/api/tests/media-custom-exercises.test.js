@@ -165,9 +165,7 @@ describe('Media Pipeline & Custom Exercises (WORK-03, INJ-02, SECURITY Section 8
       expect(completeRes.body.status).toBe('ready');
 
       // Check status via GET
-      const statusRes = await request(app)
-        .get(`/api/v1/media/${mediaId}`)
-        .set('Cookie', cookieA);
+      const statusRes = await request(app).get(`/api/v1/media/${mediaId}`).set('Cookie', cookieA);
 
       expect(statusRes.status).toBe(200);
       expect(statusRes.body.status).toBe('ready');
@@ -228,9 +226,7 @@ describe('Media Pipeline & Custom Exercises (WORK-03, INJ-02, SECURITY Section 8
     });
 
     it('lists custom exercises for authenticated user', async () => {
-      const res = await request(app)
-        .get('/api/v1/custom-exercises')
-        .set('Cookie', cookieA);
+      const res = await request(app).get('/api/v1/custom-exercises').set('Cookie', cookieA);
 
       expect(res.status).toBe(200);
       expect(res.body.items.length).toBeGreaterThanOrEqual(1);

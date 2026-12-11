@@ -43,12 +43,15 @@ export function Reveal({ as: Tag = 'div', className = '', children, ...rest }) {
       el.classList.add('is-in');
       return;
     }
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        el.classList.add('is-in');
-        io.disconnect();
-      }
-    }, { threshold: 0.05 });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          el.classList.add('is-in');
+          io.disconnect();
+        }
+      },
+      { threshold: 0.05 }
+    );
     io.observe(el);
 
     // Safety fallback: guarantee content appears even if observer is delayed or skipped
@@ -64,7 +67,11 @@ export function Reveal({ as: Tag = 'div', className = '', children, ...rest }) {
     };
   }, []);
 
-  return <Tag ref={ref} className={`fh-reveal ${className}`} {...rest}>{children}</Tag>;
+  return (
+    <Tag ref={ref} className={`fh-reveal ${className}`} {...rest}>
+      {children}
+    </Tag>
+  );
 }
 
 /** Staggers its direct children on mount. Keep lists short (about 12 or fewer). */
@@ -74,7 +81,11 @@ export function Stagger({ as: Tag = 'div', className = '', children, ...rest }) 
       ? cloneElement(child, { style: { ...(child.props.style || {}), '--i': Math.min(i, 12) } })
       : child
   );
-  return <Tag className={`fh-stagger ${className}`} {...rest}>{kids}</Tag>;
+  return (
+    <Tag className={`fh-stagger ${className}`} {...rest}>
+      {kids}
+    </Tag>
+  );
 }
 
 /** Counts a number up to `value`. Shows the final value at once if motion is reduced. */

@@ -14,11 +14,11 @@ const physioReportRequestSchema = z.object({
   from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   include: z.array(z.enum(['sessions', 'symptoms', 'rehab', 'injuries'])).min(1),
-  linkExpiresInDays: z.number().int().min(1).max(30).default(1),
+  linkExpiresInDays: z.number().int().min(1).max(30).default(1)
 });
 
 const safetyAckSchema = z.object({
-  safetyEventId: z.string().uuid(),
+  safetyEventId: z.string().uuid()
 });
 
 router.use(requireAuth);
@@ -53,13 +53,13 @@ router.post('/physio', requireConsent('health_data'), async (req, res, next) => 
       [userId]
     );
 
-    const rehabPlans = rehabRes.rows.map(r => ({
+    const rehabPlans = rehabRes.rows.map((r) => ({
       protocolTitle: r.protocol_title,
       phaseName: r.phase_name,
       phasePosition: r.phase_position,
       state: r.state,
       startedOn: r.started_on ? r.started_on.toISOString().slice(0, 10) : null,
-      reviewer: r.rev_name ? { name: r.rev_name, registrationNumber: r.rev_reg } : null,
+      reviewer: r.rev_name ? { name: r.rev_name, registrationNumber: r.rev_reg } : null
     }));
 
     // 3. Gather rehab logs
@@ -106,24 +106,24 @@ router.post('/physio', requireConsent('health_data'), async (req, res, next) => 
       include: body.include,
       injuries: injRes.rows,
       rehabPlans,
-      rehabLogs: logsRes.rows.map(l => ({
+      rehabLogs: logsRes.rows.map((l) => ({
         date: l.on_date ? l.on_date.toISOString().slice(0, 10) : null,
         painBefore: l.pain_before,
-        painAfter: l.pain_after,
+        painAfter: l.pain_after
       })),
-      flareUps: flareRes.rows.map(f => ({
+      flareUps: flareRes.rows.map((f) => ({
         date: f.at ? f.at.toISOString().slice(0, 10) : null,
-        suspectedTriggers: f.suspected_triggers || [],
+        suspectedTriggers: f.suspected_triggers || []
       })),
-      sessions: wsRes.rows.map(s => ({
+      sessions: wsRes.rows.map((s) => ({
         date: s.local_date ? s.local_date.toISOString().slice(0, 10) : null,
-        perceivedEffort: s.perceived_effort,
+        perceivedEffort: s.perceived_effort
       })),
-      returnStages: stagesRes.rows.map(stg => ({
+      returnStages: stagesRes.rows.map((stg) => ({
         position: stg.position,
         name: stg.name,
-        confirmedAt: stg.confirmed_at ? stg.confirmed_at.toISOString() : null,
-      })),
+        confirmedAt: stg.confirmed_at ? stg.confirmed_at.toISOString() : null
+      }))
     });
 
     const reportId = crypto.randomUUID();
@@ -134,13 +134,13 @@ router.post('/physio', requireConsent('health_data'), async (req, res, next) => 
     await putObjectBuffer({
       objectKey,
       buffer: pdfBuffer,
-      contentType: 'application/pdf',
+      contentType: 'application/pdf'
     });
 
     // Generate presigned expiring download URL
     const downloadUrl = await getExportDownloadUrl({
       objectKey,
-      expiresIn: expiresInSeconds,
+      expiresIn: expiresInSeconds
     });
 
     const expiresAt = new Date(Date.now() + expiresInSeconds * 1000);
@@ -162,7 +162,8 @@ router.post('/physio', requireConsent('health_data'), async (req, res, next) => 
       status: job.status,
       downloadUrl,
       expiresAt: job.expires_at.toISOString(),
-      disclaimer: 'This summary report is generated for consultation with your qualified physiotherapist only.',
+      disclaimer:
+        'This summary report is generated for consultation with your qualified physiotherapist only.'
     });
   } catch (err) {
     if (err instanceof z.ZodError) {
@@ -195,7 +196,7 @@ router.get('/physio/:id', requireConsent('health_data'), async (req, res, next) 
     if (!isExpired && job.result_key) {
       downloadUrl = await getExportDownloadUrl({
         objectKey: job.result_key,
-        expiresIn: 3600,
+        expiresIn: 3600
       });
     }
 
@@ -205,7 +206,8 @@ router.get('/physio/:id', requireConsent('health_data'), async (req, res, next) 
       status: isExpired ? 'expired' : job.status,
       downloadUrl,
       expiresAt: job.expires_at ? job.expires_at.toISOString() : null,
-      disclaimer: 'This summary report is generated for consultation with your qualified physiotherapist only.',
+      disclaimer:
+        'This summary report is generated for consultation with your qualified physiotherapist only.'
     });
   } catch (err) {
     next(err);

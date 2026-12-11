@@ -10,20 +10,28 @@ const RULES_DATA = {
       { name: 'Back squat', note: 'Swap to box squat, shallower range', status: 'MODIFY' },
       { name: 'Leg press', note: 'Allowed with a limited range and a check-in', status: 'WARN' },
       { name: 'Glute bridge', note: 'No knee load', status: 'ALLOW' },
-      { name: 'Romanian deadlift', note: 'Hip hinge', status: 'ALLOW' },
-    ],
+      { name: 'Romanian deadlift', note: 'Hip hinge', status: 'ALLOW' }
+    ]
   },
   shoulder: {
     label: 'Left shoulder',
     title: 'SHOULDER · SEVERITY 4',
     pin: { cx: 75, cy: 92 },
     rules: [
-      { name: 'Overhead barbell press', note: 'Vertical press causes subacromial pinch', status: 'BLOCK' },
+      {
+        name: 'Overhead barbell press',
+        note: 'Vertical press causes subacromial pinch',
+        status: 'BLOCK'
+      },
       { name: 'Incline dumbbell press', note: 'Swap to 30 deg neutral grip', status: 'MODIFY' },
-      { name: 'Dumbbell lateral raise', note: 'Limit to scaption plane below 80 deg', status: 'WARN' },
+      {
+        name: 'Dumbbell lateral raise',
+        note: 'Limit to scaption plane below 80 deg',
+        status: 'WARN'
+      },
       { name: 'Chest supported row', note: 'Retraction without impingement', status: 'ALLOW' },
-      { name: 'Landmine press', note: 'Gentle angled pressing pattern', status: 'ALLOW' },
-    ],
+      { name: 'Landmine press', note: 'Gentle angled pressing pattern', status: 'ALLOW' }
+    ]
   },
   lower_back: {
     label: 'Lower back',
@@ -34,9 +42,13 @@ const RULES_DATA = {
       { name: 'Back squat', note: 'Swap to Goblet squat with vertical spine', status: 'MODIFY' },
       { name: 'Bent-over barbell row', note: 'Swap to chest-supported row', status: 'MODIFY' },
       { name: 'Lat pulldown', note: 'Spinal decompression with seated brace', status: 'ALLOW' },
-      { name: 'Bulgarian split squat', note: 'Unilateral vertical loading keeps spine quiet', status: 'ALLOW' },
-    ],
-  },
+      {
+        name: 'Bulgarian split squat',
+        note: 'Unilateral vertical loading keeps spine quiet',
+        status: 'ALLOW'
+      }
+    ]
+  }
 };
 
 export default function SkipEngineInteractive() {
@@ -44,7 +56,10 @@ export default function SkipEngineInteractive() {
   const current = RULES_DATA[activeSpot];
 
   return (
-    <section id="skip-engine" className="py-20 max-w-7xl mx-auto px-4 sm:px-8 border-b border-stone-200">
+    <section
+      id="skip-engine"
+      className="py-20 max-w-7xl mx-auto px-4 sm:px-8 border-b border-stone-200"
+    >
       <div className="mb-10">
         <div className="text-xs font-bold uppercase tracking-widest text-stone-500 mb-2">
           The skip engine
@@ -142,9 +157,7 @@ export default function SkipEngineInteractive() {
               )}
             </svg>
 
-            <p className="text-xs text-stone-500 font-mono mt-4">
-              Dashed ring: lower back (rear)
-            </p>
+            <p className="text-xs text-stone-500 font-mono mt-4">Dashed ring: lower back (rear)</p>
           </div>
 
           {/* Rules Panel */}
@@ -166,10 +179,10 @@ export default function SkipEngineInteractive() {
                       rule.status === 'BLOCK' || rule.status === 'SKIP'
                         ? 'badge-block'
                         : rule.status === 'MODIFY'
-                        ? 'badge-modify'
-                        : rule.status === 'WARN'
-                        ? 'badge-warn'
-                        : 'badge-allow'
+                          ? 'badge-modify'
+                          : rule.status === 'WARN'
+                            ? 'badge-warn'
+                            : 'badge-allow'
                     }
                   >
                     {rule.status}
@@ -179,7 +192,8 @@ export default function SkipEngineInteractive() {
             </div>
 
             <div className="mt-6 pt-4 border-t border-stone-100 text-[11px] text-stone-500 leading-normal">
-              Illustration only. Real rules are written and signed off by a licensed physiotherapist, with their name and review date shown on every one.
+              Illustration only. Real rules are written and signed off by a licensed
+              physiotherapist, with their name and review date shown on every one.
             </div>
           </div>
         </div>

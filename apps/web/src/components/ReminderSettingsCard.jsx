@@ -215,7 +215,10 @@ export default function ReminderSettingsCard({ initialSettings, onSaved }) {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
-                      <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1" htmlFor={`${item.kind}-time`}>
+                      <label
+                        className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1"
+                        htmlFor={`${item.kind}-time`}
+                      >
                         Preferred Time:
                       </label>
                       <input
@@ -228,7 +231,10 @@ export default function ReminderSettingsCard({ initialSettings, onSaved }) {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1" htmlFor={`${item.kind}-quiet-start`}>
+                      <label
+                        className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1"
+                        htmlFor={`${item.kind}-quiet-start`}
+                      >
                         Quiet Start:
                       </label>
                       <input
@@ -241,7 +247,10 @@ export default function ReminderSettingsCard({ initialSettings, onSaved }) {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1" htmlFor={`${item.kind}-quiet-end`}>
+                      <label
+                        className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1"
+                        htmlFor={`${item.kind}-quiet-end`}
+                      >
                         Quiet End:
                       </label>
                       <input
@@ -255,7 +264,10 @@ export default function ReminderSettingsCard({ initialSettings, onSaved }) {
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1" htmlFor={`${item.kind}-channel`}>
+                    <label
+                      className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1"
+                      htmlFor={`${item.kind}-channel`}
+                    >
                       Delivery Channel:
                     </label>
                     <select

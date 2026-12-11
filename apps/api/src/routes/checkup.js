@@ -88,4 +88,3 @@ checkupRouter.get('/checkup', handleSystemCheckup);
 checkupRouter.get('/api/v1/checkup', handleSystemCheckup);
 
 export default checkupRouter;
-

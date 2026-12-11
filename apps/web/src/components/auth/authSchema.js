@@ -42,7 +42,7 @@ export function validateLoginForm({ email, password }) {
   }
   return {
     valid: Object.keys(errors).length === 0,
-    errors,
+    errors
   };
 }
 
@@ -62,6 +62,6 @@ export function validateSignupForm({ email, password, dob, consents = {} }) {
   }
   return {
     valid: Object.keys(errors).length === 0,
-    errors,
+    errors
   };
 }

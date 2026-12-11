@@ -189,64 +189,70 @@ totpRouter.post('/verify', totpVerifyLimiter, async (req, res, next) => {
 });
 
 // POST /api/v1/totp/disable — SECURITY S-18: requires recent re-auth
-totpRouter.post('/disable', requireAuth, sensitiveAuthLimiter, requireReauth(10), async (req, res, next) => {
-  try {
-    const parsed = disableSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({
-        code: 'VALIDATION_ERROR',
-        message: 'Invalid disable request'
-      });
-    }
+totpRouter.post(
+  '/disable',
+  requireAuth,
+  sensitiveAuthLimiter,
+  requireReauth(10),
+  async (req, res, next) => {
+    try {
+      const parsed = disableSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({
+          code: 'VALIDATION_ERROR',
+          message: 'Invalid disable request'
+        });
+      }
 
-    const { password, code } = parsed.data;
+      const { password, code } = parsed.data;
 
-    const userResult = await sql`
+      const userResult = await sql`
       SELECT password_hash, totp_enabled, totp_secret_enc
       FROM users
       WHERE id = ${req.user.id}
     `.execute(db);
 
-    const user = userResult.rows[0];
+      const user = userResult.rows[0];
 
-    // Re-authenticate password (SECURITY S-15, S-18)
-    const isPasswordValid = await verifyPassword(user.password_hash, password);
-    if (!isPasswordValid) {
-      return res.status(401).json({
-        code: 'INVALID_PASSWORD',
-        message: 'Incorrect password'
-      });
-    }
+      // Re-authenticate password (SECURITY S-15, S-18)
+      const isPasswordValid = await verifyPassword(user.password_hash, password);
+      if (!isPasswordValid) {
+        return res.status(401).json({
+          code: 'INVALID_PASSWORD',
+          message: 'Incorrect password'
+        });
+      }
 
-    // Verify current TOTP code before disabling
-    const { dek } = await getUserKey(db, req.user.id);
-    const secret = decryptEnvelope(user.totp_secret_enc, dek);
+      // Verify current TOTP code before disabling
+      const { dek } = await getUserKey(db, req.user.id);
+      const secret = decryptEnvelope(user.totp_secret_enc, dek);
 
-    const isValid = verifyTotpCode(secret, code);
-    if (!isValid) {
-      return res.status(401).json({
-        code: 'INVALID_2FA',
-        message: 'Invalid two-factor code'
-      });
-    }
+      const isValid = verifyTotpCode(secret, code);
+      if (!isValid) {
+        return res.status(401).json({
+          code: 'INVALID_2FA',
+          message: 'Invalid two-factor code'
+        });
+      }
 
-    // Disable 2FA and delete recovery codes
-    await sql`
+      // Disable 2FA and delete recovery codes
+      await sql`
       UPDATE users
       SET totp_enabled = false, totp_secret_enc = NULL
       WHERE id = ${req.user.id}
     `.execute(db);
 
-    await sql`
+      await sql`
       DELETE FROM recovery_codes
       WHERE user_id = ${req.user.id}
     `.execute(db);
 
-    return res.status(200).json({
-      code: 'TOTP_DISABLED',
-      message: 'Two-factor authentication disabled'
-    });
-  } catch (err) {
-    next(err);
+      return res.status(200).json({
+        code: 'TOTP_DISABLED',
+        message: 'Two-factor authentication disabled'
+      });
+    } catch (err) {
+      next(err);
+    }
   }
-});
+);

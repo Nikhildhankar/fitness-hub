@@ -10,11 +10,7 @@ import { CountUp, Stagger } from '../lib/animations.jsx';
  * @param {boolean} [props.mindsetMode=false]
  * @param {Function} [props.onToggleMindsetMode]
  */
-export function ProgressSummaryCard({
-  summary,
-  mindsetMode = false,
-  onToggleMindsetMode
-}) {
+export function ProgressSummaryCard({ summary, mindsetMode = false, onToggleMindsetMode }) {
   if (!summary) return null;
 
   const {
@@ -58,7 +54,8 @@ export function ProgressSummaryCard({
       {/* Mindset Mode Notice */}
       {mindsetMode && (
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs font-medium text-emerald-900 leading-relaxed">
-          Scale weights and body circumferences are hidden. Tracking is centered on workout frequency, strength habits, and pain recovery.
+          Scale weights and body circumferences are hidden. Tracking is centered on workout
+          frequency, strength habits, and pain recovery.
         </div>
       )}
 
@@ -66,9 +63,14 @@ export function ProgressSummaryCard({
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {/* Consistency */}
         <div className="bg-[#FAF8F5] border border-stone-200 rounded-2xl p-4">
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-stone-500">Consistency</span>
+          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-stone-500">
+            Consistency
+          </span>
           <div className="text-3xl font-extrabold text-stone-900 mt-1">
-            <CountUp value={consistency.consistencyScore ?? 0} format={(n) => `${Math.round(n)}%`} />
+            <CountUp
+              value={consistency.consistencyScore ?? 0}
+              format={(n) => `${Math.round(n)}%`}
+            />
           </div>
           <div className="text-[11px] text-stone-500 mt-0.5 font-medium">
             <CountUp value={consistency.sessionsCompleted ?? 0} /> sessions completed
@@ -78,36 +80,51 @@ export function ProgressSummaryCard({
         {/* Weight Trend (Standard Mode Only) */}
         {!mindsetMode ? (
           <div className="bg-[#FAF8F5] border border-stone-200 rounded-2xl p-4">
-            <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-stone-500">7-Day Avg Weight</span>
+            <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-stone-500">
+              7-Day Avg Weight
+            </span>
             <div className="text-3xl font-extrabold text-stone-900 mt-1">
-              {weightAvg7d.length > 0
-                ? <CountUp value={weightAvg7d[weightAvg7d.length - 1].kg} format={(n) => `${n.toFixed(1)} kg`} />
-                : '—'}
+              {weightAvg7d.length > 0 ? (
+                <CountUp
+                  value={weightAvg7d[weightAvg7d.length - 1].kg}
+                  format={(n) => `${n.toFixed(1)} kg`}
+                />
+              ) : (
+                '—'
+              )}
             </div>
             <div className="text-[11px] text-stone-500 mt-0.5 font-medium">
-              {weightAvg7d.length >= 2 ? `${weightAvg7d.length} check-ins recorded` : 'Needs 2+ check-ins'}
+              {weightAvg7d.length >= 2
+                ? `${weightAvg7d.length} check-ins recorded`
+                : 'Needs 2+ check-ins'}
             </div>
           </div>
         ) : (
           <div className="bg-[#FAF8F5] border border-stone-200 rounded-2xl p-4">
-            <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-stone-500">Habit Focus</span>
-            <div className="text-3xl font-extrabold text-emerald-700 mt-1">
-              Active
+            <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-stone-500">
+              Habit Focus
+            </span>
+            <div className="text-3xl font-extrabold text-emerald-700 mt-1">Active</div>
+            <div className="text-[11px] text-stone-500 mt-0.5 font-medium">
+              Scale numbers concealed
             </div>
-            <div className="text-[11px] text-stone-500 mt-0.5 font-medium">Scale numbers concealed</div>
           </div>
         )}
 
         {/* Pain Trend */}
         <div className="bg-[#FAF8F5] border border-stone-200 rounded-2xl p-4 col-span-2 sm:col-span-1">
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-stone-500">Latest Pain Level</span>
+          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-stone-500">
+            Latest Pain Level
+          </span>
           <div className="text-3xl font-extrabold text-[#D95338] mt-1">
-            {painTrend.length > 0
-              ? `${painTrend[painTrend.length - 1].pain} / 10`
-              : '0 / 10'}
+            {painTrend.length > 0 ? `${painTrend[painTrend.length - 1].pain} / 10` : '0 / 10'}
           </div>
           <div className="text-[11px] text-stone-500 mt-0.5 font-medium">
-            {painTrend.length > 0 ? (painTrend[painTrend.length - 1].pain <= 2 ? 'Low / stable' : 'Monitored') : 'No active flare'}
+            {painTrend.length > 0
+              ? painTrend[painTrend.length - 1].pain <= 2
+                ? 'Low / stable'
+                : 'Monitored'
+              : 'No active flare'}
           </div>
         </div>
       </div>
@@ -130,7 +147,8 @@ export function ProgressSummaryCard({
             ))
           ) : (
             <p className="text-xs text-stone-500 italic">
-              No trend data recorded yet. Complete check-ins and sessions to view objective patterns.
+              No trend data recorded yet. Complete check-ins and sessions to view objective
+              patterns.
             </p>
           )}
         </Stagger>
@@ -147,8 +165,12 @@ export function ProgressSummaryCard({
               const latest = series && series.length > 0 ? series[series.length - 1].cm : null;
               return (
                 <div key={name} className="bg-[#FAF8F5] border border-stone-200 rounded-xl p-3">
-                  <div className="text-[10px] text-stone-500 uppercase font-mono font-bold capitalize">{name}</div>
-                  <div className="text-sm font-extrabold text-stone-900 mt-0.5">{latest ? `${latest} cm` : '—'}</div>
+                  <div className="text-[10px] text-stone-500 uppercase font-mono font-bold capitalize">
+                    {name}
+                  </div>
+                  <div className="text-sm font-extrabold text-stone-900 mt-0.5">
+                    {latest ? `${latest} cm` : '—'}
+                  </div>
                 </div>
               );
             })}

@@ -3,7 +3,8 @@ openapi: 3.1.0
 info:
   title: Fitness Hub API
   version: 1.0.0
-  description: 'Contract for the Fitness Hub website backend. Source of truth with db/schema.sql. Security semantics (x- extensions):
+  description:
+    'Contract for the Fitness Hub website backend. Source of truth with db/schema.sql. Security semantics (x- extensions):
 
     - x-consent: consent types that must be granted, else 403 with code consent_required.
 
@@ -17,25 +18,25 @@ info:
 
     All IDs are UUIDs. Unknown or foreign ids return 404. All timestamps are UTC ISO 8601.'
 servers:
-- url: /api/v1
+  - url: /api/v1
 security:
-- cookieAuth: []
+  - cookieAuth: []
 tags:
-- name: System
-- name: Auth
-- name: Account
-- name: Exercises
-- name: Plans
-- name: Sessions
-- name: Injuries
-- name: Progress
-- name: Rehab
-- name: Admin
+  - name: System
+  - name: Auth
+  - name: Account
+  - name: Exercises
+  - name: Plans
+  - name: Sessions
+  - name: Injuries
+  - name: Progress
+  - name: Rehab
+  - name: Admin
 paths:
   /healthz:
     get:
       tags:
-      - System
+        - System
       operationId: healthz
       summary: Liveness
       security: []
@@ -53,7 +54,7 @@ paths:
   /readyz:
     get:
       tags:
-      - System
+        - System
       operationId: readyz
       summary: Readiness (database, storage, queue)
       security: []
@@ -71,7 +72,7 @@ paths:
   /auth/csrf:
     get:
       tags:
-      - Auth
+        - Auth
       operationId: getCsrf
       summary: Get a CSRF token for the current or anonymous session
       security: []
@@ -89,10 +90,11 @@ paths:
   /auth/register:
     post:
       tags:
-      - Auth
+        - Auth
       operationId: register
       summary: Create an account (under-18 rejected with under_age)
-      description: Responds 201 whether or not the email already exists; duplicate registrations receive an email instead. Sends a verification
+      description:
+        Responds 201 whether or not the email already exists; duplicate registrations receive an email instead. Sends a verification
         email.
       security: []
       requestBody:
@@ -118,7 +120,7 @@ paths:
   /auth/login:
     post:
       tags:
-      - Auth
+        - Auth
       operationId: login
       summary: Log in
       security: []
@@ -147,12 +149,12 @@ paths:
   /auth/logout:
     post:
       tags:
-      - Auth
+        - Auth
       operationId: logout
       summary: Log out the current session
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '204':
           description: No content
@@ -169,7 +171,7 @@ paths:
   /auth/verify-email:
     post:
       tags:
-      - Auth
+        - Auth
       operationId: verifyEmail
       summary: Verify email with a token
       security: []
@@ -192,7 +194,7 @@ paths:
   /auth/resend-verification:
     post:
       tags:
-      - Auth
+        - Auth
       operationId: resendVerification
       summary: Resend the verification email
       security: []
@@ -215,7 +217,7 @@ paths:
   /auth/forgot-password:
     post:
       tags:
-      - Auth
+        - Auth
       operationId: forgotPassword
       summary: Request a password reset email (always 202)
       security: []
@@ -238,7 +240,7 @@ paths:
   /auth/reset-password:
     post:
       tags:
-      - Auth
+        - Auth
       operationId: resetPassword
       summary: Set a new password with a token; revokes other sessions
       security: []
@@ -261,12 +263,12 @@ paths:
   /auth/reauth:
     post:
       tags:
-      - Auth
+        - Auth
       operationId: reauth
       summary: Re-authenticate before a sensitive action (valid 10 minutes)
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -290,13 +292,13 @@ paths:
   /auth/2fa/setup:
     post:
       tags:
-      - Auth
+        - Auth
       operationId: totpSetup
       summary: Start TOTP setup
       description: Returns a provisioning URI. Not active until enabled.
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '200':
           description: Success
@@ -318,12 +320,12 @@ paths:
   /auth/2fa/enable:
     post:
       tags:
-      - Auth
+        - Auth
       operationId: totpEnable
       summary: Confirm TOTP and receive recovery codes
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -350,12 +352,12 @@ paths:
   /auth/2fa/disable:
     post:
       tags:
-      - Auth
+        - Auth
       operationId: totpDisable
       summary: Disable TOTP (not allowed for staff roles)
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -379,11 +381,11 @@ paths:
   /auth/sessions:
     get:
       tags:
-      - Auth
+        - Auth
       operationId: listSessions
       summary: List active sessions
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -404,20 +406,20 @@ paths:
   /auth/sessions/{id}:
     delete:
       tags:
-      - Auth
+        - Auth
       operationId: revokeSession
       summary: Revoke a session
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: &id001
-          type: string
-          format: uuid
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: &id001
+            type: string
+            format: uuid
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '204':
           description: No content
@@ -436,11 +438,11 @@ paths:
   /me:
     get:
       tags:
-      - Account
+        - Account
       operationId: getMe
       summary: Current user
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -458,12 +460,12 @@ paths:
           $ref: '#/components/responses/RateLimited'
     patch:
       tags:
-      - Account
+        - Account
       operationId: patchMe
       summary: Update profile and preferences
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -489,12 +491,12 @@ paths:
           $ref: '#/components/responses/RateLimited'
     delete:
       tags:
-      - Account
+        - Account
       operationId: requestDeletion
       summary: Request account deletion (7-day grace window)
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -522,11 +524,11 @@ paths:
   /me/consents:
     get:
       tags:
-      - Account
+        - Account
       operationId: listConsents
       summary: Current consent state and history
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -546,12 +548,12 @@ paths:
           $ref: '#/components/responses/RateLimited'
     post:
       tags:
-      - Account
+        - Account
       operationId: recordConsent
       summary: Grant or withdraw a consent (append-only); withdrawal applies to the next request
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -578,12 +580,12 @@ paths:
   /me/export:
     post:
       tags:
-      - Account
+        - Account
       operationId: requestExport
       summary: Start a full export (JSON, CSV, photos archive)
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '202':
           description: Success
@@ -606,17 +608,17 @@ paths:
   /jobs/{id}:
     get:
       tags:
-      - Account
+        - Account
       operationId: getJob
       summary: Status of an export, deletion or report job
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -637,12 +639,12 @@ paths:
   /me/deletion/cancel:
     post:
       tags:
-      - Account
+        - Account
       operationId: cancelDeletion
       summary: Cancel a pending deletion during the grace window
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '204':
           description: No content
@@ -659,11 +661,11 @@ paths:
   /reminders:
     get:
       tags:
-      - Account
+        - Account
       operationId: listReminders
       summary: Reminder settings
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -682,15 +684,15 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - reminders
+        - reminders
     put:
       tags:
-      - Account
+        - Account
       operationId: putReminders
       summary: Replace reminder settings
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -720,79 +722,79 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - reminders
+        - reminders
   /exercises:
     get:
       tags:
-      - Exercises
+        - Exercises
       operationId: listExercises
       summary: Search the library; blocked exercises are excluded
       parameters:
-      - name: q
-        in: query
-        required: false
-        schema:
-          type: string
-          maxLength: 80
-        description: ''
-      - name: muscle
-        in: query
-        required: false
-        schema:
-          type: string
-        description: ''
-      - name: equipment
-        in: query
-        required: false
-        schema:
-          type: string
-        description: ''
-      - name: difficulty
-        in: query
-        required: false
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 5
-        description: ''
-      - name: pattern
-        in: query
-        required: false
-        schema:
-          type: string
-        description: ''
-      - name: place
-        in: query
-        required: false
-        schema:
-          type: string
-        description: ''
-      - name: includeWarned
-        in: query
-        required: false
-        schema:
-          type: boolean
-        description: ''
-      - &id002
-        name: cursor
-        in: query
-        required: false
-        schema:
-          type: string
-          maxLength: 200
-        description: ''
-      - &id003
-        name: limit
-        in: query
-        required: false
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 25
-        description: ''
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 80
+          description: ''
+        - name: muscle
+          in: query
+          required: false
+          schema:
+            type: string
+          description: ''
+        - name: equipment
+          in: query
+          required: false
+          schema:
+            type: string
+          description: ''
+        - name: difficulty
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 5
+          description: ''
+        - name: pattern
+          in: query
+          required: false
+          schema:
+            type: string
+          description: ''
+        - name: place
+          in: query
+          required: false
+          schema:
+            type: string
+          description: ''
+        - name: includeWarned
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: ''
+        - &id002
+          name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 200
+          description: ''
+        - &id003
+          name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -807,12 +809,12 @@ paths:
                       $ref: '#/components/schemas/ExerciseSummary'
                   nextCursor:
                     type:
-                    - string
-                    - 'null'
+                      - string
+                      - 'null'
                 additionalProperties: false
                 required:
-                - items
-                - nextCursor
+                  - items
+                  - nextCursor
         '400':
           $ref: '#/components/responses/ValidationFailed'
         '401':
@@ -824,17 +826,17 @@ paths:
   /exercises/{id}:
     get:
       tags:
-      - Exercises
+        - Exercises
       operationId: getExercise
       summary: Exercise detail with this user's injury effect
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -855,23 +857,23 @@ paths:
   /exercises/{id}/substitutions:
     get:
       tags:
-      - Exercises
+        - Exercises
       operationId: getSubstitutions
       summary: Up to 5 ranked alternatives that respect active injuries
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
-      - name: equipment
-        in: query
-        required: false
-        schema:
-          type: string
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
+        - name: equipment
+          in: query
+          required: false
+          schema:
+            type: string
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -894,14 +896,14 @@ paths:
   /custom-exercises:
     get:
       tags:
-      - Exercises
+        - Exercises
       operationId: listCustomExercises
       summary: My exercises
       parameters:
-      - *id002
-      - *id003
+        - *id002
+        - *id003
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -916,12 +918,12 @@ paths:
                       $ref: '#/components/schemas/CustomExercise'
                   nextCursor:
                     type:
-                    - string
-                    - 'null'
+                      - string
+                      - 'null'
                 additionalProperties: false
                 required:
-                - items
-                - nextCursor
+                  - items
+                  - nextCursor
         '400':
           $ref: '#/components/responses/ValidationFailed'
         '401':
@@ -932,18 +934,18 @@ paths:
           $ref: '#/components/responses/RateLimited'
     post:
       tags:
-      - Exercises
+        - Exercises
       operationId: createCustomExercise
       summary: Create a custom exercise (always unverified)
       parameters:
-      - name: Idempotency-Key
-        in: header
-        required: true
-        schema: *id001
-        description: Required. Replays return the original response for 24 hours.
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: *id001
+          description: Required. Replays return the original response for 24 hours.
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -971,17 +973,17 @@ paths:
   /custom-exercises/{id}:
     get:
       tags:
-      - Exercises
+        - Exercises
       operationId: getCustomExercise
       summary: Get a custom exercise
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -1001,18 +1003,18 @@ paths:
           $ref: '#/components/responses/RateLimited'
     patch:
       tags:
-      - Exercises
+        - Exercises
       operationId: patchCustomExercise
       summary: Update a custom exercise
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -1040,18 +1042,18 @@ paths:
           $ref: '#/components/responses/RateLimited'
     delete:
       tags:
-      - Exercises
+        - Exercises
       operationId: deleteCustomExercise
       summary: Delete a custom exercise
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '204':
           description: No content
@@ -1070,12 +1072,12 @@ paths:
   /media/upload-url:
     post:
       tags:
-      - Exercises
+        - Exercises
       operationId: createMediaUpload
       summary: Presigned upload for custom exercise media
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -1100,23 +1102,23 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - media_upload
+        - media_upload
       x-rate-limit: 30/day/user
   /media/{id}/complete:
     post:
       tags:
-      - Exercises
+        - Exercises
       operationId: completeMediaUpload
       summary: Mark the upload finished; triggers validation and re-encoding
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '202':
           description: Success
@@ -1137,21 +1139,21 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - media_upload
+        - media_upload
   /media/{id}:
     get:
       tags:
-      - Exercises
+        - Exercises
       operationId: getMediaStatus
       summary: Media processing status
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -1172,20 +1174,20 @@ paths:
   /plans:
     get:
       tags:
-      - Plans
+        - Plans
       operationId: listPlans
       summary: My plans and templates
       parameters:
-      - name: templates
-        in: query
-        required: false
-        schema:
-          type: boolean
-        description: ''
-      - *id002
-      - *id003
+        - name: templates
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: ''
+        - *id002
+        - *id003
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -1200,12 +1202,12 @@ paths:
                       $ref: '#/components/schemas/Plan'
                   nextCursor:
                     type:
-                    - string
-                    - 'null'
+                      - string
+                      - 'null'
                 additionalProperties: false
                 required:
-                - items
-                - nextCursor
+                  - items
+                  - nextCursor
         '400':
           $ref: '#/components/responses/ValidationFailed'
         '401':
@@ -1216,18 +1218,18 @@ paths:
           $ref: '#/components/responses/RateLimited'
     post:
       tags:
-      - Plans
+        - Plans
       operationId: createPlan
       summary: Create a plan; items blocked by an injury rule are rejected with rule_violation
       parameters:
-      - name: Idempotency-Key
-        in: header
-        required: true
-        schema: *id001
-        description: Required. Replays return the original response for 24 hours.
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: *id001
+          description: Required. Replays return the original response for 24 hours.
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -1257,17 +1259,17 @@ paths:
   /plans/{id}:
     get:
       tags:
-      - Plans
+        - Plans
       operationId: getPlan
       summary: Plan detail
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -1287,18 +1289,18 @@ paths:
           $ref: '#/components/responses/RateLimited'
     patch:
       tags:
-      - Plans
+        - Plans
       operationId: patchPlan
       summary: Update a plan
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -1328,18 +1330,18 @@ paths:
           $ref: '#/components/responses/RuleViolation'
     delete:
       tags:
-      - Plans
+        - Plans
       operationId: deletePlan
       summary: Delete a plan
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '204':
           description: No content
@@ -1358,12 +1360,12 @@ paths:
   /plans/generate:
     post:
       tags:
-      - Plans
+        - Plans
       operationId: generatePlan
       summary: Deterministic time-box generator (no AI); result is not saved
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -1390,18 +1392,18 @@ paths:
   /plans/{id}/warmup:
     post:
       tags:
-      - Plans
+        - Plans
       operationId: generateWarmup
       summary: Generate a warm-up and cool-down for a plan
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '200':
           description: Success
@@ -1424,11 +1426,11 @@ paths:
   /schedule:
     get:
       tags:
-      - Plans
+        - Plans
       operationId: getSchedule
       summary: Weekly schedule
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -1448,12 +1450,12 @@ paths:
           $ref: '#/components/responses/RateLimited'
     put:
       tags:
-      - Plans
+        - Plans
       operationId: putSchedule
       summary: Replace the weekly schedule
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -1485,26 +1487,26 @@ paths:
   /programs:
     get:
       tags:
-      - Plans
+        - Plans
       operationId: listPrograms
       summary: Program library
       parameters:
-      - name: equipment
-        in: query
-        required: false
-        schema:
-          type: string
-        description: ''
-      - name: level
-        in: query
-        required: false
-        schema:
-          type: string
-        description: ''
-      - *id002
-      - *id003
+        - name: equipment
+          in: query
+          required: false
+          schema:
+            type: string
+          description: ''
+        - name: level
+          in: query
+          required: false
+          schema:
+            type: string
+          description: ''
+        - *id002
+        - *id003
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -1519,12 +1521,12 @@ paths:
                       $ref: '#/components/schemas/ProgramSummary'
                   nextCursor:
                     type:
-                    - string
-                    - 'null'
+                      - string
+                      - 'null'
                 additionalProperties: false
                 required:
-                - items
-                - nextCursor
+                  - items
+                  - nextCursor
         '400':
           $ref: '#/components/responses/ValidationFailed'
         '401':
@@ -1536,17 +1538,17 @@ paths:
   /programs/{id}:
     get:
       tags:
-      - Plans
+        - Plans
       operationId: getProgram
       summary: Program detail
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -1567,18 +1569,18 @@ paths:
   /programs/{id}/start:
     post:
       tags:
-      - Plans
+        - Plans
       operationId: startProgram
       summary: Start a program (creates a personal copy)
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '201':
           description: Success
@@ -1601,18 +1603,18 @@ paths:
   /user-programs/{id}:
     patch:
       tags:
-      - Plans
+        - Plans
       operationId: patchUserProgram
       summary: Pause, resume or move week
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -1641,26 +1643,26 @@ paths:
   /sessions:
     get:
       tags:
-      - Sessions
+        - Sessions
       operationId: listSessions2
       summary: Session history
       parameters:
-      - name: from
-        in: query
-        required: false
-        schema: &id004
-          type: string
-          format: date
-        description: ''
-      - name: to
-        in: query
-        required: false
-        schema: *id004
-        description: ''
-      - *id002
-      - *id003
+        - name: from
+          in: query
+          required: false
+          schema: &id004
+            type: string
+            format: date
+          description: ''
+        - name: to
+          in: query
+          required: false
+          schema: *id004
+          description: ''
+        - *id002
+        - *id003
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -1675,12 +1677,12 @@ paths:
                       $ref: '#/components/schemas/Session'
                   nextCursor:
                     type:
-                    - string
-                    - 'null'
+                      - string
+                      - 'null'
                 additionalProperties: false
                 required:
-                - items
-                - nextCursor
+                  - items
+                  - nextCursor
         '400':
           $ref: '#/components/responses/ValidationFailed'
         '401':
@@ -1691,18 +1693,18 @@ paths:
           $ref: '#/components/responses/RateLimited'
     post:
       tags:
-      - Sessions
+        - Sessions
       operationId: startSession
       summary: Start a session (idempotent by clientId)
       parameters:
-      - name: Idempotency-Key
-        in: header
-        required: true
-        schema: *id001
-        description: Required. Replays return the original response for 24 hours.
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: *id001
+          description: Required. Replays return the original response for 24 hours.
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -1730,17 +1732,17 @@ paths:
   /sessions/{id}:
     get:
       tags:
-      - Sessions
+        - Sessions
       operationId: getSession
       summary: Session with sets
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -1760,18 +1762,18 @@ paths:
           $ref: '#/components/responses/RateLimited'
     patch:
       tags:
-      - Sessions
+        - Sessions
       operationId: patchSession
       summary: Pause, resume or abandon
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -1800,23 +1802,23 @@ paths:
   /sessions/{id}/sets:
     post:
       tags:
-      - Sessions
+        - Sessions
       operationId: logSet
       summary: Append a set (idempotent by clientId)
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
-      - name: Idempotency-Key
-        in: header
-        required: true
-        schema: *id001
-        description: Required. Replays return the original response for 24 hours.
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: *id001
+          description: Required. Replays return the original response for 24 hours.
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -1849,23 +1851,23 @@ paths:
   /sessions/{id}/sets/{setId}:
     delete:
       tags:
-      - Sessions
+        - Sessions
       operationId: deleteSet
       summary: Tombstone a set
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
-      - name: setId
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
+        - name: setId
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '204':
           description: No content
@@ -1884,23 +1886,23 @@ paths:
   /sessions/{id}/finish:
     post:
       tags:
-      - Sessions
+        - Sessions
       operationId: finishSession
       summary: Finish a session and compute records
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
-      - name: Idempotency-Key
-        in: header
-        required: true
-        schema: *id001
-        description: Required. Replays return the original response for 24 hours.
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: *id001
+          description: Required. Replays return the original response for 24 hours.
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -1930,23 +1932,23 @@ paths:
   /sessions/{id}/pain:
     post:
       tags:
-      - Sessions
+        - Sessions
       operationId: reportPain
       summary: Pain button or check-in; guidance is always returned, storage needs health_data consent
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
-      - name: Idempotency-Key
-        in: header
-        required: true
-        schema: *id001
-        description: Required. Replays return the original response for 24 hours.
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: *id001
+          description: Required. Replays return the original response for 24 hours.
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -1976,11 +1978,11 @@ paths:
   /records:
     get:
       tags:
-      - Sessions
+        - Sessions
       operationId: listRecords
       summary: Personal records
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -2001,21 +2003,21 @@ paths:
   /analytics/consistency:
     get:
       tags:
-      - Sessions
+        - Sessions
       operationId: getConsistency
       summary: Weekly consistency
       parameters:
-      - name: weeks
-        in: query
-        required: false
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 52
-          default: 12
-        description: ''
+        - name: weeks
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 52
+            default: 12
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -2034,17 +2036,17 @@ paths:
   /analytics/strength:
     get:
       tags:
-      - Sessions
+        - Sessions
       operationId: getStrength
       summary: Estimated 1RM series per exercise
       parameters:
-      - name: exerciseId
-        in: query
-        required: true
-        schema: *id001
-        description: ''
+        - name: exerciseId
+          in: query
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -2065,12 +2067,12 @@ paths:
   /imports/workouts:
     post:
       tags:
-      - Sessions
+        - Sessions
       operationId: previewWorkoutImport
       summary: Upload a CSV and get a preview (5 MB, 50,000 rows max)
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -2083,7 +2085,7 @@ paths:
                   format: binary
               additionalProperties: false
               required:
-              - file
+                - file
       responses:
         '200':
           description: Success
@@ -2104,18 +2106,18 @@ paths:
   /imports/workouts/{id}/commit:
     post:
       tags:
-      - Sessions
+        - Sessions
       operationId: commitWorkoutImport
       summary: Commit a previewed import
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '202':
           description: Success
@@ -2138,22 +2140,22 @@ paths:
   /injuries:
     get:
       tags:
-      - Injuries
+        - Injuries
       operationId: listInjuries
       summary: My injuries
       parameters:
-      - name: status
-        in: query
-        required: false
-        schema:
-          type: string
-          enum:
-          - active
-          - recovering
-          - resolved
-        description: ''
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - active
+              - recovering
+              - resolved
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -2172,15 +2174,15 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
     post:
       tags:
-      - Injuries
+        - Injuries
       operationId: createInjury
       summary: Log an injury
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -2205,21 +2207,21 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
   /injuries/{id}:
     get:
       tags:
-      - Injuries
+        - Injuries
       operationId: getInjury
       summary: Injury detail with updates
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -2236,8 +2238,8 @@ paths:
                       $ref: '#/components/schemas/InjuryUpdateRecord'
                 additionalProperties: false
                 required:
-                - injury
-                - updates
+                  - injury
+                  - updates
         '400':
           $ref: '#/components/responses/ValidationFailed'
         '401':
@@ -2249,21 +2251,21 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
     patch:
       tags:
-      - Injuries
+        - Injuries
       operationId: patchInjury
       summary: Edit an injury (changes are logged)
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -2290,21 +2292,21 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
     delete:
       tags:
-      - Injuries
+        - Injuries
       operationId: deleteInjury
       summary: Delete an injury and its updates
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '204':
           description: No content
@@ -2321,22 +2323,22 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
   /injuries/{id}/updates:
     post:
       tags:
-      - Injuries
+        - Injuries
       operationId: addInjuryUpdate
       summary: Add a status or severity update
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -2363,29 +2365,29 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
   /injuries/{id}/exercise-effects:
     get:
       tags:
-      - Injuries
+        - Injuries
       operationId: getExerciseEffects
       summary: Which exercises are skipped, modified or flagged, with reasons
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
-      - name: action
-        in: query
-        required: false
-        schema:
-          $ref: '#/components/schemas/Action'
-        description: ''
-      - *id002
-      - *id003
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
+        - name: action
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Action'
+          description: ''
+        - *id002
+        - *id003
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -2400,12 +2402,12 @@ paths:
                       $ref: '#/components/schemas/ExerciseEffect'
                   nextCursor:
                     type:
-                    - string
-                    - 'null'
+                      - string
+                      - 'null'
                 additionalProperties: false
                 required:
-                - items
-                - nextCursor
+                  - items
+                  - nextCursor
         '400':
           $ref: '#/components/responses/ValidationFailed'
         '401':
@@ -2417,15 +2419,15 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
   /health-profile:
     get:
       tags:
-      - Injuries
+        - Injuries
       operationId: getHealthProfile
       summary: Optional health profile
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -2442,15 +2444,15 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
     put:
       tags:
-      - Injuries
+        - Injuries
       operationId: putHealthProfile
       summary: Replace the health profile
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -2475,18 +2477,18 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
   /checkins:
     get:
       tags:
-      - Progress
+        - Progress
       operationId: listCheckIns
       summary: Weekly check-ins
       parameters:
-      - *id002
-      - *id003
+        - *id002
+        - *id003
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -2501,12 +2503,12 @@ paths:
                       $ref: '#/components/schemas/CheckIn'
                   nextCursor:
                     type:
-                    - string
-                    - 'null'
+                      - string
+                      - 'null'
                 additionalProperties: false
                 required:
-                - items
-                - nextCursor
+                  - items
+                  - nextCursor
         '400':
           $ref: '#/components/responses/ValidationFailed'
         '401':
@@ -2516,22 +2518,22 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
   /checkins/{weekStart}:
     put:
       tags:
-      - Progress
+        - Progress
       operationId: putCheckIn
       summary: Create or update the check-in for a week
       parameters:
-      - name: weekStart
-        in: path
-        required: true
-        schema: *id004
-        description: ''
+        - name: weekStart
+          in: path
+          required: true
+          schema: *id004
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -2558,20 +2560,20 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
     get:
       tags:
-      - Progress
+        - Progress
       operationId: getCheckIn
       summary: Check-in for a week
       parameters:
-      - name: weekStart
-        in: path
-        required: true
-        schema: *id004
-        description: ''
+        - name: weekStart
+          in: path
+          required: true
+          schema: *id004
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -2590,16 +2592,16 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
   /photos/upload-url:
     post:
       tags:
-      - Progress
+        - Progress
       operationId: createPhotoUpload
       summary: Presigned upload for a progress photo
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -2624,23 +2626,23 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - photos
+        - photos
       x-rate-limit: 30/day/user
   /photos/{id}/complete:
     post:
       tags:
-      - Progress
+        - Progress
       operationId: completePhotoUpload
       summary: Finish the upload; server validates, strips metadata, encrypts
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '202':
           description: Success
@@ -2661,21 +2663,21 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - photos
+        - photos
   /photos:
     get:
       tags:
-      - Progress
+        - Progress
       operationId: listPhotos
       summary: Photo references by week
       parameters:
-      - name: weekStart
-        in: query
-        required: false
-        schema: *id004
-        description: ''
+        - name: weekStart
+          in: query
+          required: false
+          schema: *id004
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -2694,27 +2696,27 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - photos
+        - photos
     delete:
       tags:
-      - Progress
+        - Progress
       operationId: deletePhotos
       summary: Delete photos for a week, or all when all=true
       parameters:
-      - name: weekStart
-        in: query
-        required: false
-        schema: *id004
-        description: ''
-      - name: all
-        in: query
-        required: false
-        schema:
-          type: boolean
-        description: ''
+        - name: weekStart
+          in: query
+          required: false
+          schema: *id004
+          description: ''
+        - name: all
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '204':
           description: No content
@@ -2732,17 +2734,17 @@ paths:
   /photos/{id}/url:
     get:
       tags:
-      - Progress
+        - Progress
       operationId: getPhotoUrl
       summary: Signed view URL, valid 10 minutes at most
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -2761,23 +2763,23 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - photos
+        - photos
       x-rate-limit: 120/min/user
   /photos/{id}:
     delete:
       tags:
-      - Progress
+        - Progress
       operationId: deletePhoto
       summary: Delete one photo immediately
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '204':
           description: No content
@@ -2796,22 +2798,22 @@ paths:
   /compare:
     get:
       tags:
-      - Progress
+        - Progress
       operationId: comparePhotos
       summary: Two weeks side by side
       parameters:
-      - name: weekA
-        in: query
-        required: true
-        schema: *id004
-        description: ''
-      - name: weekB
-        in: query
-        required: true
-        schema: *id004
-        description: ''
+        - name: weekA
+          in: query
+          required: true
+          schema: *id004
+          description: ''
+        - name: weekB
+          in: query
+          required: true
+          schema: *id004
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -2828,25 +2830,25 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - photos
+        - photos
   /progress/summary:
     get:
       tags:
-      - Progress
+        - Progress
       operationId: getProgressSummary
       summary: Is it working? Numbers only, no judgement of photos
       parameters:
-      - name: weeks
-        in: query
-        required: false
-        schema:
-          type: integer
-          minimum: 2
-          maximum: 52
-          default: 8
-        description: ''
+        - name: weeks
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 2
+            maximum: 52
+            default: 8
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -2863,16 +2865,16 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
   /readiness:
     put:
       tags:
-      - Progress
+        - Progress
       operationId: putReadiness
       summary: Daily readiness check
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -2899,18 +2901,18 @@ paths:
   /rehab/programs:
     get:
       tags:
-      - Rehab
+        - Rehab
       operationId: listRehabPrograms
       summary: Published rehab programs only
       parameters:
-      - name: area
-        in: query
-        required: false
-        schema:
-          $ref: '#/components/schemas/BodyRegion'
-        description: ''
+        - name: area
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/BodyRegion'
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -2931,17 +2933,17 @@ paths:
   /rehab/programs/{id}:
     get:
       tags:
-      - Rehab
+        - Rehab
       operationId: getRehabProgram
       summary: Program with phases, exclusions, red flags, reviewer and date
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -2962,12 +2964,12 @@ paths:
   /rehab/plans:
     post:
       tags:
-      - Rehab
+        - Rehab
       operationId: startRehabPlan
       summary: Start an app protocol or enter a clinician protocol; starts at the most conservative phase
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -2994,14 +2996,14 @@ paths:
         '422':
           $ref: '#/components/responses/RuleViolation'
       x-consent:
-      - health_data
+        - health_data
     get:
       tags:
-      - Rehab
+        - Rehab
       operationId: listRehabPlans
       summary: My rehab plans
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -3020,21 +3022,21 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
   /rehab/plans/{id}/today:
     get:
       tags:
-      - Rehab
+        - Rehab
       operationId: getRehabToday
       summary: Today's rehab, stretching and prehab
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -3053,27 +3055,27 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
   /rehab/plans/{id}/log:
     post:
       tags:
-      - Rehab
+        - Rehab
       operationId: logRehab
       summary: Log a rehab session; rising pain can step the plan back
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
-      - name: Idempotency-Key
-        in: header
-        required: true
-        schema: *id001
-        description: Required. Replays return the original response for 24 hours.
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: *id001
+          description: Required. Replays return the original response for 24 hours.
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -3100,23 +3102,23 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
       x-idempotent: true
   /rehab/plans/{id}/advance:
     post:
       tags:
-      - Rehab
+        - Rehab
       operationId: advanceRehabPhase
       summary: Advance only when every criterion is met and the user confirms
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -3145,22 +3147,22 @@ paths:
         '422':
           $ref: '#/components/responses/CriteriaNotMet'
       x-consent:
-      - health_data
+        - health_data
   /rehab/plans/{id}/flare-up:
     post:
       tags:
-      - Rehab
+        - Rehab
       operationId: reportFlareUp
       summary: Step back one phase and show guidance
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -3187,15 +3189,15 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
   /rehab/triggers:
     get:
       tags:
-      - Rehab
+        - Rehab
       operationId: getTriggers
       summary: Flare-up patterns (needs 3 or more flare-ups)
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -3212,21 +3214,21 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
   /return-stages:
     get:
       tags:
-      - Rehab
+        - Rehab
       operationId: listReturnStages
       summary: Return-to-training stages entered by the user or clinician
       parameters:
-      - name: rehabPlanId
-        in: query
-        required: false
-        schema: *id001
-        description: ''
+        - name: rehabPlanId
+          in: query
+          required: false
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -3245,15 +3247,15 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
     post:
       tags:
-      - Rehab
+        - Rehab
       operationId: createReturnStage
       summary: Enter a stage (never created by the AI)
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -3278,22 +3280,22 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
   /return-stages/{id}/confirm:
     post:
       tags:
-      - Rehab
+        - Rehab
       operationId: confirmReturnStage
       summary: User confirms the stage criteria are met
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '200':
           description: Success
@@ -3314,30 +3316,30 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
   /mobility/flows:
     get:
       tags:
-      - Rehab
+        - Rehab
       operationId: listMobilityFlows
       summary: Mobility and stretch flows filtered by restrictions
       parameters:
-      - name: area
-        in: query
-        required: false
-        schema:
-          $ref: '#/components/schemas/BodyRegion'
-        description: ''
-      - name: minutes
-        in: query
-        required: false
-        schema:
-          type: integer
-          minimum: 3
-          maximum: 30
-        description: ''
+        - name: area
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/BodyRegion'
+          description: ''
+        - name: minutes
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 3
+            maximum: 30
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -3358,12 +3360,12 @@ paths:
   /reports/physio:
     post:
       tags:
-      - Rehab
+        - Rehab
       operationId: createPhysioReport
       summary: Generate a PDF for a physiotherapist; link expires
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -3388,17 +3390,17 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-consent:
-      - health_data
+        - health_data
       x-requires-reauth: true
   /safety/acknowledge:
     post:
       tags:
-      - Rehab
+        - Rehab
       operationId: acknowledgeSafety
       summary: Acknowledge red-flag guidance before continuing
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -3421,25 +3423,25 @@ paths:
   /admin/exercises:
     get:
       tags:
-      - Admin
+        - Admin
       operationId: admin_list_exercises
       summary: List exercises (all statuses)
       parameters:
-      - name: status
-        in: query
-        required: false
-        schema:
-          type: string
-          enum:
-          - draft
-          - in_review
-          - published
-          - retired
-        description: ''
-      - *id002
-      - *id003
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - draft
+              - in_review
+              - published
+              - retired
+          description: ''
+        - *id002
+        - *id003
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -3454,12 +3456,12 @@ paths:
                       $ref: '#/components/schemas/AdminContent'
                   nextCursor:
                     type:
-                    - string
-                    - 'null'
+                      - string
+                      - 'null'
                 additionalProperties: false
                 required:
-                - items
-                - nextCursor
+                  - items
+                  - nextCursor
         '400':
           $ref: '#/components/responses/ValidationFailed'
         '401':
@@ -3469,17 +3471,17 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles: &id006
-      - editor
-      - reviewer
-      - admin
+        - editor
+        - reviewer
+        - admin
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_create_exercises
       summary: Create a exercise draft
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -3504,22 +3506,22 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - editor
-      - admin
+        - editor
+        - admin
   /admin/exercises/{id}:
     get:
       tags:
-      - Admin
+        - Admin
       operationId: admin_get_exercises
       summary: Get a exercise
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -3540,18 +3542,18 @@ paths:
       x-roles: *id006
     patch:
       tags:
-      - Admin
+        - Admin
       operationId: admin_patch_exercises
       summary: Edit a draft exercise
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -3578,23 +3580,23 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - editor
-      - admin
+        - editor
+        - admin
   /admin/exercises/{id}/submit:
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_submit_exercises
       summary: Submit a exercise for review
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '200':
           description: Success
@@ -3615,23 +3617,23 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - editor
-      - admin
+        - editor
+        - admin
   /admin/exercises/{id}/publish:
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_publish_exercises
       summary: Publish a exercise; reviewer must differ from the editor; needs reviewer, source and date
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -3660,23 +3662,23 @@ paths:
         '422':
           $ref: '#/components/responses/RuleViolation'
       x-roles:
-      - reviewer
-      - admin
+        - reviewer
+        - admin
   /admin/exercises/{id}/retire:
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_retire_exercises
       summary: Retire (unpublish) a exercise immediately
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '200':
           description: Success
@@ -3697,30 +3699,30 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - reviewer
-      - admin
+        - reviewer
+        - admin
   /admin/rules:
     get:
       tags:
-      - Admin
+        - Admin
       operationId: admin_list_rules
       summary: List injury rules (all statuses)
       parameters:
-      - name: status
-        in: query
-        required: false
-        schema:
-          type: string
-          enum:
-          - draft
-          - in_review
-          - published
-          - retired
-        description: ''
-      - *id002
-      - *id003
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - draft
+              - in_review
+              - published
+              - retired
+          description: ''
+        - *id002
+        - *id003
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -3735,12 +3737,12 @@ paths:
                       $ref: '#/components/schemas/AdminContent'
                   nextCursor:
                     type:
-                    - string
-                    - 'null'
+                      - string
+                      - 'null'
                 additionalProperties: false
                 required:
-                - items
-                - nextCursor
+                  - items
+                  - nextCursor
         '400':
           $ref: '#/components/responses/ValidationFailed'
         '401':
@@ -3752,12 +3754,12 @@ paths:
       x-roles: *id006
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_create_rules
       summary: Create a injury rule draft
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -3782,22 +3784,22 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - editor
-      - admin
+        - editor
+        - admin
   /admin/rules/{id}:
     get:
       tags:
-      - Admin
+        - Admin
       operationId: admin_get_rules
       summary: Get a injury rule
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -3818,18 +3820,18 @@ paths:
       x-roles: *id006
     patch:
       tags:
-      - Admin
+        - Admin
       operationId: admin_patch_rules
       summary: Edit a draft injury rule
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -3856,23 +3858,23 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - editor
-      - admin
+        - editor
+        - admin
   /admin/rules/{id}/submit:
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_submit_rules
       summary: Submit a injury rule for review
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '200':
           description: Success
@@ -3893,23 +3895,23 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - editor
-      - admin
+        - editor
+        - admin
   /admin/rules/{id}/publish:
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_publish_rules
       summary: Publish a injury rule; reviewer must differ from the editor; needs reviewer, source and date
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -3938,23 +3940,23 @@ paths:
         '422':
           $ref: '#/components/responses/RuleViolation'
       x-roles:
-      - reviewer
-      - admin
+        - reviewer
+        - admin
   /admin/rules/{id}/retire:
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_retire_rules
       summary: Retire (unpublish) a injury rule immediately
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '200':
           description: Success
@@ -3975,30 +3977,30 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - reviewer
-      - admin
+        - reviewer
+        - admin
   /admin/rehab-protocols:
     get:
       tags:
-      - Admin
+        - Admin
       operationId: admin_list_rehab_protocols
       summary: List rehab protocols (all statuses)
       parameters:
-      - name: status
-        in: query
-        required: false
-        schema:
-          type: string
-          enum:
-          - draft
-          - in_review
-          - published
-          - retired
-        description: ''
-      - *id002
-      - *id003
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - draft
+              - in_review
+              - published
+              - retired
+          description: ''
+        - *id002
+        - *id003
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -4013,12 +4015,12 @@ paths:
                       $ref: '#/components/schemas/AdminContent'
                   nextCursor:
                     type:
-                    - string
-                    - 'null'
+                      - string
+                      - 'null'
                 additionalProperties: false
                 required:
-                - items
-                - nextCursor
+                  - items
+                  - nextCursor
         '400':
           $ref: '#/components/responses/ValidationFailed'
         '401':
@@ -4030,12 +4032,12 @@ paths:
       x-roles: *id006
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_create_rehab_protocols
       summary: Create a rehab protocol draft
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -4060,22 +4062,22 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - editor
-      - admin
+        - editor
+        - admin
   /admin/rehab-protocols/{id}:
     get:
       tags:
-      - Admin
+        - Admin
       operationId: admin_get_rehab_protocols
       summary: Get a rehab protocol
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -4096,18 +4098,18 @@ paths:
       x-roles: *id006
     patch:
       tags:
-      - Admin
+        - Admin
       operationId: admin_patch_rehab_protocols
       summary: Edit a draft rehab protocol
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -4134,23 +4136,23 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - editor
-      - admin
+        - editor
+        - admin
   /admin/rehab-protocols/{id}/submit:
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_submit_rehab_protocols
       summary: Submit a rehab protocol for review
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '200':
           description: Success
@@ -4171,23 +4173,23 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - editor
-      - admin
+        - editor
+        - admin
   /admin/rehab-protocols/{id}/publish:
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_publish_rehab_protocols
       summary: Publish a rehab protocol; reviewer must differ from the editor; needs reviewer, source and date
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -4216,23 +4218,23 @@ paths:
         '422':
           $ref: '#/components/responses/RuleViolation'
       x-roles:
-      - reviewer
-      - admin
+        - reviewer
+        - admin
   /admin/rehab-protocols/{id}/retire:
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_retire_rehab_protocols
       summary: Retire (unpublish) a rehab protocol immediately
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '200':
           description: Success
@@ -4253,30 +4255,30 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - reviewer
-      - admin
+        - reviewer
+        - admin
   /admin/red-flags:
     get:
       tags:
-      - Admin
+        - Admin
       operationId: admin_list_red_flags
       summary: List red-flag rules (all statuses)
       parameters:
-      - name: status
-        in: query
-        required: false
-        schema:
-          type: string
-          enum:
-          - draft
-          - in_review
-          - published
-          - retired
-        description: ''
-      - *id002
-      - *id003
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - draft
+              - in_review
+              - published
+              - retired
+          description: ''
+        - *id002
+        - *id003
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -4291,12 +4293,12 @@ paths:
                       $ref: '#/components/schemas/AdminContent'
                   nextCursor:
                     type:
-                    - string
-                    - 'null'
+                      - string
+                      - 'null'
                 additionalProperties: false
                 required:
-                - items
-                - nextCursor
+                  - items
+                  - nextCursor
         '400':
           $ref: '#/components/responses/ValidationFailed'
         '401':
@@ -4308,12 +4310,12 @@ paths:
       x-roles: *id006
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_create_red_flags
       summary: Create a red-flag rule draft
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -4338,22 +4340,22 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - editor
-      - admin
+        - editor
+        - admin
   /admin/red-flags/{id}:
     get:
       tags:
-      - Admin
+        - Admin
       operationId: admin_get_red_flags
       summary: Get a red-flag rule
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -4374,18 +4376,18 @@ paths:
       x-roles: *id006
     patch:
       tags:
-      - Admin
+        - Admin
       operationId: admin_patch_red_flags
       summary: Edit a draft red-flag rule
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -4412,23 +4414,23 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - editor
-      - admin
+        - editor
+        - admin
   /admin/red-flags/{id}/submit:
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_submit_red_flags
       summary: Submit a red-flag rule for review
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '200':
           description: Success
@@ -4449,23 +4451,23 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - editor
-      - admin
+        - editor
+        - admin
   /admin/red-flags/{id}/publish:
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_publish_red_flags
       summary: Publish a red-flag rule; reviewer must differ from the editor; needs reviewer, source and date
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -4494,23 +4496,23 @@ paths:
         '422':
           $ref: '#/components/responses/RuleViolation'
       x-roles:
-      - reviewer
-      - admin
+        - reviewer
+        - admin
   /admin/red-flags/{id}/retire:
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_retire_red_flags
       summary: Retire (unpublish) a red-flag rule immediately
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '200':
           description: Success
@@ -4531,30 +4533,30 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - reviewer
-      - admin
+        - reviewer
+        - admin
   /admin/programs:
     get:
       tags:
-      - Admin
+        - Admin
       operationId: admin_list_programs
       summary: List programs (all statuses)
       parameters:
-      - name: status
-        in: query
-        required: false
-        schema:
-          type: string
-          enum:
-          - draft
-          - in_review
-          - published
-          - retired
-        description: ''
-      - *id002
-      - *id003
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - draft
+              - in_review
+              - published
+              - retired
+          description: ''
+        - *id002
+        - *id003
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -4569,12 +4571,12 @@ paths:
                       $ref: '#/components/schemas/AdminContent'
                   nextCursor:
                     type:
-                    - string
-                    - 'null'
+                      - string
+                      - 'null'
                 additionalProperties: false
                 required:
-                - items
-                - nextCursor
+                  - items
+                  - nextCursor
         '400':
           $ref: '#/components/responses/ValidationFailed'
         '401':
@@ -4586,12 +4588,12 @@ paths:
       x-roles: *id006
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_create_programs
       summary: Create a program draft
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -4616,22 +4618,22 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - editor
-      - admin
+        - editor
+        - admin
   /admin/programs/{id}:
     get:
       tags:
-      - Admin
+        - Admin
       operationId: admin_get_programs
       summary: Get a program
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -4652,18 +4654,18 @@ paths:
       x-roles: *id006
     patch:
       tags:
-      - Admin
+        - Admin
       operationId: admin_patch_programs
       summary: Edit a draft program
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -4690,23 +4692,23 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - editor
-      - admin
+        - editor
+        - admin
   /admin/programs/{id}/submit:
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_submit_programs
       summary: Submit a program for review
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '200':
           description: Success
@@ -4727,23 +4729,23 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - editor
-      - admin
+        - editor
+        - admin
   /admin/programs/{id}/publish:
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_publish_programs
       summary: Publish a program; reviewer must differ from the editor; needs reviewer, source and date
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -4772,23 +4774,23 @@ paths:
         '422':
           $ref: '#/components/responses/RuleViolation'
       x-roles:
-      - reviewer
-      - admin
+        - reviewer
+        - admin
   /admin/programs/{id}/retire:
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_retire_programs
       summary: Retire (unpublish) a program immediately
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       responses:
         '200':
           description: Success
@@ -4809,16 +4811,16 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - reviewer
-      - admin
+        - reviewer
+        - admin
   /admin/reviewers:
     get:
       tags:
-      - Admin
+        - Admin
       operationId: admin_list_reviewers
       summary: List reviewers
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -4837,15 +4839,15 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - admin
+        - admin
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_create_reviewer
       summary: Add a reviewer
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -4870,22 +4872,22 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - admin
+        - admin
   /admin/reviewers/{id}:
     patch:
       tags:
-      - Admin
+        - Admin
       operationId: admin_patch_reviewer
       summary: Edit a reviewer
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id001
-        description: ''
+        - name: id
+          in: path
+          required: true
+          schema: *id001
+          description: ''
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -4912,16 +4914,16 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - admin
+        - admin
   /admin/content-imports:
     post:
       tags:
-      - Admin
+        - Admin
       operationId: admin_import_content
       summary: Validate and import content YAML as drafts (placeholders rejected)
       security:
-      - cookieAuth: []
-        csrfHeader: []
+        - cookieAuth: []
+          csrfHeader: []
       requestBody:
         required: true
         content:
@@ -4934,7 +4936,7 @@ paths:
                   format: binary
               additionalProperties: false
               required:
-              - file
+                - file
       responses:
         '200':
           description: Success
@@ -4953,30 +4955,30 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - editor
-      - admin
+        - editor
+        - admin
   /admin/audit-log:
     get:
       tags:
-      - Admin
+        - Admin
       operationId: admin_audit_log
       summary: Audit log (no health content)
       parameters:
-      - name: subjectUser
-        in: query
-        required: false
-        schema: *id001
-        description: ''
-      - name: action
-        in: query
-        required: false
-        schema:
-          type: string
-        description: ''
-      - *id002
-      - *id003
+        - name: subjectUser
+          in: query
+          required: false
+          schema: *id001
+          description: ''
+        - name: action
+          in: query
+          required: false
+          schema:
+            type: string
+          description: ''
+        - *id002
+        - *id003
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       responses:
         '200':
           description: Success
@@ -4991,12 +4993,12 @@ paths:
                       $ref: '#/components/schemas/AuditEntry'
                   nextCursor:
                     type:
-                    - string
-                    - 'null'
+                      - string
+                      - 'null'
                 additionalProperties: false
                 required:
-                - items
-                - nextCursor
+                  - items
+                  - nextCursor
         '400':
           $ref: '#/components/responses/ValidationFailed'
         '401':
@@ -5006,7 +5008,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
       x-roles:
-      - admin
+        - admin
 components:
   securitySchemes:
     cookieAuth:
@@ -5026,26 +5028,26 @@ components:
         code:
           type: string
           enum: &id007
-          - validation_failed
-          - unauthenticated
-          - forbidden
-          - consent_required
-          - reauth_required
-          - not_found
-          - conflict
-          - payload_too_large
-          - unsupported_media_type
-          - rule_violation
-          - criteria_not_met
-          - rate_limited
-          - quota_exceeded
-          - two_factor_required
-          - invalid_credentials
-          - email_not_verified
-          - under_age
-          - idempotency_conflict
-          - safety_pathway
-          - internal_error
+            - validation_failed
+            - unauthenticated
+            - forbidden
+            - consent_required
+            - reauth_required
+            - not_found
+            - conflict
+            - payload_too_large
+            - unsupported_media_type
+            - rule_violation
+            - criteria_not_met
+            - rate_limited
+            - quota_exceeded
+            - two_factor_required
+            - invalid_credentials
+            - email_not_verified
+            - under_age
+            - idempotency_conflict
+            - safety_pathway
+            - internal_error
         message:
           type: string
         requestId:
@@ -5061,53 +5063,53 @@ components:
                 type: string
             additionalProperties: false
             required:
-            - path
-            - issue
+              - path
+              - issue
         consent:
           type: string
           enum: &id008
-          - health_data
-          - photos
-          - media_upload
-          - reminders
-          - analytics
+            - health_data
+            - photos
+            - media_upload
+            - reminders
+            - analytics
         retryAfterSeconds:
           type: integer
       additionalProperties: false
       required:
-      - code
-      - message
-      - requestId
+        - code
+        - message
+        - requestId
     ErrorCode:
       type: string
       enum: *id007
     BodyRegion:
       type: string
       enum:
-      - neck
-      - upper_back
-      - lower_back
-      - shoulder_l
-      - shoulder_r
-      - elbow_l
-      - elbow_r
-      - wrist_hand_l
-      - wrist_hand_r
-      - chest
-      - core
-      - hip_l
-      - hip_r
-      - knee_l
-      - knee_r
-      - ankle_foot_l
-      - ankle_foot_r
+        - neck
+        - upper_back
+        - lower_back
+        - shoulder_l
+        - shoulder_r
+        - elbow_l
+        - elbow_r
+        - wrist_hand_l
+        - wrist_hand_r
+        - chest
+        - core
+        - hip_l
+        - hip_r
+        - knee_l
+        - knee_r
+        - ankle_foot_l
+        - ankle_foot_r
     Action:
       type: string
       enum:
-      - block
-      - modify
-      - warn
-      - allow
+        - block
+        - modify
+        - warn
+        - allow
     Prescription:
       type: object
       properties:
@@ -5144,7 +5146,7 @@ components:
           maxLength: 20
       additionalProperties: false
       required:
-      - sets
+        - sets
     ConsentInput:
       type: object
       properties:
@@ -5158,9 +5160,9 @@ components:
           type: boolean
       additionalProperties: false
       required:
-      - type
-      - version
-      - granted
+        - type
+        - version
+        - granted
     ConsentRecord:
       type: object
       properties:
@@ -5176,10 +5178,10 @@ components:
           format: date-time
       additionalProperties: false
       required:
-      - type
-      - version
-      - granted
-      - at
+        - type
+        - version
+        - granted
+        - at
     RegisterRequest:
       type: object
       properties:
@@ -5201,18 +5203,18 @@ components:
         locale:
           type: string
           enum:
-          - en
-          - hi
+            - en
+            - hi
         consents:
           type: array
           items:
             $ref: '#/components/schemas/ConsentInput'
       additionalProperties: false
       required:
-      - email
-      - password
-      - dateOfBirth
-      - consents
+        - email
+        - password
+        - dateOfBirth
+        - consents
     LoginRequest:
       type: object
       properties:
@@ -5232,8 +5234,8 @@ components:
           type: boolean
       additionalProperties: false
       required:
-      - email
-      - password
+        - email
+        - password
     UserMe:
       type: object
       properties:
@@ -5245,8 +5247,8 @@ components:
           type: boolean
         displayName:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
         timezone:
           type: string
         locale:
@@ -5257,50 +5259,50 @@ components:
           maximum: 6
         goal:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
         experience:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
           enum:
-          - beginner
-          - intermediate
-          - advanced
-          - null
+            - beginner
+            - intermediate
+            - advanced
+            - null
         equipment:
           type: array
           items:
             type: string
         maxSessionsPerWeek:
           type:
-          - integer
-          - 'null'
+            - integer
+            - 'null'
         mindsetMode:
           type: boolean
         role:
           type: string
           enum:
-          - user
-          - reviewer
-          - editor
-          - admin
+            - user
+            - reviewer
+            - editor
+            - admin
         totpEnabled:
           type: boolean
         createdAt: *id009
       additionalProperties: false
       required:
-      - id
-      - email
-      - emailVerified
-      - timezone
-      - locale
-      - weekStartsOn
-      - equipment
-      - mindsetMode
-      - role
-      - totpEnabled
-      - createdAt
+        - id
+        - email
+        - emailVerified
+        - timezone
+        - locale
+        - weekStartsOn
+        - equipment
+        - mindsetMode
+        - role
+        - totpEnabled
+        - createdAt
     UserPatch:
       type: object
       properties:
@@ -5313,8 +5315,8 @@ components:
         locale:
           type: string
           enum:
-          - en
-          - hi
+            - en
+            - hi
         weekStartsOn:
           type: integer
           minimum: 0
@@ -5325,9 +5327,9 @@ components:
         experience:
           type: string
           enum:
-          - beginner
-          - intermediate
-          - advanced
+            - beginner
+            - intermediate
+            - advanced
         equipment:
           type: array
           items:
@@ -5350,8 +5352,8 @@ components:
           type: string
       additionalProperties: false
       required:
-      - user
-      - csrfToken
+        - user
+        - csrfToken
     CsrfResponse:
       type: object
       properties:
@@ -5359,7 +5361,7 @@ components:
           type: string
       additionalProperties: false
       required:
-      - csrfToken
+        - csrfToken
     TokenRequest:
       type: object
       properties:
@@ -5369,7 +5371,7 @@ components:
           maxLength: 200
       additionalProperties: false
       required:
-      - token
+        - token
     EmailRequest:
       type: object
       properties:
@@ -5378,7 +5380,7 @@ components:
           format: email
       additionalProperties: false
       required:
-      - email
+        - email
     ResetPasswordRequest:
       type: object
       properties:
@@ -5392,8 +5394,8 @@ components:
           maxLength: 128
       additionalProperties: false
       required:
-      - token
-      - newPassword
+        - token
+        - newPassword
     ReauthRequest:
       type: object
       properties:
@@ -5405,7 +5407,7 @@ components:
           pattern: ^[0-9]{6}$
       additionalProperties: false
       required:
-      - password
+        - password
     TotpSetup:
       type: object
       properties:
@@ -5415,7 +5417,7 @@ components:
           type: string
       additionalProperties: false
       required:
-      - otpauthUri
+        - otpauthUri
     TotpEnable:
       type: object
       properties:
@@ -5424,7 +5426,7 @@ components:
           pattern: ^[0-9]{6}$
       additionalProperties: false
       required:
-      - totpCode
+        - totpCode
     RecoveryCodes:
       type: object
       properties:
@@ -5434,7 +5436,7 @@ components:
             type: string
       additionalProperties: false
       required:
-      - codes
+        - codes
     AuthSession:
       type: object
       properties:
@@ -5443,16 +5445,16 @@ components:
         lastSeenAt: *id009
         userAgent:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
         current:
           type: boolean
       additionalProperties: false
       required:
-      - id
-      - createdAt
-      - lastSeenAt
-      - current
+        - id
+        - createdAt
+        - lastSeenAt
+        - current
     DeletionRequest:
       type: object
       properties:
@@ -5464,14 +5466,14 @@ components:
           pattern: ^[0-9]{6}$
       additionalProperties: false
       required:
-      - password
+        - password
     DeletionScheduled:
       type: object
       properties:
         deletionScheduledFor: *id009
       additionalProperties: false
       required:
-      - deletionScheduledFor
+        - deletionScheduledFor
     Job:
       type: object
       properties:
@@ -5479,42 +5481,42 @@ components:
         kind:
           type: string
           enum:
-          - export
-          - deletion
-          - physio_report
+            - export
+            - deletion
+            - physio_report
         status:
           type: string
           enum:
-          - queued
-          - running
-          - done
-          - failed
-          - expired
+            - queued
+            - running
+            - done
+            - failed
+            - expired
         downloadUrl:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
         expiresAt:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
           format: date-time
         createdAt: *id009
       additionalProperties: false
       required:
-      - id
-      - kind
-      - status
-      - createdAt
+        - id
+        - kind
+        - status
+        - createdAt
     ReminderSetting:
       type: object
       properties:
         kind:
           type: string
           enum:
-          - workout
-          - check_in
-          - rehab
+            - workout
+            - check_in
+            - rehab
         enabled:
           type: boolean
         weekdays:
@@ -5535,12 +5537,12 @@ components:
         channel:
           type: string
           enum:
-          - email
-          - web_push
+            - email
+            - web_push
       additionalProperties: false
       required:
-      - kind
-      - enabled
+        - kind
+        - enabled
     InjuryEffect:
       type: object
       properties:
@@ -5553,27 +5555,27 @@ components:
             properties:
               ruleId:
                 type:
-                - string
-                - 'null'
+                  - string
+                  - 'null'
                 format: uuid
               text:
                 type: string
               modifyTo:
                 type:
-                - string
-                - 'null'
+                  - string
+                  - 'null'
                 format: uuid
               modifyNote:
                 type:
-                - string
-                - 'null'
+                  - string
+                  - 'null'
             additionalProperties: false
             required:
-            - text
+              - text
       additionalProperties: false
       required:
-      - action
-      - reasons
+        - action
+        - reasons
     ExerciseSummary:
       type: object
       properties:
@@ -5602,83 +5604,83 @@ components:
             type: string
         thumbnailUrl:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
         injuryEffect:
           $ref: '#/components/schemas/InjuryEffect'
       additionalProperties: false
       required:
-      - id
-      - slug
-      - name
-      - difficulty
-      - equipment
-      - places
-      - movementPattern
-      - primaryMuscles
+        - id
+        - slug
+        - name
+        - difficulty
+        - equipment
+        - places
+        - movementPattern
+        - primaryMuscles
     ExerciseDetail:
       allOf:
-      - $ref: '#/components/schemas/ExerciseSummary'
-      - type: object
-        properties:
-          secondaryMuscles:
-            type: array
-            items:
-              type: string
-          steps:
-            type: array
-            items:
-              type: string
-          mistakes:
-            type: array
-            items:
-              type: string
-            minItems: 3
-          cues:
-            type: array
-            items:
-              type: string
-          tempo:
-            type:
-            - string
-            - 'null'
-          bodyRegions:
-            type: array
-            items:
-              $ref: '#/components/schemas/BodyRegion'
-          stressTags:
-            type: array
-            items:
-              type: string
-          isLoaded:
-            type: boolean
-          media:
-            type: array
-            items:
-              type: object
-              properties:
-                id: *id001
-                type:
-                  type: string
-                  enum:
-                  - image
-                  - video
-                url:
-                  type: string
-              additionalProperties: false
-              required:
-              - id
-              - type
-              - url
-          alternatives:
-            type: array
-            items:
-              $ref: '#/components/schemas/ExerciseSummary'
-        additionalProperties: false
-        required:
-        - steps
-        - mistakes
-        - cues
+        - $ref: '#/components/schemas/ExerciseSummary'
+        - type: object
+          properties:
+            secondaryMuscles:
+              type: array
+              items:
+                type: string
+            steps:
+              type: array
+              items:
+                type: string
+            mistakes:
+              type: array
+              items:
+                type: string
+              minItems: 3
+            cues:
+              type: array
+              items:
+                type: string
+            tempo:
+              type:
+                - string
+                - 'null'
+            bodyRegions:
+              type: array
+              items:
+                $ref: '#/components/schemas/BodyRegion'
+            stressTags:
+              type: array
+              items:
+                type: string
+            isLoaded:
+              type: boolean
+            media:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: *id001
+                  type:
+                    type: string
+                    enum:
+                      - image
+                      - video
+                  url:
+                    type: string
+                additionalProperties: false
+                required:
+                  - id
+                  - type
+                  - url
+            alternatives:
+              type: array
+              items:
+                $ref: '#/components/schemas/ExerciseSummary'
+          additionalProperties: false
+          required:
+            - steps
+            - mistakes
+            - cues
     Substitution:
       type: object
       properties:
@@ -5690,9 +5692,9 @@ components:
           type: number
       additionalProperties: false
       required:
-      - exercise
-      - reason
-      - score
+        - exercise
+        - reason
+        - score
     CustomExerciseInput:
       type: object
       properties:
@@ -5723,45 +5725,45 @@ components:
         basedOnExerciseId: *id001
       additionalProperties: false
       required:
-      - name
+        - name
     CustomExercise:
       allOf:
-      - $ref: '#/components/schemas/CustomExerciseInput'
-      - type: object
-        properties:
-          id: *id001
-          verified:
-            const: false
-          createdAt: *id009
-        additionalProperties: false
-        required:
-        - id
-        - verified
-        - createdAt
+        - $ref: '#/components/schemas/CustomExerciseInput'
+        - type: object
+          properties:
+            id: *id001
+            verified:
+              const: false
+            createdAt: *id009
+          additionalProperties: false
+          required:
+            - id
+            - verified
+            - createdAt
     MediaUploadRequest:
       type: object
       properties:
         kind:
           type: string
           enum:
-          - custom_image
-          - custom_video
+            - custom_image
+            - custom_video
         contentType:
           type: string
           enum:
-          - image/jpeg
-          - image/png
-          - image/webp
-          - video/mp4
+            - image/jpeg
+            - image/png
+            - image/webp
+            - video/mp4
         bytes:
           type: integer
           minimum: 1
           maximum: 52428800
       additionalProperties: false
       required:
-      - kind
-      - contentType
-      - bytes
+        - kind
+        - contentType
+        - bytes
     UploadTicket:
       type: object
       properties:
@@ -5775,9 +5777,9 @@ components:
         expiresAt: *id009
       additionalProperties: false
       required:
-      - id
-      - uploadUrl
-      - expiresAt
+        - id
+        - uploadUrl
+        - expiresAt
     MediaStatus:
       type: object
       properties:
@@ -5785,13 +5787,13 @@ components:
         status:
           type: string
           enum:
-          - pending
-          - ready
-          - rejected
+            - pending
+            - ready
+            - rejected
       additionalProperties: false
       required:
-      - id
-      - status
+        - id
+        - status
     PlanItem:
       type: object
       properties:
@@ -5805,22 +5807,22 @@ components:
           $ref: '#/components/schemas/Prescription'
         blockedReason:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
       additionalProperties: false
       required:
-      - position
-      - prescription
+        - position
+        - prescription
     PlanSection:
       type: object
       properties:
         section:
           type: string
           enum:
-          - warmup
-          - main
-          - cooldown
-          - prehab
+            - warmup
+            - main
+            - cooldown
+            - prehab
         items:
           type: array
           items:
@@ -5828,8 +5830,8 @@ components:
           maxItems: 40
       additionalProperties: false
       required:
-      - section
-      - items
+        - section
+        - items
     PlanInput:
       type: object
       properties:
@@ -5847,31 +5849,31 @@ components:
           maxItems: 4
       additionalProperties: false
       required:
-      - name
-      - sections
+        - name
+        - sections
     Plan:
       allOf:
-      - $ref: '#/components/schemas/PlanInput'
-      - type: object
-        properties:
-          id: *id001
-          origin:
-            type: string
-            enum:
-            - manual
-            - time_box
-            - program
-          hasBlockedItems:
-            type: boolean
-          createdAt: *id009
-          updatedAt: *id009
-        additionalProperties: false
-        required:
-        - id
-        - origin
-        - hasBlockedItems
-        - createdAt
-        - updatedAt
+        - $ref: '#/components/schemas/PlanInput'
+        - type: object
+          properties:
+            id: *id001
+            origin:
+              type: string
+              enum:
+                - manual
+                - time_box
+                - program
+            hasBlockedItems:
+              type: boolean
+            createdAt: *id009
+            updatedAt: *id009
+          additionalProperties: false
+          required:
+            - id
+            - origin
+            - hasBlockedItems
+            - createdAt
+            - updatedAt
     GenerateRequest:
       type: object
       properties:
@@ -5882,10 +5884,10 @@ components:
         place:
           type: string
           enum:
-          - home
-          - gym
-          - office
-          - outdoor
+            - home
+            - gym
+            - office
+            - outdoor
         equipment:
           type: array
           items:
@@ -5895,18 +5897,18 @@ components:
         goal:
           type: string
           enum:
-          - strength
-          - muscle
-          - general
-          - mobility
-          - rehab_support
+            - strength
+            - muscle
+            - general
+            - mobility
+            - rehab_support
         seed:
           type: integer
       additionalProperties: false
       required:
-      - minutes
-      - place
-      - goal
+        - minutes
+        - place
+        - goal
     GeneratedPlan:
       type: object
       properties:
@@ -5927,8 +5929,8 @@ components:
           minimum: 0
       additionalProperties: false
       required:
-      - plan
-      - estimatedMinutes
+        - plan
+        - estimatedMinutes
     ScheduleEntry:
       type: object
       properties:
@@ -5939,8 +5941,8 @@ components:
         planId: *id001
       additionalProperties: false
       required:
-      - weekday
-      - planId
+        - weekday
+        - planId
     ProgramSummary:
       type: object
       properties:
@@ -5961,38 +5963,38 @@ components:
           type: string
       additionalProperties: false
       required:
-      - id
-      - slug
-      - name
-      - weeks
-      - equipment
-      - level
+        - id
+        - slug
+        - name
+        - weeks
+        - equipment
+        - level
     ProgramDetail:
       allOf:
-      - $ref: '#/components/schemas/ProgramSummary'
-      - type: object
-        properties:
-          schedule:
-            type: array
-            items:
-              type: object
-              properties:
-                week:
-                  type: integer
-                days:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      day:
-                        type: integer
-                      items:
-                        type: array
+        - $ref: '#/components/schemas/ProgramSummary'
+        - type: object
+          properties:
+            schedule:
+              type: array
+              items:
+                type: object
+                properties:
+                  week:
+                    type: integer
+                  days:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        day:
+                          type: integer
                         items:
-                          $ref: '#/components/schemas/PlanItem'
-                    additionalProperties: false
-              additionalProperties: false
-        additionalProperties: false
+                          type: array
+                          items:
+                            $ref: '#/components/schemas/PlanItem'
+                      additionalProperties: false
+                additionalProperties: false
+          additionalProperties: false
     UserProgram:
       type: object
       properties:
@@ -6005,11 +6007,11 @@ components:
           type: boolean
       additionalProperties: false
       required:
-      - id
-      - programId
-      - startedOn
-      - currentWeek
-      - paused
+        - id
+        - programId
+        - startedOn
+        - currentWeek
+        - paused
     UserProgramPatch:
       type: object
       properties:
@@ -6049,19 +6051,19 @@ components:
           type: boolean
       additionalProperties: false
       required:
-      - clientId
-      - setIndex
+        - clientId
+        - setIndex
     SetRecord:
       allOf:
-      - $ref: '#/components/schemas/SetInput'
-      - type: object
-        properties:
-          id: *id001
-          createdAt: *id009
-        additionalProperties: false
-        required:
-        - id
-        - createdAt
+        - $ref: '#/components/schemas/SetInput'
+        - type: object
+          properties:
+            id: *id001
+            createdAt: *id009
+          additionalProperties: false
+          required:
+            - id
+            - createdAt
     SessionInput:
       type: object
       properties:
@@ -6071,18 +6073,18 @@ components:
         localDate: *id004
       additionalProperties: false
       required:
-      - clientId
-      - startedAt
-      - localDate
+        - clientId
+        - startedAt
+        - localDate
     SessionPatch:
       type: object
       properties:
         status:
           type: string
           enum:
-          - in_progress
-          - paused
-          - abandoned
+            - in_progress
+            - paused
+            - abandoned
         notes:
           type: string
           maxLength: 2000
@@ -6097,7 +6099,7 @@ components:
           maximum: 10
       additionalProperties: false
       required:
-      - finishedAt
+        - finishedAt
     Session:
       type: object
       properties:
@@ -6105,27 +6107,27 @@ components:
         clientId: *id001
         planId:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
           format: uuid
         status:
           type: string
           enum:
-          - in_progress
-          - paused
-          - finished
-          - abandoned
+            - in_progress
+            - paused
+            - finished
+            - abandoned
         startedAt: *id009
         finishedAt:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
           format: date-time
         localDate: *id004
         perceivedEffort:
           type:
-          - integer
-          - 'null'
+            - integer
+            - 'null'
         newRecords:
           type: array
           items:
@@ -6136,11 +6138,11 @@ components:
             $ref: '#/components/schemas/SetRecord'
       additionalProperties: false
       required:
-      - id
-      - clientId
-      - status
-      - startedAt
-      - localDate
+        - id
+        - clientId
+        - status
+        - startedAt
+        - localDate
     PainEventInput:
       type: object
       properties:
@@ -6148,10 +6150,10 @@ components:
         kind:
           type: string
           enum:
-          - pain_button
-          - check_in_before
-          - check_in_after
-          - flare_up
+            - pain_button
+            - check_in_before
+            - check_in_after
+            - flare_up
         pain:
           type: integer
           minimum: 0
@@ -6163,13 +6165,13 @@ components:
           items:
             type: string
             enum:
-            - sharp
-            - dull
-            - burning
-            - tingling
-            - numbness
-            - stiffness
-            - other
+              - sharp
+              - dull
+              - burning
+              - tingling
+              - numbness
+              - stiffness
+              - other
           maxItems: 7
         exerciseId: *id001
         injuryId: *id001
@@ -6178,37 +6180,37 @@ components:
           maxLength: 500
       additionalProperties: false
       required:
-      - clientId
-      - kind
-      - pain
+        - clientId
+        - kind
+        - pain
     PainGuidance:
       type: object
       properties:
         id:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
           format: uuid
         guidance:
           type: string
           enum:
-          - stop
-          - modify
-          - see_clinician
+            - stop
+            - modify
+            - see_clinician
         message:
           type: string
         safetyEventId:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
           format: uuid
         stored:
           type: boolean
       additionalProperties: false
       required:
-      - guidance
-      - message
-      - stored
+        - guidance
+        - message
+        - stored
     RecordItem:
       type: object
       properties:
@@ -6226,9 +6228,9 @@ components:
         achievedOn: *id004
       additionalProperties: false
       required:
-      - exerciseId
-      - name
-      - achievedOn
+        - exerciseId
+        - name
+        - achievedOn
     Consistency:
       type: object
       properties:
@@ -6242,14 +6244,14 @@ components:
                 type: integer
             additionalProperties: false
             required:
-            - weekStart
-            - sessions
+              - weekStart
+              - sessions
         streakWeeks:
           type: integer
       additionalProperties: false
       required:
-      - weeks
-      - streakWeeks
+        - weeks
+        - streakWeeks
     StrengthSeries:
       type: object
       properties:
@@ -6264,12 +6266,12 @@ components:
                 type: number
             additionalProperties: false
             required:
-            - date
-            - estimated1RmKg
+              - date
+              - estimated1RmKg
       additionalProperties: false
       required:
-      - exerciseId
-      - points
+        - exerciseId
+        - points
     ImportPreview:
       type: object
       properties:
@@ -6289,14 +6291,14 @@ components:
                 type: string
             additionalProperties: false
             required:
-            - row
-            - issue
+              - row
+              - issue
       additionalProperties: false
       required:
-      - id
-      - rows
-      - valid
-      - errors
+        - id
+        - rows
+        - valid
+        - errors
     InjuryInput:
       type: object
       properties:
@@ -6305,10 +6307,10 @@ components:
         side:
           type: string
           enum:
-          - left
-          - right
-          - both
-          - na
+            - left
+            - right
+            - both
+            - na
         onsetOn: *id004
         cause:
           type: string
@@ -6328,23 +6330,23 @@ components:
         status:
           type: string
           enum:
-          - active
-          - recovering
-          - resolved
+            - active
+            - recovering
+            - resolved
       additionalProperties: false
       required:
-      - area
-      - severity
+        - area
+        - severity
     InjuryPatch:
       type: object
       properties:
         side:
           type: string
           enum:
-          - left
-          - right
-          - both
-          - na
+            - left
+            - right
+            - both
+            - na
         onsetOn: *id004
         cause:
           type: string
@@ -6364,33 +6366,33 @@ components:
         status:
           type: string
           enum:
-          - active
-          - recovering
-          - resolved
-      additionalProperties: false
-    Injury:
-      allOf:
-      - $ref: '#/components/schemas/InjuryInput'
-      - type: object
-        properties:
-          id: *id001
-          status:
-            type: string
-            enum:
             - active
             - recovering
             - resolved
-          lastReviewedAt: *id009
-          staleCheckInDue:
-            type: boolean
-          createdAt: *id009
-        additionalProperties: false
-        required:
-        - id
-        - status
-        - lastReviewedAt
-        - staleCheckInDue
-        - createdAt
+      additionalProperties: false
+    Injury:
+      allOf:
+        - $ref: '#/components/schemas/InjuryInput'
+        - type: object
+          properties:
+            id: *id001
+            status:
+              type: string
+              enum:
+                - active
+                - recovering
+                - resolved
+            lastReviewedAt: *id009
+            staleCheckInDue:
+              type: boolean
+            createdAt: *id009
+          additionalProperties: false
+          required:
+            - id
+            - status
+            - lastReviewedAt
+            - staleCheckInDue
+            - createdAt
     InjuryUpdateInput:
       type: object
       properties:
@@ -6401,9 +6403,9 @@ components:
         status:
           type: string
           enum:
-          - active
-          - recovering
-          - resolved
+            - active
+            - recovering
+            - resolved
         note:
           type: string
           maxLength: 1000
@@ -6415,20 +6417,20 @@ components:
         at: *id009
         severity:
           type:
-          - integer
-          - 'null'
+            - integer
+            - 'null'
         status:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
         note:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
       additionalProperties: false
       required:
-      - id
-      - at
+        - id
+        - at
     ExerciseEffect:
       type: object
       properties:
@@ -6438,8 +6440,8 @@ components:
           $ref: '#/components/schemas/InjuryEffect'
       additionalProperties: false
       required:
-      - exercise
-      - effect
+        - exercise
+        - effect
     HealthProfile:
       type: object
       properties:
@@ -6455,8 +6457,8 @@ components:
                 type: boolean
             additionalProperties: false
             required:
-            - name
-            - confirmedByClinician
+              - name
+              - confirmedByClinician
           maxItems: 50
         surgeries:
           type: array
@@ -6472,12 +6474,12 @@ components:
                 maximum: 2100
             additionalProperties: false
             required:
-            - name
+              - name
           maxItems: 50
       additionalProperties: false
       required:
-      - conditions
-      - surgeries
+        - conditions
+        - surgeries
     Measurements:
       type: object
       properties:
@@ -6532,34 +6534,34 @@ components:
               status:
                 type: string
                 enum:
-                - active
-                - recovering
-                - resolved
+                  - active
+                  - recovering
+                  - resolved
             additionalProperties: false
             required:
-            - injuryId
+              - injuryId
         note:
           type: string
           maxLength: 1000
       additionalProperties: false
     CheckIn:
       allOf:
-      - $ref: '#/components/schemas/CheckInInput'
-      - type: object
-        properties:
-          id: *id001
-          weekStart: *id004
-          photos:
-            type: array
-            items:
-              $ref: '#/components/schemas/PhotoRef'
-          createdAt: *id009
-        additionalProperties: false
-        required:
-        - id
-        - weekStart
-        - photos
-        - createdAt
+        - $ref: '#/components/schemas/CheckInInput'
+        - type: object
+          properties:
+            id: *id001
+            weekStart: *id004
+            photos:
+              type: array
+              items:
+                $ref: '#/components/schemas/PhotoRef'
+            createdAt: *id009
+          additionalProperties: false
+          required:
+            - id
+            - weekStart
+            - photos
+            - createdAt
     PhotoRef:
       type: object
       properties:
@@ -6568,16 +6570,16 @@ components:
         angle:
           type: string
           enum:
-          - front
-          - side
-          - back
+            - front
+            - side
+            - back
         createdAt: *id009
       additionalProperties: false
       required:
-      - id
-      - weekStart
-      - angle
-      - createdAt
+        - id
+        - weekStart
+        - angle
+        - createdAt
     PhotoUploadRequest:
       type: object
       properties:
@@ -6585,25 +6587,25 @@ components:
         angle:
           type: string
           enum:
-          - front
-          - side
-          - back
+            - front
+            - side
+            - back
         contentType:
           type: string
           enum:
-          - image/jpeg
-          - image/png
-          - image/webp
+            - image/jpeg
+            - image/png
+            - image/webp
         bytes:
           type: integer
           minimum: 1
           maximum: 10485760
       additionalProperties: false
       required:
-      - weekStart
-      - angle
-      - contentType
-      - bytes
+        - weekStart
+        - angle
+        - contentType
+        - bytes
     PhotoUrl:
       type: object
       properties:
@@ -6612,8 +6614,8 @@ components:
         expiresAt: *id009
       additionalProperties: false
       required:
-      - url
-      - expiresAt
+        - url
+        - expiresAt
     CompareResult:
       type: object
       properties:
@@ -6627,8 +6629,8 @@ components:
                 $ref: '#/components/schemas/PhotoRef'
           additionalProperties: false
           required:
-          - weekStart
-          - photos
+            - weekStart
+            - photos
         b:
           type: object
           properties:
@@ -6639,24 +6641,24 @@ components:
                 $ref: '#/components/schemas/PhotoRef'
           additionalProperties: false
           required:
-          - weekStart
-          - photos
+            - weekStart
+            - photos
         notes:
           type: object
           properties:
             a:
               type:
-              - string
-              - 'null'
+                - string
+                - 'null'
             b:
               type:
-              - string
-              - 'null'
+                - string
+                - 'null'
           additionalProperties: false
       additionalProperties: false
       required:
-      - a
-      - b
+        - a
+        - b
     ProgressSummary:
       type: object
       properties:
@@ -6672,8 +6674,8 @@ components:
                 type: number
             additionalProperties: false
             required:
-            - date
-            - kg
+              - date
+              - kg
         measurements:
           type: object
           additionalProperties:
@@ -6686,8 +6688,8 @@ components:
                   type: number
               additionalProperties: false
               required:
-              - date
-              - cm
+                - date
+                - cm
         strength:
           type: array
           items:
@@ -6704,16 +6706,16 @@ components:
                 type: number
             additionalProperties: false
             required:
-            - date
-            - pain
+              - date
+              - pain
         statements:
           type: array
           items:
             type: string
       additionalProperties: false
       required:
-      - dataSufficient
-      - statements
+        - dataSufficient
+        - statements
     ReadinessInput:
       type: object
       properties:
@@ -6732,25 +6734,25 @@ components:
           maximum: 5
       additionalProperties: false
       required:
-      - onDate
-      - sleep
-      - soreness
-      - energy
+        - onDate
+        - sleep
+        - soreness
+        - energy
     ReadinessResult:
       type: object
       properties:
         recommendation:
           type: string
           enum:
-          - heavier
-          - normal
-          - lighter
+            - heavier
+            - normal
+            - lighter
         reason:
           type: string
       additionalProperties: false
       required:
-      - recommendation
-      - reason
+        - recommendation
+        - reason
     ReviewerRef:
       type: object
       properties:
@@ -6760,8 +6762,8 @@ components:
           type: string
       additionalProperties: false
       required:
-      - name
-      - credential
+        - name
+        - credential
     RehabProgramSummary:
       type: object
       properties:
@@ -6781,24 +6783,24 @@ components:
           type: integer
       additionalProperties: false
       required:
-      - id
-      - slug
-      - area
-      - title
-      - audience
-      - reviewer
-      - reviewedOn
-      - phaseCount
+        - id
+        - slug
+        - area
+        - title
+        - audience
+        - reviewer
+        - reviewedOn
+        - phaseCount
     RehabItem:
       type: object
       properties:
         kind:
           type: string
           enum:
-          - rehab
-          - stretch
-          - mobility
-          - prehab
+            - rehab
+            - stretch
+            - mobility
+            - prehab
         exercise:
           $ref: '#/components/schemas/ExerciseSummary'
         dose:
@@ -6813,18 +6815,18 @@ components:
             type: string
         easier:
           oneOf:
-          - $ref: '#/components/schemas/ExerciseSummary'
-          - type: 'null'
+            - $ref: '#/components/schemas/ExerciseSummary'
+            - type: 'null'
         harder:
           oneOf:
-          - $ref: '#/components/schemas/ExerciseSummary'
-          - type: 'null'
+            - $ref: '#/components/schemas/ExerciseSummary'
+            - type: 'null'
       additionalProperties: false
       required:
-      - kind
-      - exercise
-      - dose
-      - stopRules
+        - kind
+        - exercise
+        - dose
+        - stopRules
     RehabPhase:
       type: object
       properties:
@@ -6849,54 +6851,54 @@ components:
               type:
                 type: string
                 enum:
-                - pain_max
-                - sessions_completed
-                - days_in_phase_min
-                - rom_self_report
-                - strength_test_self_report
+                  - pain_max
+                  - sessions_completed
+                  - days_in_phase_min
+                  - rom_self_report
+                  - strength_test_self_report
               value:
                 type: number
               label:
                 type: string
             additionalProperties: false
             required:
-            - type
-            - label
+              - type
+              - label
         items:
           type: array
           items:
             $ref: '#/components/schemas/RehabItem'
       additionalProperties: false
       required:
-      - id
-      - position
-      - name
-      - stopThreshold
-      - graduationCriteria
+        - id
+        - position
+        - name
+        - stopThreshold
+        - graduationCriteria
     RehabProgramDetail:
       allOf:
-      - $ref: '#/components/schemas/RehabProgramSummary'
-      - type: object
-        properties:
-          exclusions:
-            type: array
-            items:
+        - $ref: '#/components/schemas/RehabProgramSummary'
+        - type: object
+          properties:
+            exclusions:
+              type: array
+              items:
+                type: string
+            redFlags:
+              type: array
+              items:
+                type: string
+            source:
               type: string
-          redFlags:
-            type: array
-            items:
-              type: string
-          source:
-            type: string
-          phases:
-            type: array
-            items:
-              $ref: '#/components/schemas/RehabPhase'
-        additionalProperties: false
-        required:
-        - exclusions
-        - redFlags
-        - phases
+            phases:
+              type: array
+              items:
+                $ref: '#/components/schemas/RehabPhase'
+          additionalProperties: false
+          required:
+            - exclusions
+            - redFlags
+            - phases
     RehabPlanInput:
       type: object
       properties:
@@ -6916,10 +6918,10 @@ components:
               maxLength: 200
           additionalProperties: false
           required:
-          - protocolText
+            - protocolText
       additionalProperties: false
       required:
-      - injuryId
+        - injuryId
       description: Provide protocolId for an app protocol, or clinicianProtocol for a user-entered clinician protocol. Exactly one.
     RehabPlan:
       type: object
@@ -6929,36 +6931,36 @@ components:
         source:
           type: string
           enum:
-          - app_protocol
-          - clinician
+            - app_protocol
+            - clinician
         state:
           type: string
           enum:
-          - not_started
-          - phase_1
-          - phase_2
-          - phase_3
-          - return
-          - completed
-          - paused
-          - needs_review
+            - not_started
+            - phase_1
+            - phase_2
+            - phase_3
+            - return
+            - completed
+            - paused
+            - needs_review
         currentPhase:
           oneOf:
-          - $ref: '#/components/schemas/RehabPhase'
-          - type: 'null'
+            - $ref: '#/components/schemas/RehabPhase'
+            - type: 'null'
         startedOn: *id004
         phaseStartedOn:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
           format: date
       additionalProperties: false
       required:
-      - id
-      - injuryId
-      - source
-      - state
-      - startedOn
+        - id
+        - injuryId
+        - source
+        - state
+        - startedOn
     RehabToday:
       type: object
       properties:
@@ -6979,9 +6981,9 @@ components:
           type: string
       additionalProperties: false
       required:
-      - planId
-      - items
-      - notice
+        - planId
+        - items
+        - notice
     RehabLogInput:
       type: object
       properties:
@@ -7000,8 +7002,8 @@ components:
                 maxLength: 300
             additionalProperties: false
             required:
-            - exerciseId
-            - done
+              - exerciseId
+              - done
         painBefore:
           type: integer
           minimum: 0
@@ -7015,9 +7017,9 @@ components:
           maxLength: 500
       additionalProperties: false
       required:
-      - clientId
-      - onDate
-      - completedItems
+        - clientId
+        - onDate
+        - completedItems
     RehabLogResult:
       type: object
       properties:
@@ -7026,8 +7028,8 @@ components:
           type: boolean
         message:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
         criteriaProgress:
           type: array
           items:
@@ -7039,13 +7041,13 @@ components:
                 type: boolean
             additionalProperties: false
             required:
-            - label
-            - met
+              - label
+              - met
       additionalProperties: false
       required:
-      - id
-      - stepBack
-      - criteriaProgress
+        - id
+        - stepBack
+        - criteriaProgress
     AdvanceRequest:
       type: object
       properties:
@@ -7056,7 +7058,7 @@ components:
           maxLength: 500
       additionalProperties: false
       required:
-      - userConfirms
+        - userConfirms
     FlareUpInput:
       type: object
       properties:
@@ -7066,11 +7068,11 @@ components:
           items:
             type: string
             enum:
-            - exercise
-            - load
-            - sleep
-            - stress
-            - other
+              - exercise
+              - load
+              - sleep
+              - stress
+              - other
           maxItems: 5
         triggerExerciseId: *id001
         note:
@@ -7087,13 +7089,13 @@ components:
           properties:
             from:
               type:
-              - string
-              - 'null'
+                - string
+                - 'null'
               format: uuid
             to:
               type:
-              - string
-              - 'null'
+                - string
+                - 'null'
               format: uuid
           additionalProperties: false
         guidance:
@@ -7104,9 +7106,9 @@ components:
             type: string
       additionalProperties: false
       required:
-      - plan
-      - guidance
-      - careCriteria
+        - plan
+        - guidance
+        - careCriteria
     TriggerPatterns:
       type: object
       properties:
@@ -7125,15 +7127,15 @@ components:
                 type: string
             additionalProperties: false
             required:
-            - trigger
-            - count
+              - trigger
+              - count
         enoughData:
           type: boolean
       additionalProperties: false
       required:
-      - flareUpCount
-      - patterns
-      - enoughData
+        - flareUpCount
+        - patterns
+        - enoughData
     ReturnStageInput:
       type: object
       properties:
@@ -7159,33 +7161,33 @@ components:
                 maxLength: 200
             additionalProperties: false
             required:
-            - label
+              - label
           maxItems: 10
         enteredBy:
           type: string
           enum:
-          - user
-          - clinician_via_user
+            - user
+            - clinician_via_user
       additionalProperties: false
       required:
-      - rehabPlanId
-      - name
-      - criteria
-      - enteredBy
+        - rehabPlanId
+        - name
+        - criteria
+        - enteredBy
     ReturnStage:
       allOf:
-      - $ref: '#/components/schemas/ReturnStageInput'
-      - type: object
-        properties:
-          id: *id001
-          confirmedAt:
-            type:
-            - string
-            - 'null'
-            format: date-time
-        additionalProperties: false
-        required:
-        - id
+        - $ref: '#/components/schemas/ReturnStageInput'
+        - type: object
+          properties:
+            id: *id001
+            confirmedAt:
+              type:
+                - string
+                - 'null'
+              format: date-time
+          additionalProperties: false
+          required:
+            - id
     MobilityFlow:
       type: object
       properties:
@@ -7194,8 +7196,8 @@ components:
           type: string
         area:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
         minutes:
           type: integer
         items:
@@ -7208,11 +7210,11 @@ components:
             type: string
       additionalProperties: false
       required:
-      - id
-      - name
-      - minutes
-      - items
-      - notFor
+        - id
+        - name
+        - minutes
+        - items
+        - notFor
     PhysioReportRequest:
       type: object
       properties:
@@ -7223,10 +7225,10 @@ components:
           items:
             type: string
             enum:
-            - sessions
-            - symptoms
-            - rehab
-            - injuries
+              - sessions
+              - symptoms
+              - rehab
+              - injuries
           minItems: 1
         linkExpiresInDays:
           type: integer
@@ -7234,16 +7236,16 @@ components:
           maximum: 30
       additionalProperties: false
       required:
-      - from
-      - to
-      - include
+        - from
+        - to
+        - include
     SafetyAck:
       type: object
       properties:
         safetyEventId: *id001
       additionalProperties: false
       required:
-      - safetyEventId
+        - safetyEventId
     AdminContent:
       type: object
       properties:
@@ -7251,26 +7253,26 @@ components:
         status:
           type: string
           enum:
-          - draft
-          - in_review
-          - published
-          - retired
+            - draft
+            - in_review
+            - published
+            - retired
         version:
           type: integer
         reviewer:
           $ref: '#/components/schemas/ReviewerRef'
         reviewedOn:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
           format: date
         body:
           type: object
       additionalProperties: false
       required:
-      - id
-      - status
-      - version
+        - id
+        - status
+        - version
     AdminContentInput:
       type: object
       properties:
@@ -7278,7 +7280,7 @@ components:
           type: object
       additionalProperties: false
       required:
-      - body
+        - body
     PublishRequest:
       type: object
       properties:
@@ -7289,9 +7291,9 @@ components:
         reviewedOn: *id004
       additionalProperties: false
       required:
-      - reviewerId
-      - source
-      - reviewedOn
+        - reviewerId
+        - source
+        - reviewedOn
     Reviewer:
       type: object
       properties:
@@ -7310,9 +7312,9 @@ components:
           type: boolean
       additionalProperties: false
       required:
-      - id
-      - name
-      - credential
+        - id
+        - name
+        - credential
     ReviewerInput:
       type: object
       properties:
@@ -7334,8 +7336,8 @@ components:
           type: boolean
       additionalProperties: false
       required:
-      - name
-      - credential
+        - name
+        - credential
     AuditEntry:
       type: object
       properties:
@@ -7348,23 +7350,23 @@ components:
           type: string
         subjectUser:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
           format: uuid
         objectType:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
         objectId:
           type:
-          - string
-          - 'null'
+            - string
+            - 'null'
       additionalProperties: false
       required:
-      - id
-      - at
-      - actorKind
-      - action
+        - id
+        - at
+        - actorKind
+        - action
     ContentImport:
       type: object
       properties:
@@ -7372,8 +7374,8 @@ components:
         status:
           type: string
           enum:
-          - validated
-          - rejected
+            - validated
+            - rejected
         issues:
           type: array
           items:
@@ -7382,20 +7384,20 @@ components:
           type: integer
       additionalProperties: false
       required:
-      - id
-      - status
-      - issues
+        - id
+        - status
+        - issues
     Health:
       type: object
       properties:
         status:
           type: string
           enum:
-          - ok
-          - degraded
+            - ok
+            - degraded
       additionalProperties: false
       required:
-      - status
+        - status
   responses:
     ValidationFailed:
       description: Validation failed (code validation_failed)
@@ -7449,11 +7451,11 @@ components:
         application/json:
           schema:
             allOf:
-            - $ref: '#/components/schemas/Error'
-            - type: object
-              properties:
-                unmet:
-                  type: array
-                  items:
-                    type: string
-              additionalProperties: false
+              - $ref: '#/components/schemas/Error'
+              - type: object
+                properties:
+                  unmet:
+                    type: array
+                    items:
+                      type: string
+                additionalProperties: false

@@ -11,12 +11,7 @@ import { ImageCropBlurCanvas } from './ImageCropBlurCanvas.jsx';
  * @param {Function} props.onUploadPhoto - (blob, angle, weekStart) => Promise<void>
  * @param {Function} props.onClose - () => void
  */
-export function PhotoCaptureModal({
-  isOpen,
-  weekStart,
-  onUploadPhoto,
-  onClose
-}) {
+export function PhotoCaptureModal({ isOpen, weekStart, onUploadPhoto, onClose }) {
   const [selectedAngle, setSelectedAngle] = useState('front');
   const [selectedFile, setSelectedFile] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -92,7 +87,7 @@ export function PhotoCaptureModal({
                     { id: 'front', label: 'Front' },
                     { id: 'side', label: 'Side' },
                     { id: 'back', label: 'Back' }
-                  ].map(angle => (
+                  ].map((angle) => (
                     <button
                       key={angle.id}
                       type="button"
@@ -122,9 +117,12 @@ export function PhotoCaptureModal({
                 </svg>
 
                 <p className="text-xs text-stone-600 text-center max-w-xs font-medium">
-                  {selectedAngle === 'front' && 'Stand facing forward, arms slightly out from sides, feet shoulder-width.'}
-                  {selectedAngle === 'side' && 'Turn 90 degrees, keep posture upright with arms relaxed.'}
-                  {selectedAngle === 'back' && 'Stand facing away, back straight, shoulders relaxed.'}
+                  {selectedAngle === 'front' &&
+                    'Stand facing forward, arms slightly out from sides, feet shoulder-width.'}
+                  {selectedAngle === 'side' &&
+                    'Turn 90 degrees, keep posture upright with arms relaxed.'}
+                  {selectedAngle === 'back' &&
+                    'Stand facing away, back straight, shoulders relaxed.'}
                 </p>
 
                 <div className="mt-4 flex gap-3">
@@ -155,11 +153,10 @@ export function PhotoCaptureModal({
                   • EXIF, GPS and camera metadata are stripped on your device before transmission.
                 </p>
                 <p>
-                  • Stored in a private, non-public bucket with signed links that strictly expire in 10 minutes.
+                  • Stored in a private, non-public bucket with signed links that strictly expire in
+                  10 minutes.
                 </p>
-                <p>
-                  • Progress photos never appear in emails, notifications, or logs.
-                </p>
+                <p>• Progress photos never appear in emails, notifications, or logs.</p>
               </div>
             </div>
           )}

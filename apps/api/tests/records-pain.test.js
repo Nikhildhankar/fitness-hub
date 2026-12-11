@@ -71,7 +71,7 @@ describe('Records & Pain Button API (WORK-08, WORK-09)', () => {
       .send({
         clientId: crypto.randomUUID(),
         startedAt: new Date().toISOString(),
-        localDate: '2026-10-26',
+        localDate: '2026-10-26'
       });
     sessionId = sessRes.body.id;
   });
@@ -94,7 +94,7 @@ describe('Records & Pain Button API (WORK-08, WORK-09)', () => {
         region: 'shoulder_l',
         sensation: ['sharp'],
         exerciseId: pressExercise.id,
-        note: 'Sharp pinch in anterior delt during lock-out.',
+        note: 'Sharp pinch in anterior delt during lock-out.'
       };
 
       const res = await request(app)
@@ -123,7 +123,7 @@ describe('Records & Pain Button API (WORK-08, WORK-09)', () => {
         kind: 'pain_button',
         pain: 5,
         region: 'shoulder_r',
-        sensation: ['aching'],
+        sensation: ['aching']
       };
 
       const res = await request(app)
@@ -151,7 +151,7 @@ describe('Records & Pain Button API (WORK-08, WORK-09)', () => {
           exerciseId: pressExercise.id,
           setIndex: 0,
           reps: 8,
-          weightKg: 50.0,
+          weightKg: 50.0
         });
 
       await request(app)
@@ -163,7 +163,7 @@ describe('Records & Pain Button API (WORK-08, WORK-09)', () => {
           exerciseId: pressExercise.id,
           setIndex: 1,
           reps: 5,
-          weightKg: 60.0,
+          weightKg: 60.0
         });
 
       // Finish session
@@ -173,7 +173,7 @@ describe('Records & Pain Button API (WORK-08, WORK-09)', () => {
         .set('x-csrf-token', csrfA)
         .send({
           finishedAt: new Date().toISOString(),
-          perceivedEffort: 8,
+          perceivedEffort: 8
         });
 
       expect(finishRes.status).toBe(200);
@@ -181,21 +181,19 @@ describe('Records & Pain Button API (WORK-08, WORK-09)', () => {
       expect(finishRes.body.newRecords).toBeInstanceOf(Array);
       expect(finishRes.body.newRecords.length).toBe(4);
 
-      const recordTypes = finishRes.body.newRecords.map(r => r.type);
+      const recordTypes = finishRes.body.newRecords.map((r) => r.type);
       expect(recordTypes).toContain('max_weight');
       expect(recordTypes).toContain('max_reps');
       expect(recordTypes).toContain('estimated_1rm');
       expect(recordTypes).toContain('max_volume');
 
       // Verify GET /api/v1/records
-      const recsRes = await request(app)
-        .get('/api/v1/records')
-        .set('Cookie', cookieA);
+      const recsRes = await request(app).get('/api/v1/records').set('Cookie', cookieA);
 
       expect(recsRes.status).toBe(200);
       expect(recsRes.body.length).toBeGreaterThanOrEqual(1);
 
-      const pressRec = recsRes.body.find(r => r.exerciseId === pressExercise.id);
+      const pressRec = recsRes.body.find((r) => r.exerciseId === pressExercise.id);
       expect(pressRec).toBeDefined();
       expect(pressRec.weightKg).toBe(60);
       expect(pressRec.reps).toBe(8);
@@ -203,9 +201,7 @@ describe('Records & Pain Button API (WORK-08, WORK-09)', () => {
       expect(pressRec.volumeKg).toBe(400);
 
       // Verify GET /api/v1/records/consistency
-      const consRes = await request(app)
-        .get('/api/v1/records/consistency')
-        .set('Cookie', cookieA);
+      const consRes = await request(app).get('/api/v1/records/consistency').set('Cookie', cookieA);
 
       expect(consRes.status).toBe(200);
       expect(consRes.body.weeks).toBeInstanceOf(Array);

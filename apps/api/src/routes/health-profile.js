@@ -10,17 +10,17 @@ const router = Router();
 
 const conditionItemSchema = z.object({
   name: z.string().min(1).max(120),
-  confirmedByClinician: z.boolean(),
+  confirmedByClinician: z.boolean()
 });
 
 const surgeryItemSchema = z.object({
   name: z.string().min(1).max(120),
-  year: z.number().int().min(1950).max(2100).optional(),
+  year: z.number().int().min(1950).max(2100).optional()
 });
 
 const healthProfileInputSchema = z.object({
   conditions: z.array(conditionItemSchema).max(50),
-  surgeries: z.array(surgeryItemSchema).max(50),
+  surgeries: z.array(surgeryItemSchema).max(50)
 });
 
 /**
@@ -71,7 +71,7 @@ router.get('/', async (req, res, next) => {
     if (rows.length === 0) {
       return res.status(200).json({
         conditions: [],
-        surgeries: [],
+        surgeries: []
       });
     }
 
@@ -81,7 +81,7 @@ router.get('/', async (req, res, next) => {
 
     return res.status(200).json({
       conditions,
-      surgeries,
+      surgeries
     });
   } catch (err) {
     next(err);
@@ -112,11 +112,13 @@ router.put('/', async (req, res, next) => {
 
     return res.status(200).json({
       conditions: parsed.conditions,
-      surgeries: parsed.surgeries,
+      surgeries: parsed.surgeries
     });
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
+      return res
+        .status(400)
+        .json({ code: 'VALIDATION_FAILED', message: err.message, errors: err.errors });
     }
     next(err);
   }

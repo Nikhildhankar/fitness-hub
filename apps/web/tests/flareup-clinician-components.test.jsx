@@ -18,7 +18,7 @@ describe('Rehab Frontend Components: Flare-Up, Clinician Protocol, Return Ladder
     const mockPlan = {
       id: 'plan-uuid-1',
       injuryId: 'injury-uuid-1',
-      state: 'phase_2',
+      state: 'phase_2'
     };
 
     it('renders triage options and triggers onSubmitFlareUp on confirm', async () => {
@@ -28,7 +28,7 @@ describe('Rehab Frontend Components: Flare-Up, Clinician Protocol, Return Ladder
         guidance: 'Volume reduced by 50%',
         careCriteria: ['Rest 24-48 hours'],
         volumeHalved: true,
-        redFlagTriggered: false,
+        redFlagTriggered: false
       });
 
       render(
@@ -56,7 +56,7 @@ describe('Rehab Frontend Components: Flare-Up, Clinician Protocol, Return Ladder
           expect.objectContaining({
             injuryId: 'injury-uuid-1',
             suspectedTriggers: ['load'],
-            redFlagsReported: false,
+            redFlagsReported: false
           })
         );
       });
@@ -75,7 +75,7 @@ describe('Rehab Frontend Components: Flare-Up, Clinician Protocol, Return Ladder
         guidance: 'EMERGENCY WARNING: Seek emergency evaluation.',
         careCriteria: ['Seek emergency care immediately.'],
         volumeHalved: true,
-        redFlagTriggered: true,
+        redFlagTriggered: true
       });
 
       render(
@@ -125,7 +125,9 @@ describe('Rehab Frontend Components: Flare-Up, Clinician Protocol, Return Ladder
       const textInput = screen.getByPlaceholderText(/Enter exact exercises/);
 
       fireEvent.change(nameInput, { target: { value: 'Dr. John Doe, PT' } });
-      fireEvent.change(textInput, { target: { value: 'Strict isometric external rotation 3x10s' } });
+      fireEvent.change(textInput, {
+        target: { value: 'Strict isometric external rotation 3x10s' }
+      });
 
       const saveBtn = screen.getByText('Save Inviolable Protocol');
       fireEvent.click(saveBtn);
@@ -135,7 +137,7 @@ describe('Rehab Frontend Components: Flare-Up, Clinician Protocol, Return Ladder
           injuryId: 'inj-1',
           clinicianName: 'Dr. John Doe, PT',
           protocolText: 'Strict isometric external rotation 3x10s',
-          currentStage: undefined,
+          currentStage: undefined
         });
         expect(handleClose).toHaveBeenCalled();
       });
@@ -150,7 +152,7 @@ describe('Rehab Frontend Components: Flare-Up, Clinician Protocol, Return Ladder
         name: 'Bodyweight Squats & Walking',
         enteredBy: 'clinician_via_user',
         criteria: [{ label: 'Pain <= 2/10 during 20 squats' }],
-        confirmedAt: '2026-10-15T10:00:00Z',
+        confirmedAt: '2026-10-15T10:00:00Z'
       },
       {
         id: 'stage-2',
@@ -158,8 +160,8 @@ describe('Rehab Frontend Components: Flare-Up, Clinician Protocol, Return Ladder
         name: 'Goblet Squats & Jogging',
         enteredBy: 'user',
         criteria: [{ label: '12kg Goblet Squat x 10 reps' }],
-        confirmedAt: null,
-      },
+        confirmedAt: null
+      }
     ];
 
     it('renders ladder stages, criteria, confirmation badges, and triggers confirmation', async () => {
@@ -192,11 +194,7 @@ describe('Rehab Frontend Components: Flare-Up, Clinician Protocol, Return Ladder
       const handleAdd = vi.fn().mockResolvedValue({});
 
       render(
-        <ReturnLadderCard
-          stages={mockStages}
-          onConfirmStage={vi.fn()}
-          onAddStage={handleAdd}
-        />
+        <ReturnLadderCard stages={mockStages} onConfirmStage={vi.fn()} onAddStage={handleAdd} />
       );
 
       const addBtn = screen.getByText('+ Add Return Stage');
@@ -219,7 +217,7 @@ describe('Rehab Frontend Components: Flare-Up, Clinician Protocol, Return Ladder
             position: 3,
             name: 'Barbell Back Squat at 50% 1RM',
             criteria: [{ label: '5 reps with zero knee valgus' }],
-            enteredBy: 'user',
+            enteredBy: 'user'
           })
         );
       });
@@ -236,23 +234,19 @@ describe('Rehab Frontend Components: Flare-Up, Clinician Protocol, Return Ladder
         painAfter: 2,
         painChange: -2,
         completedItemsCount: 3,
-        note: 'Felt good afterwards',
+        note: 'Felt good afterwards'
       },
       {
         id: 'flare-1',
         type: 'flare_up',
         date: '2026-10-22',
         suspectedTriggers: ['load'],
-        note: 'Pain after heavy overhead press',
-      },
+        note: 'Pain after heavy overhead press'
+      }
     ];
 
     it('renders timeline items and mandatory disclaimer without recovery percentage', () => {
-      const { container } = render(
-        <SymptomTrendTimeline
-          timeline={mockTimeline}
-        />
-      );
+      const { container } = render(<SymptomTrendTimeline timeline={mockTimeline} />);
 
       // Mandatory medical disclaimer
       expect(

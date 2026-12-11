@@ -50,7 +50,8 @@ export const privateApi = {
     updateConsent: (consentType, granted) =>
       request('/api/v1/consents', { method: 'POST', body: { consentType, granted } }),
     getOnboarding: () => request('/api/v1/me/onboarding'),
-    saveOnboardingStep: (step, data) => request(`/api/v1/me/onboarding/${step}`, { method: 'POST', body: data }),
+    saveOnboardingStep: (step, data) =>
+      request(`/api/v1/me/onboarding/${step}`, { method: 'POST', body: data }),
     completeOnboarding: () => request('/api/v1/me/onboarding/complete', { method: 'POST' })
   },
 
@@ -82,7 +83,8 @@ export const privateApi = {
     get: (id) => request(`/api/v1/programs/${id}`),
     enroll: (id) => request(`/api/v1/programs/${id}/enroll`, { method: 'POST' }),
     getUserPrograms: () => request('/api/v1/user-programs'),
-    updateUserProgram: (id, data) => request(`/api/v1/user-programs/${id}`, { method: 'PATCH', body: data })
+    updateUserProgram: (id, data) =>
+      request(`/api/v1/user-programs/${id}`, { method: 'PATCH', body: data })
   },
 
   // 4. Live Sessions, History & Records
@@ -97,7 +99,8 @@ export const privateApi = {
         headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {},
         body: setData
       }),
-    finish: (sessionId, data) => request(`/api/v1/sessions/${sessionId}/finish`, { method: 'POST', body: data }),
+    finish: (sessionId, data) =>
+      request(`/api/v1/sessions/${sessionId}/finish`, { method: 'POST', body: data }),
     delete: (id) => request(`/api/v1/sessions/${id}`, { method: 'DELETE' }),
     getRecords: () => request('/api/v1/records')
   },
@@ -106,7 +109,8 @@ export const privateApi = {
   rehab: {
     getActivePlan: () => request('/api/v1/rehab/plans/active'),
     getCatalog: () => request('/api/v1/rehab/protocols'),
-    enroll: (protocolId) => request('/api/v1/rehab/plans', { method: 'POST', body: { protocolId } }),
+    enroll: (protocolId) =>
+      request('/api/v1/rehab/plans', { method: 'POST', body: { protocolId } }),
     logSession: (planId, data, clientId) =>
       request(`/api/v1/rehab/plans/${planId}/log`, {
         method: 'POST',
@@ -120,14 +124,16 @@ export const privateApi = {
     getReturnStages: () => request('/api/v1/return-stages'),
     updateReturnStage: (stageId, data) =>
       request(`/api/v1/return-stages/${stageId}`, { method: 'PATCH', body: data }),
-    generatePhysioReport: (data) => request('/api/v1/reports/physio', { method: 'POST', body: data })
+    generatePhysioReport: (data) =>
+      request('/api/v1/reports/physio', { method: 'POST', body: data })
   },
 
   // 6. Progress Photos Studio
   photos: {
     list: () => request('/api/v1/photos'),
     getSignedUrl: (id) => request(`/api/v1/photos/${id}/url`),
-    requestUploadUrl: (data) => request('/api/v1/photos/upload-url', { method: 'POST', body: data }),
+    requestUploadUrl: (data) =>
+      request('/api/v1/photos/upload-url', { method: 'POST', body: data }),
     completeUpload: (id) => request(`/api/v1/photos/${id}/complete`, { method: 'POST' }),
     delete: (id) => request(`/api/v1/photos/${id}`, { method: 'DELETE' })
   },
@@ -144,4 +150,3 @@ export const privateApi = {
 };
 
 export default privateApi;
-

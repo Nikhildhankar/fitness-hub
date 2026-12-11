@@ -5,7 +5,7 @@ import {
   saveActiveSession,
   enqueueTask,
   getPendingTasks,
-  dequeueTask,
+  dequeueTask
 } from '../db/indexeddb.js';
 
 let isDraining = false;
@@ -27,7 +27,7 @@ export async function createSessionOptimistic(sessionData, options = {}) {
     startedAt: sessionData.startedAt || new Date().toISOString(),
     localDate: sessionData.localDate || new Date().toISOString().slice(0, 10),
     planSnapshot: sessionData.planSnapshot || null,
-    createdAt: new Date().toISOString(),
+    createdAt: new Date().toISOString()
   };
 
   // 1. Write to active_session in IndexedDB
@@ -43,9 +43,9 @@ export async function createSessionOptimistic(sessionData, options = {}) {
       planId: sessionData.planId || null,
       startedAt: sessionRecord.startedAt,
       localDate: sessionRecord.localDate,
-      planSnapshot: sessionRecord.planSnapshot || undefined,
+      planSnapshot: sessionRecord.planSnapshot || undefined
     },
-    headers: options.headers || {},
+    headers: options.headers || {}
   });
 
   // 3. Attempt network drain if online
@@ -82,7 +82,7 @@ export async function logSetOptimistic(setData, options = {}) {
     status: 'pending',
     flagged: false,
     syncError: null,
-    createdAt: new Date().toISOString(),
+    createdAt: new Date().toISOString()
   };
 
   // 1. Optimistic write to IndexedDB sets cache
@@ -102,9 +102,9 @@ export async function logSetOptimistic(setData, options = {}) {
       weightKg: setData.weightKg,
       durationSeconds: setData.durationSeconds,
       rpe: setData.rpe,
-      isWarmup: Boolean(setData.isWarmup),
+      isWarmup: Boolean(setData.isWarmup)
     },
-    headers: options.headers || {},
+    headers: options.headers || {}
   });
 
   // 3. Attempt network drain if online
@@ -132,7 +132,7 @@ export async function editSetOptimistic(setData, options = {}) {
     ...setData,
     clientId,
     status: 'pending',
-    updatedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
   };
 
   await cacheSet(updatedRecord);
@@ -145,9 +145,9 @@ export async function editSetOptimistic(setData, options = {}) {
       reps: setData.reps,
       weightKg: setData.weightKg,
       durationSeconds: setData.durationSeconds,
-      rpe: setData.rpe,
+      rpe: setData.rpe
     },
-    headers: options.headers || {},
+    headers: options.headers || {}
   });
 
   if (!options.isOffline && fetchFn) {
@@ -175,7 +175,7 @@ export async function deleteSetOptimistic(clientId, sessionId, options = {}) {
     sessionId,
     deleted: true,
     status: 'deleted',
-    deletedAt: new Date().toISOString(),
+    deletedAt: new Date().toISOString()
   };
 
   // Keep the set as a tombstone in sets_cache
@@ -187,7 +187,7 @@ export async function deleteSetOptimistic(clientId, sessionId, options = {}) {
     method: 'DELETE',
     idempotencyKey: generateUuidV7(),
     body: { clientId },
-    headers: options.headers || {},
+    headers: options.headers || {}
   });
 
   if (!options.isOffline && fetchFn) {
@@ -220,7 +220,7 @@ export async function drainSyncQueue(fetchFn = fetch, options = {}) {
       try {
         const headers = {
           'Content-Type': 'application/json',
-          ...(task.headers || {}),
+          ...(task.headers || {})
         };
         if (task.idempotencyKey) {
           headers['Idempotency-Key'] = task.idempotencyKey;
@@ -230,7 +230,7 @@ export async function drainSyncQueue(fetchFn = fetch, options = {}) {
           method: task.method || 'POST',
           headers,
           body: task.body ? JSON.stringify(task.body) : undefined,
-          credentials: options.credentials || 'include',
+          credentials: options.credentials || 'include'
         });
 
         // 200-299: Success
@@ -243,7 +243,7 @@ export async function drainSyncQueue(fetchFn = fetch, options = {}) {
                 status: 'synced',
                 syncedAt: new Date().toISOString(),
                 flagged: false,
-                syncError: null,
+                syncError: null
               });
             }
           }
@@ -259,7 +259,7 @@ export async function drainSyncQueue(fetchFn = fetch, options = {}) {
                 status: 'synced',
                 syncedAt: new Date().toISOString(),
                 flagged: false,
-                syncError: null,
+                syncError: null
               });
             }
           }
@@ -283,7 +283,7 @@ export async function drainSyncQueue(fetchFn = fetch, options = {}) {
                 flagged: true,
                 syncError: errData.message || 'Rejected by safety rule (422)',
                 rejectedReason: errData.code || 'rule_violation',
-                rejectedAt: new Date().toISOString(),
+                rejectedAt: new Date().toISOString()
               });
             }
           }
@@ -302,7 +302,7 @@ export async function drainSyncQueue(fetchFn = fetch, options = {}) {
                 ...existing,
                 status: 'error',
                 flagged: true,
-                syncError: `Client error (${res.status})`,
+                syncError: `Client error (${res.status})`
               });
             }
           }

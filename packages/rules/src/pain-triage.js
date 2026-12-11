@@ -7,18 +7,19 @@ export function evaluatePainGuidance({ pain, region, sensation = [] }) {
   const sens = Array.isArray(sensation) ? sensation : [];
 
   const nerveSensations = ['numbness', 'tingling', 'radiating', 'electric', 'shooting'];
-  const hasNerveSensation = sens.some(s => nerveSensations.includes(s.toLowerCase()));
-  const isSharp = sens.some(s => s.toLowerCase() === 'sharp');
+  const hasNerveSensation = sens.some((s) => nerveSensations.includes(s.toLowerCase()));
+  const isSharp = sens.some((s) => s.toLowerCase() === 'sharp');
 
   // High severity or nerve red-flag
   if (p >= 7 || (p >= 5 && hasNerveSensation)) {
     return {
       guidance: 'see_clinician',
       action: 'stop',
-      summary: 'High acute pain or potential nerve involvement detected. Stop exercise immediately and consult a healthcare clinician.',
+      summary:
+        'High acute pain or potential nerve involvement detected. Stop exercise immediately and consult a healthcare clinician.',
       pain: p,
       region,
-      sensation: sens,
+      sensation: sens
     };
   }
 
@@ -27,10 +28,11 @@ export function evaluatePainGuidance({ pain, region, sensation = [] }) {
     return {
       guidance: 'modify',
       action: 'modify',
-      summary: 'Moderate discomfort. Reduce load, shorten range of motion, or swap to a pain-free alternative.',
+      summary:
+        'Moderate discomfort. Reduce load, shorten range of motion, or swap to a pain-free alternative.',
       pain: p,
       region,
-      sensation: sens,
+      sensation: sens
     };
   }
 
@@ -38,9 +40,10 @@ export function evaluatePainGuidance({ pain, region, sensation = [] }) {
   return {
     guidance: 'stop',
     action: 'proceed_with_caution',
-    summary: 'Mild sensation. Proceed with caution, ensure thorough warm-up, and stop if sensation escalates.',
+    summary:
+      'Mild sensation. Proceed with caution, ensure thorough warm-up, and stop if sensation escalates.',
     pain: p,
     region,
-    sensation: sens,
+    sensation: sens
   };
 }

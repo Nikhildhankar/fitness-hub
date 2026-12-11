@@ -52,4 +52,3 @@ services:
         generateValue: true
       - key: ENCRYPTION_MASTER_KEY
         generateValue: true
-

@@ -9,26 +9,32 @@ import { evaluateReadiness, computeProgressSummary } from '@fitness-hub/rules';
 
 const router = Router();
 
-const measurementsSchema = z.object({
-  waistCm: z.number().min(0).max(300).optional(),
-  chestCm: z.number().min(0).max(300).optional(),
-  hipCm: z.number().min(0).max(300).optional(),
-  armCm: z.number().min(0).max(100).optional(),
-  thighCm: z.number().min(0).max(200).optional()
-}).optional().nullable();
+const measurementsSchema = z
+  .object({
+    waistCm: z.number().min(0).max(300).optional(),
+    chestCm: z.number().min(0).max(300).optional(),
+    hipCm: z.number().min(0).max(300).optional(),
+    armCm: z.number().min(0).max(100).optional(),
+    thighCm: z.number().min(0).max(200).optional()
+  })
+  .optional()
+  .nullable();
 
 const checkInInputSchema = z.object({
   weightKg: z.number().min(20).max(500).optional().nullable(),
   measurements: measurementsSchema,
   energy: z.number().int().min(1).max(5).optional().nullable(),
   pain: z.number().int().min(0).max(10).optional().nullable(),
-  injuryStatus: z.array(
-    z.object({
-      injuryId: z.string().uuid(),
-      severity: z.number().int().min(0).max(10).optional().nullable(),
-      status: z.enum(['active', 'recovering', 'resolved']).optional().nullable()
-    })
-  ).optional().nullable(),
+  injuryStatus: z
+    .array(
+      z.object({
+        injuryId: z.string().uuid(),
+        severity: z.number().int().min(0).max(10).optional().nullable(),
+        status: z.enum(['active', 'recovering', 'resolved']).optional().nullable()
+      })
+    )
+    .optional()
+    .nullable(),
   note: z.string().max(1000).optional().nullable()
 });
 
@@ -107,7 +113,7 @@ function formatCheckInRow(row, dek, photos = []) {
     pain: row.pain_0_10 ?? null,
     injuryStatus: injuryStatus || [],
     note: note || null,
-    photos: photos.map(p => ({
+    photos: photos.map((p) => ({
       id: p.id,
       weekStart: weekStartStr,
       angle: p.angle,
@@ -121,61 +127,66 @@ function formatCheckInRow(row, dek, photos = []) {
  * GET /checkins or /
  * List user check-ins, paginated with cursor.
  */
-router.get(['/', '/checkins'], requireAuth, requireConsent('health_data'), async (req, res, next) => {
-  try {
-    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 100);
-    const before = req.query.before;
+router.get(
+  ['/', '/checkins'],
+  requireAuth,
+  requireConsent('health_data'),
+  async (req, res, next) => {
+    try {
+      const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 100);
+      const before = req.query.before;
 
-    const { dek } = await getOrInitUserKey(req.user.id);
+      const { dek } = await getOrInitUserKey(req.user.id);
 
-    let queryText = `
+      let queryText = `
       SELECT id, week_start::text AS week_start, weight_kg_enc, measurements_enc, energy, pain_0_10, injury_status_enc, note_enc, created_at
       FROM check_ins
       WHERE user_id = $1
     `;
-    const params = [req.user.id];
+      const params = [req.user.id];
 
-    if (before) {
-      params.push(before);
-      queryText += ` AND week_start < $${params.length}`;
-    }
+      if (before) {
+        params.push(before);
+        queryText += ` AND week_start < $${params.length}`;
+      }
 
-    params.push(limit + 1);
-    queryText += ` ORDER BY week_start DESC LIMIT $${params.length}`;
+      params.push(limit + 1);
+      queryText += ` ORDER BY week_start DESC LIMIT $${params.length}`;
 
-    const { rows } = await pool.query(queryText, params);
-    const hasMore = rows.length > limit;
-    const itemsRows = hasMore ? rows.slice(0, limit) : rows;
+      const { rows } = await pool.query(queryText, params);
+      const hasMore = rows.length > limit;
+      const itemsRows = hasMore ? rows.slice(0, limit) : rows;
 
-    // Load photo references for these check-ins
-    const checkInIds = itemsRows.map(r => r.id);
-    const photosByCheckIn = new Map();
-    if (checkInIds.length > 0) {
-      const { rows: photoRows } = await pool.query(
-        `SELECT id, check_in_id, angle, created_at
+      // Load photo references for these check-ins
+      const checkInIds = itemsRows.map((r) => r.id);
+      const photosByCheckIn = new Map();
+      if (checkInIds.length > 0) {
+        const { rows: photoRows } = await pool.query(
+          `SELECT id, check_in_id, angle, created_at
          FROM progress_photos
          WHERE user_id = $1 AND check_in_id = ANY($2::uuid[])`,
-        [req.user.id, checkInIds]
-      );
-      for (const p of photoRows) {
-        if (!photosByCheckIn.has(p.check_in_id)) {
-          photosByCheckIn.set(p.check_in_id, []);
+          [req.user.id, checkInIds]
+        );
+        for (const p of photoRows) {
+          if (!photosByCheckIn.has(p.check_in_id)) {
+            photosByCheckIn.set(p.check_in_id, []);
+          }
+          photosByCheckIn.get(p.check_in_id).push(p);
         }
-        photosByCheckIn.get(p.check_in_id).push(p);
       }
+
+      const items = itemsRows.map((r) => formatCheckInRow(r, dek, photosByCheckIn.get(r.id) || []));
+      const nextCursor = hasMore && items.length > 0 ? items[items.length - 1].weekStart : null;
+
+      return res.status(200).json({
+        items,
+        nextCursor
+      });
+    } catch (err) {
+      next(err);
     }
-
-    const items = itemsRows.map(r => formatCheckInRow(r, dek, photosByCheckIn.get(r.id) || []));
-    const nextCursor = hasMore && items.length > 0 ? items[items.length - 1].weekStart : null;
-
-    return res.status(200).json({
-      items,
-      nextCursor
-    });
-  } catch (err) {
-    next(err);
   }
-});
+);
 
 /**
  * PUT /readiness
@@ -221,88 +232,95 @@ router.put('/readiness', requireAuth, requireConsent('health_data'), async (req,
  * Objective progress trends ("Is it working?").
  * MUST be defined before /:weekStart.
  */
-router.get('/progress/summary', requireAuth, requireConsent('health_data'), async (req, res, next) => {
-  try {
-    const weeks = Math.min(Math.max(parseInt(req.query.weeks, 10) || 8, 2), 52);
-    const { dek } = await getOrInitUserKey(req.user.id);
+router.get(
+  '/progress/summary',
+  requireAuth,
+  requireConsent('health_data'),
+  async (req, res, next) => {
+    try {
+      const weeks = Math.min(Math.max(parseInt(req.query.weeks, 10) || 8, 2), 52);
+      const { dek } = await getOrInitUserKey(req.user.id);
 
-    // Fetch check-ins
-    const { rows: checkInRows } = await pool.query(
-      `SELECT id, week_start::text AS week_start, weight_kg_enc, measurements_enc, energy, pain_0_10, note_enc, created_at
+      // Fetch check-ins
+      const { rows: checkInRows } = await pool.query(
+        `SELECT id, week_start::text AS week_start, weight_kg_enc, measurements_enc, energy, pain_0_10, note_enc, created_at
        FROM check_ins
        WHERE user_id = $1
        ORDER BY week_start ASC`,
-      [req.user.id]
-    );
+        [req.user.id]
+      );
 
-    const checkIns = checkInRows.map(r => formatCheckInRow(r, dek));
+      const checkIns = checkInRows.map((r) => formatCheckInRow(r, dek));
 
-    // Fetch completed sessions
-    const { rows: sessionRows } = await pool.query(
-      `SELECT id, started_at, finished_at, status
+      // Fetch completed sessions
+      const { rows: sessionRows } = await pool.query(
+        `SELECT id, started_at, finished_at, status
        FROM workout_sessions
        WHERE user_id = $1 AND status = 'finished'
        ORDER BY started_at ASC`,
-      [req.user.id]
-    );
+        [req.user.id]
+      );
 
-    // Check user mindset_mode
-    const { rows: userRows } = await pool.query(
-      `SELECT mindset_mode FROM users WHERE id = $1`,
-      [req.user.id]
-    );
-    const mindsetMode = userRows.length > 0 ? Boolean(userRows[0].mindset_mode) : false;
+      // Check user mindset_mode
+      const { rows: userRows } = await pool.query(`SELECT mindset_mode FROM users WHERE id = $1`, [
+        req.user.id
+      ]);
+      const mindsetMode = userRows.length > 0 ? Boolean(userRows[0].mindset_mode) : false;
 
-    const summary = computeProgressSummary({
-      checkIns,
-      sessions: sessionRows,
-      mindsetMode,
-      weeks
-    });
+      const summary = computeProgressSummary({
+        checkIns,
+        sessions: sessionRows,
+        mindsetMode,
+        weeks
+      });
 
-    return res.status(200).json(summary);
-  } catch (err) {
-    next(err);
+      return res.status(200).json(summary);
+    } catch (err) {
+      next(err);
+    }
   }
-});
+);
 
 /**
  * PUT /checkins/:weekStart or /:weekStart
  * Create or update the check-in for a given week.
  */
-router.put(['/:weekStart', '/checkins/:weekStart'], requireAuth, requireConsent('health_data'), async (req, res, next) => {
-  try {
-    const { weekStart } = req.params;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) {
-      return res.status(400).json({
-        code: 'VALIDATION_FAILED',
-        message: 'weekStart must be formatted as YYYY-MM-DD'
-      });
-    }
+router.put(
+  ['/:weekStart', '/checkins/:weekStart'],
+  requireAuth,
+  requireConsent('health_data'),
+  async (req, res, next) => {
+    try {
+      const { weekStart } = req.params;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) {
+        return res.status(400).json({
+          code: 'VALIDATION_FAILED',
+          message: 'weekStart must be formatted as YYYY-MM-DD'
+        });
+      }
 
-    const body = checkInInputSchema.parse(req.body);
-    const { keyId, dek } = await getOrInitUserKey(req.user.id);
+      const body = checkInInputSchema.parse(req.body);
+      const { keyId, dek } = await getOrInitUserKey(req.user.id);
 
-    // Envelope encrypt sensitive metrics with keyId and dek
-    const weightEnc = body.weightKg !== undefined && body.weightKg !== null
-      ? encryptEnvelope(JSON.stringify(body.weightKg), dek, keyId)
-      : null;
+      // Envelope encrypt sensitive metrics with keyId and dek
+      const weightEnc =
+        body.weightKg !== undefined && body.weightKg !== null
+          ? encryptEnvelope(JSON.stringify(body.weightKg), dek, keyId)
+          : null;
 
-    const measurementsEnc = body.measurements
-      ? encryptEnvelope(JSON.stringify(body.measurements), dek, keyId)
-      : null;
+      const measurementsEnc = body.measurements
+        ? encryptEnvelope(JSON.stringify(body.measurements), dek, keyId)
+        : null;
 
-    const injuryStatusEnc = body.injuryStatus
-      ? encryptEnvelope(JSON.stringify(body.injuryStatus), dek, keyId)
-      : null;
+      const injuryStatusEnc = body.injuryStatus
+        ? encryptEnvelope(JSON.stringify(body.injuryStatus), dek, keyId)
+        : null;
 
-    const noteEnc = body.note
-      ? encryptEnvelope(body.note, dek, keyId)
-      : null;
+      const noteEnc = body.note ? encryptEnvelope(body.note, dek, keyId) : null;
 
-    // Upsert check_in
-    const { rows } = await pool.query(
-      `INSERT INTO check_ins (user_id, week_start, weight_kg_enc, measurements_enc, energy, pain_0_10, injury_status_enc, note_enc)
+      // Upsert check_in
+      const { rows } = await pool.query(
+        `INSERT INTO check_ins (user_id, week_start, weight_kg_enc, measurements_enc, energy, pain_0_10, injury_status_enc, note_enc)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        ON CONFLICT (user_id, week_start)
        DO UPDATE SET
@@ -313,68 +331,83 @@ router.put(['/:weekStart', '/checkins/:weekStart'], requireAuth, requireConsent(
          injury_status_enc = COALESCE(EXCLUDED.injury_status_enc, check_ins.injury_status_enc),
          note_enc = COALESCE(EXCLUDED.note_enc, check_ins.note_enc)
        RETURNING id, week_start::text AS week_start, weight_kg_enc, measurements_enc, energy, pain_0_10, injury_status_enc, note_enc, created_at`,
-      [req.user.id, weekStart, weightEnc, measurementsEnc, body.energy ?? null, body.pain ?? null, injuryStatusEnc, noteEnc]
-    );
+        [
+          req.user.id,
+          weekStart,
+          weightEnc,
+          measurementsEnc,
+          body.energy ?? null,
+          body.pain ?? null,
+          injuryStatusEnc,
+          noteEnc
+        ]
+      );
 
-    const checkInRow = rows[0];
+      const checkInRow = rows[0];
 
-    // Fetch any photos for this week
-    const { rows: photoRows } = await pool.query(
-      `SELECT id, check_in_id, angle, created_at
+      // Fetch any photos for this week
+      const { rows: photoRows } = await pool.query(
+        `SELECT id, check_in_id, angle, created_at
        FROM progress_photos
        WHERE user_id = $1 AND week_start = $2`,
-      [req.user.id, weekStart]
-    );
+        [req.user.id, weekStart]
+      );
 
-    const formatted = formatCheckInRow(checkInRow, dek, photoRows);
-    return res.status(200).json(formatted);
-  } catch (err) {
-    if (err instanceof z.ZodError) {
-      return res.status(400).json({
-        code: 'VALIDATION_FAILED',
-        message: 'Invalid check-in parameters',
-        errors: err.errors
-      });
+      const formatted = formatCheckInRow(checkInRow, dek, photoRows);
+      return res.status(200).json(formatted);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          code: 'VALIDATION_FAILED',
+          message: 'Invalid check-in parameters',
+          errors: err.errors
+        });
+      }
+      next(err);
     }
-    next(err);
   }
-});
+);
 
 /**
  * GET /checkins/:weekStart or /:weekStart
  * Retrieve check-in for a specific week.
  */
-router.get(['/:weekStart', '/checkins/:weekStart'], requireAuth, requireConsent('health_data'), async (req, res, next) => {
-  try {
-    const { weekStart } = req.params;
-    const { dek } = await getOrInitUserKey(req.user.id);
+router.get(
+  ['/:weekStart', '/checkins/:weekStart'],
+  requireAuth,
+  requireConsent('health_data'),
+  async (req, res, next) => {
+    try {
+      const { weekStart } = req.params;
+      const { dek } = await getOrInitUserKey(req.user.id);
 
-    const { rows } = await pool.query(
-      `SELECT id, week_start::text AS week_start, weight_kg_enc, measurements_enc, energy, pain_0_10, injury_status_enc, note_enc, created_at
+      const { rows } = await pool.query(
+        `SELECT id, week_start::text AS week_start, weight_kg_enc, measurements_enc, energy, pain_0_10, injury_status_enc, note_enc, created_at
        FROM check_ins
        WHERE user_id = $1 AND week_start = $2`,
-      [req.user.id, weekStart]
-    );
+        [req.user.id, weekStart]
+      );
 
-    if (rows.length === 0) {
-      return res.status(404).json({
-        code: 'NOT_FOUND',
-        message: `Check-in for week ${weekStart} not found`
-      });
-    }
+      if (rows.length === 0) {
+        return res.status(404).json({
+          code: 'NOT_FOUND',
+          message: `Check-in for week ${weekStart} not found`
+        });
+      }
 
-    const { rows: photoRows } = await pool.query(
-      `SELECT id, check_in_id, angle, created_at
+      const { rows: photoRows } = await pool.query(
+        `SELECT id, check_in_id, angle, created_at
        FROM progress_photos
        WHERE user_id = $1 AND week_start = $2`,
-      [req.user.id, weekStart]
-    );
+        [req.user.id, weekStart]
+      );
 
-    const formatted = formatCheckInRow(rows[0], dek, photoRows);
-    return res.status(200).json(formatted);
-  } catch (err) {
-    next(err);
+      const formatted = formatCheckInRow(rows[0], dek, photoRows);
+      return res.status(200).json(formatted);
+    } catch (err) {
+      next(err);
+    }
   }
-});
+);
 
 export default router;

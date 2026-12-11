@@ -8,7 +8,7 @@ const router = express.Router();
 const programPatchSchema = z.object({
   paused: z.boolean().optional(),
   currentWeek: z.number().int().min(1).max(52).optional(),
-  personalDefinition: z.record(z.any()).optional(),
+  personalDefinition: z.record(z.any()).optional()
 });
 
 // All program endpoints require authentication
@@ -51,9 +51,9 @@ router.get('/active', async (req, res, next) => {
           name: row.name,
           weeks: row.weeks,
           equipment: row.equipment,
-          level: row.level,
-        },
-      },
+          level: row.level
+        }
+      }
     });
   } catch (err) {
     next(err);
@@ -154,19 +154,19 @@ router.get('/', async (req, res, next) => {
 
     const { rows } = await pool.query(query, params);
     const hasNext = rows.length > limit;
-    const items = (hasNext ? rows.slice(0, limit) : rows).map(r => ({
+    const items = (hasNext ? rows.slice(0, limit) : rows).map((r) => ({
       id: r.id,
       slug: r.slug,
       name: r.name,
       weeks: r.weeks,
       equipment: r.equipment,
       level: r.level,
-      description: r.description || null,
+      description: r.description || null
     }));
 
     return res.status(200).json({
       items,
-      nextCursor: hasNext ? Buffer.from(items[items.length - 1].id).toString('base64') : null,
+      nextCursor: hasNext ? Buffer.from(items[items.length - 1].id).toString('base64') : null
     });
   } catch (err) {
     next(err);
@@ -206,7 +206,7 @@ router.get('/:id', async (req, res, next) => {
       equipment: prog.equipment,
       level: prog.level,
       description: def.description || null,
-      schedule: def.schedule || [],
+      schedule: def.schedule || []
     });
   } catch (err) {
     next(err);

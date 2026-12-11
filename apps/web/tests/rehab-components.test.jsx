@@ -27,11 +27,11 @@ describe('Rehab UI Components (REHAB-01, REHAB-02, REHAB-08)', () => {
         graduationCriteria: [
           { type: 'pain_max', value: 2, label: 'Pain <= 2/10' },
           { type: 'sessions_completed', value: 5, label: '5 sessions logged' },
-          { type: 'rom_self_report', label: 'Pain-free range of motion' },
-        ],
+          { type: 'rom_self_report', label: 'Pain-free range of motion' }
+        ]
       },
       startedOn: '2026-09-01',
-      phaseStartedOn: '2026-09-01',
+      phaseStartedOn: '2026-09-01'
     };
 
     const mockProtocol = {
@@ -39,14 +39,14 @@ describe('Rehab UI Components (REHAB-01, REHAB-02, REHAB-08)', () => {
       reviewer: {
         name: 'Dr. Vikram Joshi',
         credential: 'MPT, Orthopedics',
-        registrationNumber: 'PT-MH-2018-0442',
-      },
+        registrationNumber: 'PT-MH-2018-0442'
+      }
     };
 
     const mockCriteriaProgress = [
       { label: 'Pain <= 2/10', met: true },
       { label: '5 sessions logged', met: false },
-      { label: 'Pain-free range of motion', met: false },
+      { label: 'Pain-free range of motion', met: false }
     ];
 
     it('renders protocol title, phase badge, stop threshold, and goals', () => {
@@ -116,7 +116,7 @@ describe('Rehab UI Components (REHAB-01, REHAB-02, REHAB-08)', () => {
       expect(handleAdvance).toHaveBeenCalledTimes(1);
       expect(handleAdvance).toHaveBeenCalledWith(
         expect.objectContaining({
-          userConfirms: true,
+          userConfirms: true
         })
       );
     });
@@ -133,15 +133,15 @@ describe('Rehab UI Components (REHAB-01, REHAB-02, REHAB-08)', () => {
           exercise: { id: 'ex-1', name: 'McGill Curl-up' },
           dose: { sets: 3, reps: 5, hold_s: 10, rest_s: 30 },
           cues: ['Keep neck neutral, do not flex cervical spine'],
-          kind: 'rehab',
+          kind: 'rehab'
         },
         {
           exercise: { id: 'ex-2', name: 'Bird-Dog Hold' },
           dose: { sets: 2, reps: 8, hold_s: 5, rest_s: 20 },
           cues: ['Brace core gently without holding breath'],
-          kind: 'rehab',
-        },
-      ],
+          kind: 'rehab'
+        }
+      ]
     };
 
     it('renders null when isOpen is false', () => {
@@ -162,7 +162,7 @@ describe('Rehab UI Components (REHAB-01, REHAB-02, REHAB-08)', () => {
         id: 'log-1',
         stepBack: false,
         message: null,
-        criteriaProgress: [{ label: 'Pain <= 2/10', met: true }],
+        criteriaProgress: [{ label: 'Pain <= 2/10', met: true }]
       });
       const handleClose = vi.fn();
 
@@ -189,8 +189,8 @@ describe('Rehab UI Components (REHAB-01, REHAB-02, REHAB-08)', () => {
           painAfter: 2,
           completedItems: expect.arrayContaining([
             expect.objectContaining({ exerciseId: 'ex-1', done: true }),
-            expect.objectContaining({ exerciseId: 'ex-2', done: true }),
-          ]),
+            expect.objectContaining({ exerciseId: 'ex-2', done: true })
+          ])
         })
       );
     });
@@ -200,7 +200,7 @@ describe('Rehab UI Components (REHAB-01, REHAB-02, REHAB-08)', () => {
         id: 'log-2',
         stepBack: true,
         message: 'Pain exceeded threshold in consecutive sessions.',
-        criteriaProgress: [],
+        criteriaProgress: []
       });
 
       render(

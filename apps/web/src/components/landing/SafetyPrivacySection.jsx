@@ -24,7 +24,8 @@ export default function SafetyPrivacySection({ onStartApp }) {
               Clinical content has a name on it
             </h3>
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Every rule and protocol shows its reviewer, credential, source and date. No sign-off, no publish.
+              Every rule and protocol shows its reviewer, credential, source and date. No sign-off,
+              no publish.
             </p>
           </div>
         </div>
@@ -35,11 +36,10 @@ export default function SafetyPrivacySection({ onStartApp }) {
             <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-stone-400 mb-2">
               Private photos
             </div>
-            <h3 className="text-lg font-extrabold text-stone-900 mb-2">
-              Yours alone
-            </h3>
+            <h3 className="text-lg font-extrabold text-stone-900 mb-2">Yours alone</h3>
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Opt-in, encrypted, never shared by link, never analysed or scanned, and gone the moment you delete them.
+              Opt-in, encrypted, never shared by link, never analysed or scanned, and gone the
+              moment you delete them.
             </p>
           </div>
         </div>
@@ -54,7 +54,8 @@ export default function SafetyPrivacySection({ onStartApp }) {
               Export or erase in one tap
             </h3>
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Download everything, or delete your account and every photo with it. You control what the app sees.
+              Download everything, or delete your account and every photo with it. You control what
+              the app sees.
             </p>
           </div>
         </div>
@@ -69,7 +70,8 @@ export default function SafetyPrivacySection({ onStartApp }) {
               Never guesses with injuries
             </h3>
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Every workout is checked against strict clinical skip rules and human-reviewed physio protocols first.
+              Every workout is checked against strict clinical skip rules and human-reviewed physio
+              protocols first.
             </p>
           </div>
         </div>
@@ -79,7 +81,9 @@ export default function SafetyPrivacySection({ onStartApp }) {
       <div className="bg-amber-50 border border-amber-300/80 rounded-2xl p-4 sm:p-5 flex items-start space-x-3 text-amber-950 text-xs sm:text-sm leading-relaxed">
         <span className="text-lg text-amber-700 font-bold shrink-0">⚠</span>
         <div>
-          <span className="font-bold">Red flags stop everything.</span> Sudden severe pain, numbness, chest pain, or a recent trauma pauses plan generation and shows reviewed guidance on getting care. You acknowledge it before continuing.
+          <span className="font-bold">Red flags stop everything.</span> Sudden severe pain,
+          numbness, chest pain, or a recent trauma pauses plan generation and shows reviewed
+          guidance on getting care. You acknowledge it before continuing.
         </div>
       </div>
 
@@ -90,7 +94,8 @@ export default function SafetyPrivacySection({ onStartApp }) {
             Free. Private. Built around you.
           </h2>
           <p className="text-white/90 text-sm sm:text-base font-medium leading-relaxed">
-            No cards, no ads, no nutrition tracking. Just a smarter way to keep training when something hurts.
+            No cards, no ads, no nutrition tracking. Just a smarter way to keep training when
+            something hurts.
           </p>
         </div>
 

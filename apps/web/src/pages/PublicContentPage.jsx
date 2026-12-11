@@ -25,7 +25,8 @@ export default function PublicContentPage({ pageType }) {
                 Features Built Around Injuries
               </h1>
               <p className="text-stone-600 text-base sm:text-lg mt-2">
-                Fitness Hub is engineered from the ground up to prevent pain and support clinical recovery.
+                Fitness Hub is engineered from the ground up to prevent pain and support clinical
+                recovery.
               </p>
             </div>
 
@@ -34,7 +35,9 @@ export default function PublicContentPage({ pageType }) {
                 <span className="badge-block">Safety Rules Engine</span>
                 <h3 className="text-xl font-bold text-stone-900">Deterministic Rule Evaluation</h3>
                 <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                  Every exercise in the library is tagged with body regions and mechanical stress vectors. When you log an injury, risky movements are automatically classified into BLOCK, MODIFY, WARN, ALLOW, or REVIEW_REQUIRED.
+                  Every exercise in the library is tagged with body regions and mechanical stress
+                  vectors. When you log an injury, risky movements are automatically classified into
+                  BLOCK, MODIFY, WARN, ALLOW, or REVIEW_REQUIRED.
                 </p>
               </div>
 
@@ -42,7 +45,8 @@ export default function PublicContentPage({ pageType }) {
                 <span className="badge-modify">Phased Physio Rehab</span>
                 <h3 className="text-xl font-bold text-stone-900">4-Phase State Machine</h3>
                 <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                  Calm → Rebuild → Load → Return. You never advance automatically. Advance only when all clinical criteria are met and you explicitly confirm.
+                  Calm → Rebuild → Load → Return. You never advance automatically. Advance only when
+                  all clinical criteria are met and you explicitly confirm.
                 </p>
               </div>
 
@@ -50,15 +54,20 @@ export default function PublicContentPage({ pageType }) {
                 <span className="badge-warn">Transparent Rules</span>
                 <h3 className="text-xl font-bold text-stone-900">Deterministic Explainability</h3>
                 <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                  Operates strictly within published, reviewed rules. Shows regressions and progressions with transparent explainability chips showing exact rule reasons cited.
+                  Operates strictly within published, reviewed rules. Shows regressions and
+                  progressions with transparent explainability chips showing exact rule reasons
+                  cited.
                 </p>
               </div>
 
               <div className="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-3">
                 <span className="badge-allow">Private Progress</span>
-                <h3 className="text-xl font-bold text-stone-900">Weekly Check-Ins & Mindset Mode</h3>
+                <h3 className="text-xl font-bold text-stone-900">
+                  Weekly Check-Ins & Mindset Mode
+                </h3>
                 <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                  Optional weight and private photos. Mindset mode hides raw numbers to support a healthy psychological relationship with fitness.
+                  Optional weight and private photos. Mindset mode hides raw numbers to support a
+                  healthy psychological relationship with fitness.
                 </p>
               </div>
             </div>
@@ -75,7 +84,8 @@ export default function PublicContentPage({ pageType }) {
                 Safety & Clinical Boundaries
               </h1>
               <p className="text-stone-600 text-base sm:text-lg mt-2">
-                We believe software should never play doctor. Here are our non-negotiable safety rules.
+                We believe software should never play doctor. Here are our non-negotiable safety
+                rules.
               </p>
             </div>
 
@@ -85,19 +95,36 @@ export default function PublicContentPage({ pageType }) {
                 <span>Red Flag Symptom Escalation</span>
               </h3>
               <p className="text-xs sm:text-sm leading-relaxed">
-                Sudden severe sharp pain, numbness, tingling in extremities, chest tightness, or recent acute trauma immediately pauses all plan generation and displays urgent clinical guidance. You must acknowledge the medical notice before continuing.
+                Sudden severe sharp pain, numbness, tingling in extremities, chest tightness, or
+                recent acute trauma immediately pauses all plan generation and displays urgent
+                clinical guidance. You must acknowledge the medical notice before continuing.
               </p>
             </div>
 
             <div className="space-y-4 text-xs sm:text-sm text-stone-700 leading-relaxed bg-white border border-stone-200 rounded-2xl p-6">
-              <h3 className="font-bold text-base text-stone-900">1. Zero Software Clinical Invention</h3>
-              <p>Every injury rule, rehab dose, and phase graduation criteria is written and signed off by a licensed physiotherapist with their registration credential and review date displayed.</p>
+              <h3 className="font-bold text-base text-stone-900">
+                1. Zero Software Clinical Invention
+              </h3>
+              <p>
+                Every injury rule, rehab dose, and phase graduation criteria is written and signed
+                off by a licensed physiotherapist with their registration credential and review date
+                displayed.
+              </p>
 
               <h3 className="font-bold text-base text-stone-900">2. Conservative by Default</h3>
-              <p>When in doubt, the skip engine always chooses the safer, more conservative option. Unknown injury severity is treated as high severity.</p>
+              <p>
+                When in doubt, the skip engine always chooses the safer, more conservative option.
+                Unknown injury severity is treated as high severity.
+              </p>
 
-              <h3 className="font-bold text-base text-stone-900">3. Clinician Protocols Overrule App</h3>
-              <p>If your doctor or physiotherapist provides a specific post-surgical protocol, you can enter it verbatim into Clinician Mode, and it completely overrides standard app suggestions.</p>
+              <h3 className="font-bold text-base text-stone-900">
+                3. Clinician Protocols Overrule App
+              </h3>
+              <p>
+                If your doctor or physiotherapist provides a specific post-surgical protocol, you
+                can enter it verbatim into Clinician Mode, and it completely overrides standard app
+                suggestions.
+              </p>
             </div>
           </div>
         )}
@@ -112,7 +139,8 @@ export default function PublicContentPage({ pageType }) {
                 Privacy & Data Ownership
               </h1>
               <p className="text-stone-600 text-base sm:text-lg mt-2">
-                Your data belongs to you. Zero advertising, zero third-party trackers, zero data brokering.
+                Your data belongs to you. Zero advertising, zero third-party trackers, zero data
+                brokering.
               </p>
             </div>
 
@@ -120,28 +148,33 @@ export default function PublicContentPage({ pageType }) {
               <div className="bg-white border border-stone-200 rounded-2xl p-6 space-y-2">
                 <h3 className="font-bold text-stone-900 text-base">AES-256 Envelope Encryption</h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  All sensitive injury notes, pain events, and dates of birth are encrypted with user-isolated data encryption keys wrapped in KMS master keys.
+                  All sensitive injury notes, pain events, and dates of birth are encrypted with
+                  user-isolated data encryption keys wrapped in KMS master keys.
                 </p>
               </div>
 
               <div className="bg-white border border-stone-200 rounded-2xl p-6 space-y-2">
                 <h3 className="font-bold text-stone-900 text-base">Private Photo Storage</h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  Progress photos are stored in private S3 buckets. EXIF and GPS location metadata are stripped automatically. URLs expire in 10 minutes. Photos are never used for training or analysis in this release.
+                  Progress photos are stored in private S3 buckets. EXIF and GPS location metadata
+                  are stripped automatically. URLs expire in 10 minutes. Photos are never used for
+                  training or analysis in this release.
                 </p>
               </div>
 
               <div className="bg-white border border-stone-200 rounded-2xl p-6 space-y-2">
                 <h3 className="font-bold text-stone-900 text-base">Self-Service Export</h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  Download your entire profile, workout sets, and injury history as JSON and CSV in under 2 minutes of effort.
+                  Download your entire profile, workout sets, and injury history as JSON and CSV in
+                  under 2 minutes of effort.
                 </p>
               </div>
 
               <div className="bg-white border border-stone-200 rounded-2xl p-6 space-y-2">
                 <h3 className="font-bold text-stone-900 text-base">Crypto-Shredding Purge</h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  Account deletion enters a 7-day grace window, followed by hard cryptographic shredding of your encryption keys and all backups within 30 days.
+                  Account deletion enters a 7-day grace window, followed by hard cryptographic
+                  shredding of your encryption keys and all backups within 30 days.
                 </p>
               </div>
             </div>
@@ -153,13 +186,20 @@ export default function PublicContentPage({ pageType }) {
             <h1 className="text-3xl font-extrabold text-stone-900">Health Disclaimers & Terms</h1>
             <div className="space-y-4 text-xs sm:text-sm text-stone-700 leading-relaxed">
               <p>
-                <strong>MANDATORY NON-MEDICAL DISCLAIMER:</strong> Fitness Hub provides general fitness information, educational movement cues, and functional tracking tools. Fitness Hub is <strong>not</strong> a medical organization and does not provide medical advice, clinical diagnosis, or medical treatment.
+                <strong>MANDATORY NON-MEDICAL DISCLAIMER:</strong> Fitness Hub provides general
+                fitness information, educational movement cues, and functional tracking tools.
+                Fitness Hub is <strong>not</strong> a medical organization and does not provide
+                medical advice, clinical diagnosis, or medical treatment.
               </p>
               <p>
-                Always consult your licensed physician or physical therapist before beginning any new exercise routine, especially when recovering from acute joint injuries or surgical procedures.
+                Always consult your licensed physician or physical therapist before beginning any
+                new exercise routine, especially when recovering from acute joint injuries or
+                surgical procedures.
               </p>
               <p>
-                If you experience sharp pain, chest pressure, dizziness, or radiating numbness at any point during a workout, immediately cease exercise and seek emergency medical care.
+                If you experience sharp pain, chest pressure, dizziness, or radiating numbness at
+                any point during a workout, immediately cease exercise and seek emergency medical
+                care.
               </p>
             </div>
           </div>

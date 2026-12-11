@@ -37,7 +37,7 @@ export async function runContentExpiryCheck(client = pool) {
       {
         retiredProtocolsCount: retiredProtocols.length,
         retiredRulesCount: retiredRules.length,
-        protocols: retiredProtocols.map(p => ({ slug: p.slug, reviewedOn: p.reviewed_on })),
+        protocols: retiredProtocols.map((p) => ({ slug: p.slug, reviewedOn: p.reviewed_on }))
       },
       'Retired clinical content exceeding 24-month review threshold'
     );
@@ -48,7 +48,7 @@ export async function runContentExpiryCheck(client = pool) {
   return {
     retiredProtocols,
     retiredRules,
-    totalRetired,
+    totalRetired
   };
 }
 

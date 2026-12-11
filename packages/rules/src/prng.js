@@ -31,6 +31,6 @@ export function createPrng(seed = 42) {
   return {
     next,
     shuffle,
-    pick,
+    pick
   };
 }

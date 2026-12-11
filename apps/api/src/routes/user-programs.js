@@ -8,7 +8,7 @@ const router = express.Router();
 const patchSchema = z.object({
   paused: z.boolean().optional(),
   currentWeek: z.number().int().min(1).max(52).optional(),
-  personalDefinition: z.record(z.any()).optional(),
+  personalDefinition: z.record(z.any()).optional()
 });
 
 router.use(requireAuth);

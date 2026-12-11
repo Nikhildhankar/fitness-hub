@@ -94,7 +94,9 @@ export async function handleReauth(req, res, next) {
           secret = decryptEnvelope(user.totp_secret_enc, userKey.dek);
         }
       } catch {
-        return res.status(500).json({ code: 'INTERNAL_ERROR', message: 'TOTP verification failed' });
+        return res
+          .status(500)
+          .json({ code: 'INTERNAL_ERROR', message: 'TOTP verification failed' });
       }
 
       if (!secret || !verifyTotpCode(secret, totpCode)) {

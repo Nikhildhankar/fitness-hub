@@ -230,8 +230,8 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
                   {!isOnline
                     ? `Offline${pendingCount > 0 ? ` · ${pendingCount} pending` : ''}`
                     : isSyncing
-                    ? 'Syncing…'
-                    : `Sync ${pendingCount} pending ↻`}
+                      ? 'Syncing…'
+                      : `Sync ${pendingCount} pending ↻`}
                 </span>
               </button>
             )}
@@ -278,7 +278,10 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
         </header>
 
         {/* Page Content Body */}
-        <main key={currentPath} className="fh-page-enter flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-28 md:pb-12">
+        <main
+          key={currentPath}
+          className="fh-page-enter flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-28 md:pb-12"
+        >
           {children}
         </main>
       </div>

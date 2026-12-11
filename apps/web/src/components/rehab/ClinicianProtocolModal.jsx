@@ -14,7 +14,7 @@ export default function ClinicianProtocolModal({
   onSubmit,
   onSaveProtocol,
   initialClinicianName = '',
-  initialProtocolText = '',
+  initialProtocolText = ''
 }) {
   const [clinicianName, setClinicianName] = useState(initialClinicianName);
   const [protocolText, setProtocolText] = useState(initialProtocolText);
@@ -49,7 +49,7 @@ export default function ClinicianProtocolModal({
           injuryId: injury?.id,
           clinicianName: clinicianName.trim() || undefined,
           protocolText: protocolText.trim(),
-          currentStage: currentStage.trim() || undefined,
+          currentStage: currentStage.trim() || undefined
         });
       }
       onClose();
@@ -70,10 +70,11 @@ export default function ClinicianProtocolModal({
       <div className="fh-modal-in bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-8 max-w-lg w-full shadow-2xl relative max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
-            <span className="badge-allow text-[10px]">
-              Inviolable Protocol
-            </span>
-            <h3 id="clinician-protocol-title" className="text-xl font-extrabold text-stone-900 mt-1.5">
+            <span className="badge-allow text-[10px]">Inviolable Protocol</span>
+            <h3
+              id="clinician-protocol-title"
+              className="text-xl font-extrabold text-stone-900 mt-1.5"
+            >
               Add Clinician-Prescribed Protocol
             </h3>
           </div>
@@ -93,11 +94,13 @@ export default function ClinicianProtocolModal({
             Strict Clinician Protection & Safety Invariants (REHAB-11, S-20)
           </strong>
           <p>
-            This protocol will be stored encrypted at rest using your personal encryption key.
-            The app treats this prescription as <strong>read-only and inviolable</strong> — it will never be modified or overwritten by automated rules.
+            This protocol will be stored encrypted at rest using your personal encryption key. The
+            app treats this prescription as <strong>read-only and inviolable</strong> — it will
+            never be modified or overwritten by automated rules.
           </p>
           <p className="text-[11px] text-emerald-800 font-semibold border-t border-emerald-200/80 pt-1.5">
-            Safety Invariant: A user-entered clinician protocol can never override red-flag emergency screening, pain threshold stops, or an active exercise safety block.
+            Safety Invariant: A user-entered clinician protocol can never override red-flag
+            emergency screening, pain threshold stops, or an active exercise safety block.
           </p>
         </div>
 

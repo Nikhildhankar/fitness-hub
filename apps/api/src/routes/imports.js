@@ -14,14 +14,17 @@ const upload = multer({
 export const previewCache = new Map();
 
 // Periodic cleanup of previews older than 1 hour
-setInterval(() => {
-  const oneHourAgo = Date.now() - 60 * 60 * 1000;
-  for (const [id, entry] of previewCache.entries()) {
-    if (entry.createdAt < oneHourAgo) {
-      previewCache.delete(id);
+setInterval(
+  () => {
+    const oneHourAgo = Date.now() - 60 * 60 * 1000;
+    for (const [id, entry] of previewCache.entries()) {
+      if (entry.createdAt < oneHourAgo) {
+        previewCache.delete(id);
+      }
     }
-  }
-}, 10 * 60 * 1000).unref();
+  },
+  10 * 60 * 1000
+).unref();
 
 /**
  * Parses raw CSV text into array of object rows.
@@ -39,7 +42,10 @@ export function parseCsvText(csvText) {
   // Parse header line
   const rawHeaders = splitCsvLine(lines[0]);
   const headers = rawHeaders.map((h) =>
-    h.toLowerCase().trim().replace(/[\s-]+/g, '_')
+    h
+      .toLowerCase()
+      .trim()
+      .replace(/[\s-]+/g, '_')
   );
 
   const rows = [];
@@ -108,12 +114,7 @@ export function validateWorkoutRows(rows) {
     }
 
     // 2. Exercise name
-    const exerciseName = (
-      data.exercise_name ||
-      data.exercise ||
-      data.name ||
-      ''
-    ).trim();
+    const exerciseName = (data.exercise_name || data.exercise || data.name || '').trim();
     if (!exerciseName) {
       issues.push('Missing exercise name');
     }

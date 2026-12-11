@@ -101,7 +101,7 @@ describe('Workout Sessions & Sets API (WORK-07)', () => {
       const payload = {
         clientId: sessionClientUuid,
         startedAt: new Date().toISOString(),
-        localDate: '2026-10-26',
+        localDate: '2026-10-26'
       };
 
       // Initial call
@@ -132,9 +132,7 @@ describe('Workout Sessions & Sets API (WORK-07)', () => {
     });
 
     it('lists user sessions with cursor pagination', async () => {
-      const res = await request(app)
-        .get('/api/v1/sessions')
-        .set('Cookie', cookieA);
+      const res = await request(app).get('/api/v1/sessions').set('Cookie', cookieA);
 
       expect(res.status).toBe(200);
       expect(res.body.items).toBeInstanceOf(Array);
@@ -156,7 +154,7 @@ describe('Workout Sessions & Sets API (WORK-07)', () => {
         weightKg: 24.0,
         durationSeconds: 45,
         rpe: 8,
-        isWarmup: false,
+        isWarmup: false
       };
 
       const res1 = await request(app)
@@ -206,7 +204,7 @@ describe('Workout Sessions & Sets API (WORK-07)', () => {
         .send({
           reps: 12,
           weightKg: 26.0,
-          rpe: 8.5,
+          rpe: 8.5
         });
 
       expect(patchRes.status).toBe(200);
@@ -238,7 +236,7 @@ describe('Workout Sessions & Sets API (WORK-07)', () => {
       const finishPayload = {
         finishedAt: new Date().toISOString(),
         perceivedEffort: 7,
-        notes: 'Great pump, mild left shoulder tension on last set.',
+        notes: 'Great pump, mild left shoulder tension on last set.'
       };
 
       const finishRes = await request(app)
@@ -276,7 +274,7 @@ describe('Workout Sessions & Sets API (WORK-07)', () => {
           clientId: crypto.randomUUID(),
           exerciseId: benchExercise.id,
           setIndex: 0,
-          reps: 10,
+          reps: 10
         });
       expect(setRes.status).toBe(404);
     });

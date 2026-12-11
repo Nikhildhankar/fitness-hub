@@ -64,13 +64,11 @@ export default function DataExportCard({ onExportRequested }) {
             <span>📦</span> Export Your Data
           </h3>
           <p className="text-xs text-stone-600 mt-1 max-w-xl leading-relaxed">
-            Download a full, private archive of your account data: decrypted profile,
-            all workout sets, pain logs, check-ins, and original progress photos in a ZIP bundle.
+            Download a full, private archive of your account data: decrypted profile, all workout
+            sets, pain logs, check-ins, and original progress photos in a ZIP bundle.
           </p>
         </div>
-        <span className="badge-allow text-[10px]">
-          24h Signed Link
-        </span>
+        <span className="badge-allow text-[10px]">24h Signed Link</span>
       </div>
 
       {error && (
@@ -88,8 +86,8 @@ export default function DataExportCard({ onExportRequested }) {
                   job.status === 'done'
                     ? 'bg-emerald-500'
                     : job.status === 'failed'
-                    ? 'bg-rose-500'
-                    : 'bg-amber-500 animate-pulse'
+                      ? 'bg-rose-500'
+                      : 'bg-amber-500 animate-pulse'
                 }`}
               />
               <span className="text-xs font-bold capitalize text-stone-900">
@@ -140,7 +138,15 @@ export default function DataExportCard({ onExportRequested }) {
             {loading ? (
               <>
                 <svg className="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                    fill="none"
+                  />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                 </svg>
                 <span>Generating Export...</span>

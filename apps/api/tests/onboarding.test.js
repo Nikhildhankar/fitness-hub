@@ -46,9 +46,7 @@ describe('Phase 4: Intake & Onboarding API (PLAT-03, WORK-05, Brief Phase 4)', (
   });
 
   it('GET /api/v1/me/onboarding returns initial step 1 and completed=false', async () => {
-    const res = await request(app)
-      .get('/api/v1/me/onboarding')
-      .set('Cookie', [authCookie]);
+    const res = await request(app).get('/api/v1/me/onboarding').set('Cookie', [authCookie]);
 
     expect(res.status).toBe(200);
     expect(res.body.currentStep).toBe(1);
@@ -65,7 +63,10 @@ describe('Phase 4: Intake & Onboarding API (PLAT-03, WORK-05, Brief Phase 4)', (
 
     expect(res.status).toBe(200);
     expect(res.body.currentStep).toBeGreaterThanOrEqual(2);
-    expect(res.body.stepData['2']).toEqual({ goal: 'hypertrophy', equipment: ['barbell', 'dumbbell'] });
+    expect(res.body.stepData['2']).toEqual({
+      goal: 'hypertrophy',
+      equipment: ['barbell', 'dumbbell']
+    });
   });
 
   it('POST /api/v1/me/onboarding/complete rejects when age is not confirmed', async () => {
@@ -75,7 +76,7 @@ describe('Phase 4: Intake & Onboarding API (PLAT-03, WORK-05, Brief Phase 4)', (
       .set('X-CSRF-Token', csrfToken)
       .send({
         ageConfirmed: false,
-        goal: 'hypertrophy',
+        goal: 'hypertrophy'
       });
 
     expect(res.status).toBe(400);
@@ -93,8 +94,8 @@ describe('Phase 4: Intake & Onboarding API (PLAT-03, WORK-05, Brief Phase 4)', (
           area: 'knee_r',
           severity: 7,
           redFlags: true,
-          redFlagsAcknowledged: false,
-        },
+          redFlagsAcknowledged: false
+        }
       });
 
     expect(res.status).toBe(422);
@@ -119,8 +120,8 @@ describe('Phase 4: Intake & Onboarding API (PLAT-03, WORK-05, Brief Phase 4)', (
           severity: 6,
           side: 'right',
           clinicianConfirmed: true,
-          redFlags: false,
-        },
+          redFlags: false
+        }
       });
 
     expect(res.status).toBe(200);
@@ -140,7 +141,9 @@ describe('Phase 4: Intake & Onboarding API (PLAT-03, WORK-05, Brief Phase 4)', (
       [res.body.plan.id]
     );
 
-    const hasDeepKneeFlexion = planItemsRes.rows.some((row) => row.stress_tag === 'deep_knee_flexion');
+    const hasDeepKneeFlexion = planItemsRes.rows.some(
+      (row) => row.stress_tag === 'deep_knee_flexion'
+    );
     expect(hasDeepKneeFlexion).toBe(false);
 
     // Verify onboarding state in user_onboarding

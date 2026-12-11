@@ -28,35 +28,35 @@ describe('Phase 4: Intake & Onboarding Wizard Frontend Tests', () => {
                 sections: [
                   {
                     section: 'warmup',
-                    items: [{ position: 0, prescription: { sets: 1, durationSeconds: 60 } }],
+                    items: [{ position: 0, prescription: { sets: 1, durationSeconds: 60 } }]
                   },
                   {
                     section: 'main',
-                    items: [{ position: 0, prescription: { sets: 3, reps: '8-10' } }],
-                  },
-                ],
-              },
-            }),
+                    items: [{ position: 0, prescription: { sets: 3, reps: '8-10' } }]
+                  }
+                ]
+              }
+            })
         });
       }
 
       if (url.includes('/api/v1/me/onboarding/')) {
         return Promise.resolve({
           ok: true,
-          json: () => Promise.resolve({ currentStep: 2, stepData: {} }),
+          json: () => Promise.resolve({ currentStep: 2, stepData: {} })
         });
       }
 
       if (url.includes('/api/v1/me/onboarding')) {
         return Promise.resolve({
           ok: true,
-          json: () => Promise.resolve({ currentStep: 1, stepData: {}, completed: false }),
+          json: () => Promise.resolve({ currentStep: 1, stepData: {}, completed: false })
         });
       }
 
       return Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({}),
+        json: () => Promise.resolve({})
       });
     });
   });
@@ -112,7 +112,9 @@ describe('Phase 4: Intake & Onboarding Wizard Frontend Tests', () => {
     expect(submitBtn.hasAttribute('disabled')).toBe(true);
 
     // Acknowledge safety advice
-    const ackCheckbox = screen.getByLabelText(/I understand and will seek professional medical care/i);
+    const ackCheckbox = screen.getByLabelText(
+      /I understand and will seek professional medical care/i
+    );
     fireEvent.click(ackCheckbox);
 
     // Submit button becomes active

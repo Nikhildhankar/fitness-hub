@@ -41,9 +41,7 @@ describe('Check-Ins, Readiness, Mindset Mode & Summary API (PROG-01, PROG-04, WO
   });
 
   it('GET /api/v1/checkins returns 403 when health_data consent is absent', async () => {
-    const res = await request(app)
-      .get('/api/v1/checkins')
-      .set('Cookie', cookie);
+    const res = await request(app).get('/api/v1/checkins').set('Cookie', cookie);
 
     expect(res.status).toBe(403);
     expect(res.body.code).toBe('CONSENT_REQUIRED');
@@ -103,9 +101,7 @@ describe('Check-Ins, Readiness, Mindset Mode & Summary API (PROG-01, PROG-04, WO
   });
 
   it('GET /api/v1/checkins/:weekStart retrieves decrypted check-in', async () => {
-    const res = await request(app)
-      .get('/api/v1/checkins/2026-10-12')
-      .set('Cookie', cookie);
+    const res = await request(app).get('/api/v1/checkins/2026-10-12').set('Cookie', cookie);
 
     expect(res.status).toBe(200);
     expect(res.body.weightKg).toBe(78.5);
@@ -126,9 +122,7 @@ describe('Check-Ins, Readiness, Mindset Mode & Summary API (PROG-01, PROG-04, WO
         note: 'Weight down, high energy.'
       });
 
-    const res = await request(app)
-      .get('/api/v1/checkins?limit=10')
-      .set('Cookie', cookie);
+    const res = await request(app).get('/api/v1/checkins?limit=10').set('Cookie', cookie);
 
     expect(res.status).toBe(200);
     expect(res.body.items.length).toBe(2);
@@ -169,15 +163,13 @@ describe('Check-Ins, Readiness, Mindset Mode & Summary API (PROG-01, PROG-04, WO
   });
 
   it('GET /api/v1/progress/summary returns objective trend statements in standard mode', async () => {
-    const res = await request(app)
-      .get('/api/v1/progress/summary?weeks=8')
-      .set('Cookie', cookie);
+    const res = await request(app).get('/api/v1/progress/summary?weeks=8').set('Cookie', cookie);
 
     expect(res.status).toBe(200);
     expect(res.body.dataSufficient).toBe(true);
     expect(res.body.weightAvg7d.length).toBe(2);
     expect(res.body.measurements.waist.length).toBe(2);
-    expect(res.body.statements.some(s => s.includes('7-day average weight'))).toBe(true);
+    expect(res.body.statements.some((s) => s.includes('7-day average weight'))).toBe(true);
   });
 
   it('PATCH /api/v1/me toggles mindsetMode to true', async () => {
@@ -192,22 +184,18 @@ describe('Check-Ins, Readiness, Mindset Mode & Summary API (PROG-01, PROG-04, WO
     expect(patchRes.status).toBe(200);
     expect(patchRes.body.mindsetMode).toBe(true);
 
-    const getRes = await request(app)
-      .get('/api/v1/me')
-      .set('Cookie', cookie);
+    const getRes = await request(app).get('/api/v1/me').set('Cookie', cookie);
 
     expect(getRes.status).toBe(200);
     expect(getRes.body.mindsetMode).toBe(true);
   });
 
   it('GET /api/v1/progress/summary conceals weight and measurements when mindsetMode is active', async () => {
-    const res = await request(app)
-      .get('/api/v1/progress/summary?weeks=8')
-      .set('Cookie', cookie);
+    const res = await request(app).get('/api/v1/progress/summary?weeks=8').set('Cookie', cookie);
 
     expect(res.status).toBe(200);
     expect(res.body.weightAvg7d).toEqual([]);
     expect(res.body.measurements).toEqual({});
-    expect(res.body.statements.some(s => s.includes('Mindset mode active'))).toBe(true);
+    expect(res.body.statements.some((s) => s.includes('Mindset mode active'))).toBe(true);
   });
 });

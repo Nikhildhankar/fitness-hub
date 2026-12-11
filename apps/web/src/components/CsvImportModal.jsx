@@ -112,8 +112,8 @@ export default function CsvImportModal({ isOpen, onClose, onImportCommitted }) {
               <span className="text-4xl block">🎉</span>
               <h3 className="text-lg font-extrabold text-emerald-950">Import Completed!</h3>
               <p className="text-xs text-stone-700">
-                Successfully imported <strong className="text-stone-950">{preview?.valid}</strong> workout sets into your
-                training history.
+                Successfully imported <strong className="text-stone-950">{preview?.valid}</strong>{' '}
+                workout sets into your training history.
               </p>
               <button
                 type="button"
@@ -146,7 +146,15 @@ export default function CsvImportModal({ isOpen, onClose, onImportCommitted }) {
               {loading && (
                 <div className="flex items-center justify-center py-6 gap-2 text-stone-600 text-xs font-medium">
                   <svg className="animate-spin h-5 w-5 text-[#D95338]" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                      fill="none"
+                    />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                   </svg>
                   <span>Validating CSV rows...</span>
@@ -158,16 +166,26 @@ export default function CsvImportModal({ isOpen, onClose, onImportCommitted }) {
                   {/* Summary badges */}
                   <div className="grid grid-cols-3 gap-3">
                     <div className="bg-[#FAF8F5] p-3.5 rounded-2xl border-2 border-stone-200 text-center">
-                      <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500">Total Rows</p>
+                      <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500">
+                        Total Rows
+                      </p>
                       <p className="text-xl font-extrabold text-stone-900 mt-1">{preview.rows}</p>
                     </div>
                     <div className="bg-emerald-50 p-3.5 rounded-2xl border-2 border-emerald-300 text-center">
-                      <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-800">Valid Sets</p>
-                      <p className="text-xl font-extrabold text-emerald-700 mt-1">{preview.valid}</p>
+                      <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-800">
+                        Valid Sets
+                      </p>
+                      <p className="text-xl font-extrabold text-emerald-700 mt-1">
+                        {preview.valid}
+                      </p>
                     </div>
                     <div className="bg-amber-50 p-3.5 rounded-2xl border-2 border-amber-300 text-center">
-                      <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-800">Errors</p>
-                      <p className="text-xl font-extrabold text-amber-700 mt-1">{preview.errors.length}</p>
+                      <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-800">
+                        Errors
+                      </p>
+                      <p className="text-xl font-extrabold text-amber-700 mt-1">
+                        {preview.errors.length}
+                      </p>
                     </div>
                   </div>
 
@@ -210,9 +228,7 @@ export default function CsvImportModal({ isOpen, onClose, onImportCommitted }) {
               disabled={committing || !preview || preview.valid === 0}
               className="px-6 py-2.5 bg-[#D95338] hover:bg-[#C2432B] disabled:opacity-50 text-white text-xs font-bold rounded-full shadow-md transition"
             >
-              {committing
-                ? 'Importing...'
-                : `Commit Import (${preview ? preview.valid : 0} sets)`}
+              {committing ? 'Importing...' : `Commit Import (${preview ? preview.valid : 0} sets)`}
             </button>
           </div>
         )}

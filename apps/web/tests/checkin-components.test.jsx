@@ -22,7 +22,14 @@ describe('Check-In & Progress UI Components (PROG-01, PROG-04, WORK-10)', () => 
           isOpen={true}
           weekStart="2026-10-12"
           mindsetMode={false}
-          activeInjuries={[{ id: 'e1d2c3b4-0000-0000-0000-000000000001', area: 'lower_back', severity: 4, status: 'active' }]}
+          activeInjuries={[
+            {
+              id: 'e1d2c3b4-0000-0000-0000-000000000001',
+              area: 'lower_back',
+              severity: 4,
+              status: 'active'
+            }
+          ]}
           onSave={handleSave}
           onSkip={vi.fn()}
           onClose={handleClose}
@@ -86,14 +93,11 @@ describe('Check-In & Progress UI Components (PROG-01, PROG-04, WORK-10)', () => 
 
   describe('ReadinessWidget', () => {
     it('renders 3-tap readiness and updates recommendation badge', () => {
-      const handleSave = vi.fn().mockResolvedValue({ recommendation: 'heavier', reason: 'Ready for heavy lifting' });
+      const handleSave = vi
+        .fn()
+        .mockResolvedValue({ recommendation: 'heavier', reason: 'Ready for heavy lifting' });
 
-      render(
-        <ReadinessWidget
-          todayDate="2026-10-26"
-          onSave={handleSave}
-        />
-      );
+      render(<ReadinessWidget todayDate="2026-10-26" onSave={handleSave} />);
 
       expect(screen.getByText('Daily Readiness')).toBeDefined();
 
@@ -113,7 +117,10 @@ describe('Check-In & Progress UI Components (PROG-01, PROG-04, WORK-10)', () => 
   describe('ProgressSummaryCard', () => {
     const mockSummary = {
       dataSufficient: true,
-      weightAvg7d: [{ date: '2026-10-05', kg: 76.5 }, { date: '2026-10-12', kg: 76.1 }],
+      weightAvg7d: [
+        { date: '2026-10-05', kg: 76.5 },
+        { date: '2026-10-12', kg: 76.1 }
+      ],
       measurements: {
         waist: [{ date: '2026-10-12', cm: 82.5 }]
       },
@@ -126,12 +133,7 @@ describe('Check-In & Progress UI Components (PROG-01, PROG-04, WORK-10)', () => 
     };
 
     it('displays weight, consistency, and statements in standard mode', () => {
-      render(
-        <ProgressSummaryCard
-          summary={mockSummary}
-          mindsetMode={false}
-        />
-      );
+      render(<ProgressSummaryCard summary={mockSummary} mindsetMode={false} />);
 
       expect(screen.getByText('Is It Working?')).toBeDefined();
       expect(screen.getByText('76.1 kg')).toBeDefined();

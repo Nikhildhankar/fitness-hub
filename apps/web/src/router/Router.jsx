@@ -31,9 +31,7 @@ export function RouterProvider({ children }) {
   };
 
   return (
-    <RouterContext.Provider value={{ currentPath, navigate }}>
-      {children}
-    </RouterContext.Provider>
+    <RouterContext.Provider value={{ currentPath, navigate }}>{children}</RouterContext.Provider>
   );
 }
 

@@ -51,7 +51,11 @@ export function setupFetchCsrfInterceptor() {
 
   window.fetch = async function (resource, init = {}) {
     const isRequestInstance = typeof Request !== 'undefined' && resource instanceof Request;
-    const method = (init.method || (isRequestInstance ? resource.method : 'GET') || 'GET').toUpperCase();
+    const method = (
+      init.method ||
+      (isRequestInstance ? resource.method : 'GET') ||
+      'GET'
+    ).toUpperCase();
     const isStateChanging = !['GET', 'HEAD', 'OPTIONS'].includes(method);
 
     if (isStateChanging) {
@@ -94,4 +98,3 @@ export function setupFetchCsrfInterceptor() {
     return originalFetch.call(this, resource, init);
   };
 }
-

@@ -13,53 +13,60 @@ const sessionInputSchema = z.object({
   planId: z.string().uuid().nullable().optional(),
   startedAt: z.string().datetime(),
   localDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  planSnapshot: z.record(z.any()).nullable().optional(),
+  planSnapshot: z.record(z.any()).nullable().optional()
 });
 
 const sessionPatchSchema = z.object({
   status: z.enum(['in_progress', 'paused', 'finished', 'abandoned']).optional(),
-  notes: z.string().max(2000).optional(),
+  notes: z.string().max(2000).optional()
 });
 
-const setInputSchema = z.object({
-  clientId: z.string().uuid(),
-  exerciseId: z.string().uuid().nullable().optional(),
-  customExerciseId: z.string().uuid().nullable().optional(),
-  setIndex: z.number().int().min(0).max(100),
-  reps: z.number().int().min(0).max(500).nullable().optional(),
-  weightKg: z.number().min(0).max(1000).nullable().optional(),
-  durationSeconds: z.number().int().min(0).max(86400).nullable().optional(),
-  rpe: z.number().min(1).max(10).nullable().optional(),
-  isWarmup: z.boolean().default(false),
-}).refine(data => {
-  const hasEx = Boolean(data.exerciseId);
-  const hasCustom = Boolean(data.customExerciseId);
-  return hasEx !== hasCustom;
-}, { message: 'Must provide either exerciseId or customExerciseId, but not both' });
+const setInputSchema = z
+  .object({
+    clientId: z.string().uuid(),
+    exerciseId: z.string().uuid().nullable().optional(),
+    customExerciseId: z.string().uuid().nullable().optional(),
+    setIndex: z.number().int().min(0).max(100),
+    reps: z.number().int().min(0).max(500).nullable().optional(),
+    weightKg: z.number().min(0).max(1000).nullable().optional(),
+    durationSeconds: z.number().int().min(0).max(86400).nullable().optional(),
+    rpe: z.number().min(1).max(10).nullable().optional(),
+    isWarmup: z.boolean().default(false)
+  })
+  .refine(
+    (data) => {
+      const hasEx = Boolean(data.exerciseId);
+      const hasCustom = Boolean(data.customExerciseId);
+      return hasEx !== hasCustom;
+    },
+    { message: 'Must provide either exerciseId or customExerciseId, but not both' }
+  );
 
 const setPatchSchema = z.object({
   reps: z.number().int().min(0).max(500).nullable().optional(),
   weightKg: z.number().min(0).max(1000).nullable().optional(),
   durationSeconds: z.number().int().min(0).max(86400).nullable().optional(),
   rpe: z.number().min(1).max(10).nullable().optional(),
-  isWarmup: z.boolean().optional(),
+  isWarmup: z.boolean().optional()
 });
 
 const finishSchema = z.object({
   finishedAt: z.string().datetime().optional(),
   perceivedEffort: z.number().int().min(1).max(10).nullable().optional(),
-  notes: z.string().max(2000).optional(),
+  notes: z.string().max(2000).optional()
 });
 
 const painInputSchema = z.object({
   clientId: z.string().uuid(),
-  kind: z.enum(['pain_button', 'check_in_before', 'check_in_after', 'flare_up']).default('pain_button'),
+  kind: z
+    .enum(['pain_button', 'check_in_before', 'check_in_after', 'flare_up'])
+    .default('pain_button'),
   pain: z.number().int().min(0).max(10),
   region: z.string().optional(),
   sensation: z.array(z.string()).optional().default([]),
   exerciseId: z.string().uuid().nullable().optional(),
   injuryId: z.string().uuid().nullable().optional(),
-  note: z.string().max(500).optional(),
+  note: z.string().max(500).optional()
 });
 
 async function getOrInitUserKey(userId) {
@@ -119,13 +126,14 @@ router.get('/', async (req, res, next) => {
     const hasNext = rows.length > limit;
     const items = hasNext ? rows.slice(0, limit) : rows;
 
-    const nextCursor = hasNext && items.length > 0
-      ? Buffer.from(items[items.length - 1].startedAt.toISOString()).toString('base64')
-      : null;
+    const nextCursor =
+      hasNext && items.length > 0
+        ? Buffer.from(items[items.length - 1].startedAt.toISOString()).toString('base64')
+        : null;
 
     return res.status(200).json({
       items,
-      nextCursor,
+      nextCursor
     });
   } catch (err) {
     next(err);
@@ -153,7 +161,11 @@ router.post('/', async (req, res, next) => {
 
     const parsed = sessionInputSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', message: parsed.error.message, errors: parsed.error.errors });
+      return res.status(400).json({
+        code: 'VALIDATION_FAILED',
+        message: parsed.error.message,
+        errors: parsed.error.errors
+      });
     }
 
     const { clientId, planId, startedAt, localDate } = parsed.data;
@@ -210,22 +222,26 @@ router.post('/', async (req, res, next) => {
              WHERE user_id = $1 AND (status IN ('active', 'recovering') OR (status = 'resolved' AND resolved_on >= now() - interval '56 days'))`,
             [req.user.id]
           ),
-          pool.query(`SELECT * FROM injury_rule WHERE status = 'published'`),
+          pool.query(`SELECT * FROM injury_rule WHERE status = 'published'`)
         ]);
 
         const blockedList = [];
         for (const model of exModels) {
           const cls = classify(model, injuriesRes.rows, rulesRes.rows);
           if (cls.action === 'block') {
-            blockedList.push({ exerciseId: model.id, reason: cls.reasons.join('; ') || 'Blocked by active injury' });
+            blockedList.push({
+              exerciseId: model.id,
+              reason: cls.reasons.join('; ') || 'Blocked by active injury'
+            });
           }
         }
 
         if (blockedList.length > 0) {
           return res.status(422).json({
             code: 'rule_violation',
-            message: 'Cannot start session: one or more exercises in this plan are blocked by active injury rules. Remove or substitute them before starting.',
-            blocked: blockedList,
+            message:
+              'Cannot start session: one or more exercises in this plan are blocked by active injury rules. Remove or substitute them before starting.',
+            blocked: blockedList
           });
         }
       }
@@ -259,7 +275,7 @@ router.post('/', async (req, res, next) => {
           name: pRows[0].name,
           origin: pRows[0].origin,
           items: pRows[0].items,
-          snapshottedAt: new Date().toISOString(),
+          snapshottedAt: new Date().toISOString()
         };
       }
     }
@@ -271,7 +287,14 @@ router.post('/', async (req, res, next) => {
                  started_at AS "startedAt", finished_at AS "finishedAt",
                  local_date AS "localDate", perceived_effort AS "perceivedEffort",
                  plan_snapshot AS "planSnapshot"`,
-      [req.user.id, clientId, planId || null, startedAt, localDate, planSnapshot ? JSON.stringify(planSnapshot) : null]
+      [
+        req.user.id,
+        clientId,
+        planId || null,
+        startedAt,
+        localDate,
+        planSnapshot ? JSON.stringify(planSnapshot) : null
+      ]
     );
 
     const created = { ...newRows[0], sets: [] };
@@ -339,10 +362,10 @@ router.get('/:id', async (req, res, next) => {
       [id, req.user.id]
     );
 
-    const formattedSets = setRows.map(s => ({
+    const formattedSets = setRows.map((s) => ({
       ...s,
       weightKg: s.weightKg !== null ? parseFloat(s.weightKg) : null,
-      rpe: s.rpe !== null ? parseFloat(s.rpe) : null,
+      rpe: s.rpe !== null ? parseFloat(s.rpe) : null
     }));
 
     return res.status(200).json({
@@ -356,7 +379,7 @@ router.get('/:id', async (req, res, next) => {
       perceivedEffort: session.perceivedEffort,
       planSnapshot: session.planSnapshot || null,
       notes,
-      sets: formattedSets,
+      sets: formattedSets
     });
   } catch (err) {
     next(err);
@@ -456,7 +479,11 @@ router.post('/:id/sets', async (req, res, next) => {
 
     const parsed = setInputSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', message: parsed.error.message, errors: parsed.error.errors });
+      return res.status(400).json({
+        code: 'VALIDATION_FAILED',
+        message: parsed.error.message,
+        errors: parsed.error.errors
+      });
     }
 
     const {
@@ -468,7 +495,7 @@ router.post('/:id/sets', async (req, res, next) => {
       weightKg,
       durationSeconds,
       rpe,
-      isWarmup,
+      isWarmup
     } = parsed.data;
 
     // Check existing by user_id and client_id
@@ -488,7 +515,7 @@ router.post('/:id/sets', async (req, res, next) => {
       const record = {
         ...s,
         weightKg: s.weightKg !== null ? parseFloat(s.weightKg) : null,
-        rpe: s.rpe !== null ? parseFloat(s.rpe) : null,
+        rpe: s.rpe !== null ? parseFloat(s.rpe) : null
       };
       return res.status(201).json(record);
     }
@@ -521,7 +548,7 @@ router.post('/:id/sets', async (req, res, next) => {
              WHERE user_id = $1 AND (status IN ('active', 'recovering') OR (status = 'resolved' AND resolved_on >= now() - interval '56 days'))`,
             [req.user.id]
           ),
-          pool.query(`SELECT * FROM injury_rule WHERE status = 'published'`),
+          pool.query(`SELECT * FROM injury_rule WHERE status = 'published'`)
         ]);
 
         const cls = classify(exerciseModel, injuriesRes.rows, rulesRes.rows);
@@ -529,7 +556,7 @@ router.post('/:id/sets', async (req, res, next) => {
           return res.status(422).json({
             code: 'rule_violation',
             message: `Exercise is blocked by an active injury rule: ${cls.reasons.join('; ')}`,
-            blocked: [{ exerciseId, reason: cls.reasons.join('; ') || 'Blocked by active injury' }],
+            blocked: [{ exerciseId, reason: cls.reasons.join('; ') || 'Blocked by active injury' }]
           });
         }
       }
@@ -556,7 +583,7 @@ router.post('/:id/sets', async (req, res, next) => {
         weightKg !== undefined && weightKg !== null ? weightKg : null,
         durationSeconds !== undefined && durationSeconds !== null ? durationSeconds : null,
         rpe !== undefined && rpe !== null ? rpe : null,
-        isWarmup || false,
+        isWarmup || false
       ]
     );
 
@@ -564,7 +591,7 @@ router.post('/:id/sets', async (req, res, next) => {
     const created = {
       ...s,
       weightKg: s.weightKg !== null ? parseFloat(s.weightKg) : null,
-      rpe: s.rpe !== null ? parseFloat(s.rpe) : null,
+      rpe: s.rpe !== null ? parseFloat(s.rpe) : null
     };
 
     if (idempotencyKey && z.string().uuid().safeParse(idempotencyKey).success) {
@@ -589,7 +616,10 @@ router.post('/:id/sets', async (req, res, next) => {
 router.patch('/:id/sets/:setId', async (req, res, next) => {
   try {
     const { id: sessionId, setId } = req.params;
-    if (!z.string().uuid().safeParse(sessionId).success || !z.string().uuid().safeParse(setId).success) {
+    if (
+      !z.string().uuid().safeParse(sessionId).success ||
+      !z.string().uuid().safeParse(setId).success
+    ) {
       return res.status(404).json({ code: 'NOT_FOUND', message: 'Set not found' });
     }
 
@@ -650,7 +680,7 @@ router.patch('/:id/sets/:setId', async (req, res, next) => {
     return res.status(200).json({
       ...s,
       weightKg: s.weightKg !== null ? parseFloat(s.weightKg) : null,
-      rpe: s.rpe !== null ? parseFloat(s.rpe) : null,
+      rpe: s.rpe !== null ? parseFloat(s.rpe) : null
     });
   } catch (err) {
     next(err);
@@ -664,7 +694,10 @@ router.patch('/:id/sets/:setId', async (req, res, next) => {
 router.delete('/:id/sets/:setId', async (req, res, next) => {
   try {
     const { id: sessionId, setId } = req.params;
-    if (!z.string().uuid().safeParse(sessionId).success || !z.string().uuid().safeParse(setId).success) {
+    if (
+      !z.string().uuid().safeParse(sessionId).success ||
+      !z.string().uuid().safeParse(setId).success
+    ) {
       return res.status(404).json({ code: 'NOT_FOUND', message: 'Set not found' });
     }
 
@@ -702,7 +735,8 @@ router.post('/:id/finish', async (req, res, next) => {
     }
 
     const finishedAt = parsed.data.finishedAt || new Date().toISOString();
-    const perceivedEffort = parsed.data.perceivedEffort !== undefined ? parsed.data.perceivedEffort : null;
+    const perceivedEffort =
+      parsed.data.perceivedEffort !== undefined ? parsed.data.perceivedEffort : null;
 
     let notesEnc = null;
     if (parsed.data.notes) {
@@ -760,17 +794,17 @@ router.post('/:id/finish', async (req, res, next) => {
           maxWeightKg: hist.maxWeight ? parseFloat(hist.maxWeight) : 0,
           maxReps: hist.maxReps ? parseInt(hist.maxReps, 10) : 0,
           estimated1RM: hist.max1RM ? parseFloat(hist.max1RM) : 0,
-          maxVolume: hist.maxVolume ? parseFloat(hist.maxVolume) : 0,
+          maxVolume: hist.maxVolume ? parseFloat(hist.maxVolume) : 0
         },
         sets,
-        exerciseId: exId,
+        exerciseId: exId
       });
       allNewRecords.push(...newRecords);
     }
 
     return res.status(200).json({
       ...rows[0],
-      newRecords: allNewRecords,
+      newRecords: allNewRecords
     });
   } catch (err) {
     next(err);
@@ -790,7 +824,11 @@ router.post('/:id/pain', async (req, res, next) => {
 
     const parsed = painInputSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', message: parsed.error.message, errors: parsed.error.errors });
+      return res.status(400).json({
+        code: 'VALIDATION_FAILED',
+        message: parsed.error.message,
+        errors: parsed.error.errors
+      });
     }
 
     // 1. Immediately pause the active session
@@ -810,7 +848,7 @@ router.post('/:id/pain', async (req, res, next) => {
     const triage = evaluatePainGuidance({
       pain: parsed.data.pain,
       region: parsed.data.region,
-      sensation: parsed.data.sensation,
+      sensation: parsed.data.sensation
     });
 
     // 3. Check health_data consent
@@ -848,7 +886,7 @@ router.post('/:id/pain', async (req, res, next) => {
           parsed.data.region || null,
           parsed.data.sensation && parsed.data.sensation.length > 0 ? parsed.data.sensation : null,
           triage.guidance,
-          noteEnc,
+          noteEnc
         ]
       );
       eventId = eventRows[0].id;
@@ -859,7 +897,7 @@ router.post('/:id/pain', async (req, res, next) => {
       guidance: triage.guidance,
       message: triage.summary,
       safetyEventId: eventId,
-      stored: hasConsent,
+      stored: hasConsent
     });
   } catch (err) {
     next(err);

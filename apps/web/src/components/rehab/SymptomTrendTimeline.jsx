@@ -11,20 +11,22 @@ import React from 'react';
  */
 export default function SymptomTrendTimeline({
   timeline = [],
-  disclaimer = 'Tracking personal functional trends only. Does not constitute medical diagnosis or clinical recovery percentage.',
+  disclaimer = 'Tracking personal functional trends only. Does not constitute medical diagnosis or clinical recovery percentage.'
 }) {
   // Aggregate statistics without recovery percentage
-  const rehabLogs = timeline.filter(t => t.type === 'rehab_log');
-  const flareUps = timeline.filter(t => t.type === 'flare_up');
-  const painEvents = timeline.filter(t => t.type === 'pain_event');
+  const rehabLogs = timeline.filter((t) => t.type === 'rehab_log');
+  const flareUps = timeline.filter((t) => t.type === 'flare_up');
+  const painEvents = timeline.filter((t) => t.type === 'pain_event');
 
-  const logsWithPain = rehabLogs.filter(l => l.painBefore != null && l.painAfter != null);
-  const avgBefore = logsWithPain.length > 0
-    ? (logsWithPain.reduce((sum, l) => sum + l.painBefore, 0) / logsWithPain.length).toFixed(1)
-    : null;
-  const avgAfter = logsWithPain.length > 0
-    ? (logsWithPain.reduce((sum, l) => sum + l.painAfter, 0) / logsWithPain.length).toFixed(1)
-    : null;
+  const logsWithPain = rehabLogs.filter((l) => l.painBefore != null && l.painAfter != null);
+  const avgBefore =
+    logsWithPain.length > 0
+      ? (logsWithPain.reduce((sum, l) => sum + l.painBefore, 0) / logsWithPain.length).toFixed(1)
+      : null;
+  const avgAfter =
+    logsWithPain.length > 0
+      ? (logsWithPain.reduce((sum, l) => sum + l.painAfter, 0) / logsWithPain.length).toFixed(1)
+      : null;
 
   return (
     <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-7 shadow-xl text-stone-900">
@@ -32,9 +34,7 @@ export default function SymptomTrendTimeline({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="badge-modify">
-              Symptom Log
-            </span>
+            <span className="badge-modify">Symptom Log</span>
             <span className="text-[10px] font-mono font-bold text-stone-400">REHAB-09</span>
           </div>
           <h3 className="text-xl font-extrabold text-stone-900 tracking-tight">
@@ -56,20 +56,32 @@ export default function SymptomTrendTimeline({
       {/* High-Level Functional Trend Metrics (Zero Recovery %) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-stone-200">
-          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 block mb-1">Rehab Sessions</span>
+          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 block mb-1">
+            Rehab Sessions
+          </span>
           <span className="text-2xl font-extrabold text-stone-900">{rehabLogs.length}</span>
         </div>
         <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-stone-200">
-          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 block mb-1">Flare-Up Events</span>
+          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 block mb-1">
+            Flare-Up Events
+          </span>
           <span className="text-2xl font-extrabold text-[#D95338]">{flareUps.length}</span>
         </div>
         <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-stone-200">
-          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 block mb-1">Avg Pain Before</span>
-          <span className="text-2xl font-extrabold text-stone-700">{avgBefore ? `${avgBefore}/10` : '—'}</span>
+          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 block mb-1">
+            Avg Pain Before
+          </span>
+          <span className="text-2xl font-extrabold text-stone-700">
+            {avgBefore ? `${avgBefore}/10` : '—'}
+          </span>
         </div>
         <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-stone-200">
-          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 block mb-1">Avg Pain After</span>
-          <span className="text-2xl font-extrabold text-emerald-700">{avgAfter ? `${avgAfter}/10` : '—'}</span>
+          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 block mb-1">
+            Avg Pain After
+          </span>
+          <span className="text-2xl font-extrabold text-emerald-700">
+            {avgAfter ? `${avgAfter}/10` : '—'}
+          </span>
         </div>
       </div>
 
@@ -88,12 +100,12 @@ export default function SymptomTrendTimeline({
                   <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-2">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                       <div className="flex items-center gap-2">
-                        <span className="badge-skip">
-                          Flare-Up
-                        </span>
+                        <span className="badge-skip">Flare-Up</span>
                         <span className="text-xs font-bold text-rose-900">Acute Symptom Spike</span>
                       </div>
-                      <span className="text-[11px] font-mono font-bold text-stone-400">{item.date}</span>
+                      <span className="text-[11px] font-mono font-bold text-stone-400">
+                        {item.date}
+                      </span>
                     </div>
 
                     {item.suspectedTriggers && item.suspectedTriggers.length > 0 && (
@@ -129,10 +141,14 @@ export default function SymptomTrendTimeline({
                       <span className="text-xs font-bold text-stone-900">
                         Pain Check-In: {item.region || 'General'}
                       </span>
-                      <span className="text-[11px] font-mono font-bold text-stone-400">{item.date}</span>
+                      <span className="text-[11px] font-mono font-bold text-stone-400">
+                        {item.date}
+                      </span>
                     </div>
                     <div className="flex items-center gap-3 text-xs text-stone-700">
-                      <span>Pain: <strong className="text-amber-700 font-bold">{item.pain}/10</strong></span>
+                      <span>
+                        Pain: <strong className="text-amber-700 font-bold">{item.pain}/10</strong>
+                      </span>
                       {item.guidanceShown && (
                         <span className="text-[11px] text-stone-500 capitalize">
                           Action: {item.guidanceShown}
@@ -165,7 +181,9 @@ export default function SymptomTrendTimeline({
                     <span className="text-xs font-extrabold text-stone-900">
                       Rehab Session Logged
                     </span>
-                    <span className="text-[11px] font-mono font-bold text-stone-400">{item.date}</span>
+                    <span className="text-[11px] font-mono font-bold text-stone-400">
+                      {item.date}
+                    </span>
                   </div>
 
                   <div className="flex items-center gap-4 text-xs">
@@ -187,8 +205,8 @@ export default function SymptomTrendTimeline({
                           improved
                             ? 'badge-allow'
                             : worsened
-                            ? 'badge-warn'
-                            : 'bg-stone-200 text-stone-800'
+                              ? 'badge-warn'
+                              : 'bg-stone-200 text-stone-800'
                         }`}
                       >
                         {item.painChange > 0 ? `+${item.painChange}` : item.painChange}

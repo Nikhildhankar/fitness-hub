@@ -41,7 +41,9 @@ export default function VerifyEmailPage() {
         setStatus('success');
       } else {
         setStatus('error');
-        setErrorMessage(res?.message || 'Verification failed. The token may be expired or invalid.');
+        setErrorMessage(
+          res?.message || 'Verification failed. The token may be expired or invalid.'
+        );
       }
     } catch (err) {
       setStatus('error');
@@ -83,7 +85,9 @@ export default function VerifyEmailPage() {
                 ✓
               </div>
               <div className="space-y-1">
-                <h3 className="text-base font-extrabold text-stone-900">Email Confirmed Successfully</h3>
+                <h3 className="text-base font-extrabold text-stone-900">
+                  Email Confirmed Successfully
+                </h3>
                 <p className="text-xs text-stone-500">
                   Your email address is verified. You can start training immediately.
                 </p>
@@ -122,7 +126,10 @@ export default function VerifyEmailPage() {
                 </button>
               </div>
               <div className="text-center pt-2">
-                <Link to="/login" className="text-xs font-semibold text-stone-600 hover:text-stone-900 underline">
+                <Link
+                  to="/login"
+                  className="text-xs font-semibold text-stone-600 hover:text-stone-900 underline"
+                >
                   Back to Sign In
                 </Link>
               </div>
@@ -162,7 +169,10 @@ export default function VerifyEmailPage() {
               </button>
 
               <div className="text-center pt-2">
-                <Link to="/login" className="text-xs font-semibold text-stone-600 hover:text-stone-900 underline">
+                <Link
+                  to="/login"
+                  className="text-xs font-semibold text-stone-600 hover:text-stone-900 underline"
+                >
                   Already verified? Sign in here
                 </Link>
               </div>

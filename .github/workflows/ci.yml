@@ -86,10 +86,7 @@ jobs:
           node-version: '${{ env.NODE_VERSION }}'
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
-      - run: npm audit --audit-level=high
-        working-directory: apps/api
-      - run: npm audit --audit-level=high
-        working-directory: apps/web
+      - run: pnpm audit --prod --audit-level=high
 
   # ─────────────────────────────────────────────
   # GATE 4: Unit + Integration tests (with services)

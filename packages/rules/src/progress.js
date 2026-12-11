@@ -14,9 +14,16 @@
  * @param {number} [params.weeks=8] - Target window in weeks
  * @returns {Object} ProgressSummary object conforming to OpenAPI schema
  */
-export function computeProgressSummary({ checkIns = [], sessions = [], mindsetMode = false, weeks = 8 }) {
+export function computeProgressSummary({
+  checkIns = [],
+  sessions = [],
+  mindsetMode = false,
+  weeks = 8
+}) {
   // Sort check-ins ascending
-  const sortedCheckIns = [...checkIns].sort((a, b) => new Date(a.weekStart) - new Date(b.weekStart));
+  const sortedCheckIns = [...checkIns].sort(
+    (a, b) => new Date(a.weekStart) - new Date(b.weekStart)
+  );
 
   // Determine if data is sufficient (at least 2 check-ins or 3 completed sessions)
   const dataSufficient = sortedCheckIns.length >= 2 || sessions.length >= 3;
@@ -27,8 +34,8 @@ export function computeProgressSummary({ checkIns = [], sessions = [], mindsetMo
   let weightAvg7d = [];
   if (!mindsetMode) {
     weightAvg7d = sortedCheckIns
-      .filter(c => typeof c.weightKg === 'number' && !isNaN(c.weightKg))
-      .map(c => ({
+      .filter((c) => typeof c.weightKg === 'number' && !isNaN(c.weightKg))
+      .map((c) => ({
         date: c.weekStart,
         kg: Math.round(c.weightKg * 10) / 10
       }));
@@ -60,11 +67,14 @@ export function computeProgressSummary({ checkIns = [], sessions = [], mindsetMo
     for (const c of sortedCheckIns) {
       if (c.measurements && typeof c.measurements === 'object') {
         const m = c.measurements;
-        if (typeof m.waistCm === 'number') measurements.waist.push({ date: c.weekStart, cm: m.waistCm });
-        if (typeof m.chestCm === 'number') measurements.chest.push({ date: c.weekStart, cm: m.chestCm });
+        if (typeof m.waistCm === 'number')
+          measurements.waist.push({ date: c.weekStart, cm: m.waistCm });
+        if (typeof m.chestCm === 'number')
+          measurements.chest.push({ date: c.weekStart, cm: m.chestCm });
         if (typeof m.hipCm === 'number') measurements.hip.push({ date: c.weekStart, cm: m.hipCm });
         if (typeof m.armCm === 'number') measurements.arm.push({ date: c.weekStart, cm: m.armCm });
-        if (typeof m.thighCm === 'number') measurements.thigh.push({ date: c.weekStart, cm: m.thighCm });
+        if (typeof m.thighCm === 'number')
+          measurements.thigh.push({ date: c.weekStart, cm: m.thighCm });
       }
     }
   } else {
@@ -73,8 +83,8 @@ export function computeProgressSummary({ checkIns = [], sessions = [], mindsetMo
 
   // 3. Pain trend
   const painTrend = sortedCheckIns
-    .filter(c => typeof c.pain === 'number')
-    .map(c => ({
+    .filter((c) => typeof c.pain === 'number')
+    .map((c) => ({
       date: c.weekStart,
       pain: c.pain
     }));
@@ -108,7 +118,9 @@ export function computeProgressSummary({ checkIns = [], sessions = [], mindsetMo
   }
 
   if (mindsetMode) {
-    statements.push('Mindset mode active: body scale and circumference metrics are hidden in favor of consistency and pain metrics.');
+    statements.push(
+      'Mindset mode active: body scale and circumference metrics are hidden in favor of consistency and pain metrics.'
+    );
   }
 
   return {

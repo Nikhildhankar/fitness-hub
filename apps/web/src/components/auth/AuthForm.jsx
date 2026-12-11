@@ -6,7 +6,7 @@ import {
   validateLoginForm,
   validateSignupForm,
   calculateAge,
-  MIN_PASSWORD_LENGTH,
+  MIN_PASSWORD_LENGTH
 } from './authSchema.js';
 
 export default function AuthForm({ mode = 'login' }) {
@@ -28,7 +28,7 @@ export default function AuthForm({ mode = 'login' }) {
   const [consents, setConsents] = useState({
     health_data: true,
     photos: false,
-    reminders: true,
+    reminders: true
   });
 
   // TOTP 2FA Challenge (Login)
@@ -106,7 +106,7 @@ export default function AuthForm({ mode = 'login' }) {
       await verifyTotp({
         userId: totpUserId,
         code: useRecoveryCode ? undefined : totpCode.trim(),
-        recoveryCode: useRecoveryCode ? recoveryCode.trim() : undefined,
+        recoveryCode: useRecoveryCode ? recoveryCode.trim() : undefined
       });
       navigate('/today');
     } catch (err) {
@@ -147,7 +147,10 @@ export default function AuthForm({ mode = 'login' }) {
             <form onSubmit={handleTotpSubmit} className="space-y-5">
               {!useRecoveryCode ? (
                 <div>
-                  <label htmlFor="totp-code" className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                  <label
+                    htmlFor="totp-code"
+                    className="block text-xs font-bold text-stone-700 uppercase tracking-wider"
+                  >
                     6-Digit Security Code
                   </label>
                   <input
@@ -165,7 +168,10 @@ export default function AuthForm({ mode = 'login' }) {
                 </div>
               ) : (
                 <div>
-                  <label htmlFor="recovery-code" className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                  <label
+                    htmlFor="recovery-code"
+                    className="block text-xs font-bold text-stone-700 uppercase tracking-wider"
+                  >
                     Emergency Recovery Code
                   </label>
                   <input
@@ -183,7 +189,11 @@ export default function AuthForm({ mode = 'login' }) {
 
               <button
                 type="submit"
-                disabled={loading || (!useRecoveryCode && totpCode.length < 6) || (useRecoveryCode && !recoveryCode.trim())}
+                disabled={
+                  loading ||
+                  (!useRecoveryCode && totpCode.length < 6) ||
+                  (useRecoveryCode && !recoveryCode.trim())
+                }
                 className="w-full py-3.5 px-4 rounded-xl text-sm font-extrabold text-white bg-stone-900 hover:bg-stone-800 disabled:opacity-50 transition shadow-md"
               >
                 {loading ? 'Verifying...' : 'Verify & Sign In'}
@@ -198,7 +208,9 @@ export default function AuthForm({ mode = 'login' }) {
                   }}
                   className="text-xs font-bold text-[#D95338] hover:underline"
                 >
-                  {useRecoveryCode ? '← Use Authenticator App Code' : 'Lost access to app? Use Recovery Code'}
+                  {useRecoveryCode
+                    ? '← Use Authenticator App Code'
+                    : 'Lost access to app? Use Recovery Code'}
                 </button>
               </div>
             </form>
@@ -244,7 +256,10 @@ export default function AuthForm({ mode = 'login' }) {
             {/* Display Name (Signup Only) */}
             {isSignup && (
               <div>
-                <label htmlFor="display-name" className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                <label
+                  htmlFor="display-name"
+                  className="block text-xs font-bold text-stone-700 uppercase tracking-wider"
+                >
                   Preferred Name / Handle
                 </label>
                 <input
@@ -260,7 +275,10 @@ export default function AuthForm({ mode = 'login' }) {
 
             {/* Email Address */}
             <div>
-              <label htmlFor="email" className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+              <label
+                htmlFor="email"
+                className="block text-xs font-bold text-stone-700 uppercase tracking-wider"
+              >
                 Email Address
               </label>
               <input
@@ -272,7 +290,9 @@ export default function AuthForm({ mode = 'login' }) {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="athlete@example.com"
                 className={`mt-1 block w-full px-4 py-2.5 bg-[#FBF9F5] border-2 rounded-xl text-sm font-semibold text-stone-900 focus:outline-none ${
-                  fieldErrors.email ? 'border-rose-500 focus:border-rose-500' : 'border-stone-200 focus:border-stone-900'
+                  fieldErrors.email
+                    ? 'border-rose-500 focus:border-rose-500'
+                    : 'border-stone-200 focus:border-stone-900'
                 }`}
               />
               {fieldErrors.email && (
@@ -282,7 +302,10 @@ export default function AuthForm({ mode = 'login' }) {
 
             {/* Password */}
             <div>
-              <label htmlFor="password" className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+              <label
+                htmlFor="password"
+                className="block text-xs font-bold text-stone-700 uppercase tracking-wider"
+              >
                 Password {isSignup && `(min ${MIN_PASSWORD_LENGTH} chars)`}
               </label>
               <input
@@ -294,7 +317,9 @@ export default function AuthForm({ mode = 'login' }) {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
                 className={`mt-1 block w-full px-4 py-2.5 bg-[#FBF9F5] border-2 rounded-xl text-sm font-semibold text-stone-900 focus:outline-none ${
-                  fieldErrors.password ? 'border-rose-500 focus:border-rose-500' : 'border-stone-200 focus:border-stone-900'
+                  fieldErrors.password
+                    ? 'border-rose-500 focus:border-rose-500'
+                    : 'border-stone-200 focus:border-stone-900'
                 }`}
               />
               {fieldErrors.password && (
@@ -306,7 +331,10 @@ export default function AuthForm({ mode = 'login' }) {
             {isSignup && (
               <div>
                 <div className="flex justify-between items-center">
-                  <label htmlFor="dob" className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                  <label
+                    htmlFor="dob"
+                    className="block text-xs font-bold text-stone-700 uppercase tracking-wider"
+                  >
                     Date of Birth
                   </label>
                   <span className="text-[10px] font-mono font-bold text-stone-400">
@@ -320,7 +348,9 @@ export default function AuthForm({ mode = 'login' }) {
                   value={dob}
                   onChange={(e) => setDob(e.target.value)}
                   className={`mt-1 block w-full px-4 py-2.5 bg-[#FBF9F5] border-2 rounded-xl text-sm font-semibold text-stone-900 focus:outline-none ${
-                    fieldErrors.dob ? 'border-rose-500 focus:border-rose-500' : 'border-stone-200 focus:border-stone-900'
+                    fieldErrors.dob
+                      ? 'border-rose-500 focus:border-rose-500'
+                      : 'border-stone-200 focus:border-stone-900'
                   }`}
                 />
                 {fieldErrors.dob ? (
@@ -348,7 +378,9 @@ export default function AuthForm({ mode = 'login' }) {
                     className="mt-0.5 rounded text-stone-900 focus:ring-stone-900"
                   />
                   <div className="text-xs text-stone-600">
-                    <span className="font-bold text-stone-900">Health Data Consent (Required): </span>
+                    <span className="font-bold text-stone-900">
+                      Health Data Consent (Required):{' '}
+                    </span>
                     Process joint injury logs and pain ratings to filter contraindications.
                   </div>
                 </label>
@@ -365,7 +397,8 @@ export default function AuthForm({ mode = 'login' }) {
                   />
                   <div className="text-xs text-stone-600">
                     <span className="font-bold text-stone-900">Progress Photos (Optional): </span>
-                    Store encrypted progress photos. Never used for training or analysis in this release.
+                    Store encrypted progress photos. Never used for training or analysis in this
+                    release.
                   </div>
                 </label>
               </div>
@@ -377,7 +410,13 @@ export default function AuthForm({ mode = 'login' }) {
               disabled={loading}
               className="w-full mt-4 py-3.5 px-4 rounded-xl text-sm font-extrabold text-white bg-stone-900 hover:bg-stone-800 disabled:opacity-50 transition shadow-md"
             >
-              {loading ? (isSignup ? 'Creating Account...' : 'Signing In...') : isSignup ? 'Create Free Account' : 'Sign In'}
+              {loading
+                ? isSignup
+                  ? 'Creating Account...'
+                  : 'Signing In...'
+                : isSignup
+                  ? 'Create Free Account'
+                  : 'Sign In'}
             </button>
           </form>
 

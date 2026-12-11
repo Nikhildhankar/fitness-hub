@@ -8,8 +8,11 @@ export const DEFAULT_MOBILITY_MOVEMENTS = [
     body_regions: ['lower_back', 'upper_back', 'neck'],
     kind: 'mobility',
     dose: { sets: 2, reps: 10, hold_s: 3, rest_s: 15 },
-    cues: ['Inhale as your belly sinks and chest opens', 'Exhale as you tuck your chin and round your spine'],
-    bilateral: true,
+    cues: [
+      'Inhale as your belly sinks and chest opens',
+      'Exhale as you tuck your chin and round your spine'
+    ],
+    bilateral: true
   },
   {
     id: 'mob-thoracic-open-book',
@@ -18,7 +21,7 @@ export const DEFAULT_MOBILITY_MOVEMENTS = [
     kind: 'mobility',
     dose: { sets: 2, reps: 8, hold_s: 3, rest_s: 15 },
     cues: ['Keep knees stacked at 90 degrees', 'Follow hand with eyes as arm opens back'],
-    bilateral: true,
+    bilateral: true
   },
   {
     id: 'mob-ankle-circles',
@@ -27,7 +30,7 @@ export const DEFAULT_MOBILITY_MOVEMENTS = [
     kind: 'mobility',
     dose: { sets: 2, reps: 10, hold_s: 0, rest_s: 10 },
     cues: ['Draw the largest possible circle with your big toe', 'Move smoothly without jerking'],
-    bilateral: true,
+    bilateral: true
   },
   {
     id: 'mob-hip-90-90-switch',
@@ -35,8 +38,11 @@ export const DEFAULT_MOBILITY_MOVEMENTS = [
     body_regions: ['hip_l', 'hip_r', 'lower_back'],
     kind: 'mobility',
     dose: { sets: 2, reps: 8, hold_s: 4, rest_s: 20 },
-    cues: ['Sit tall with front and back knees at 90 degrees', 'Rotate hips smoothly to switch sides'],
-    bilateral: true,
+    cues: [
+      'Sit tall with front and back knees at 90 degrees',
+      'Rotate hips smoothly to switch sides'
+    ],
+    bilateral: true
   },
   {
     id: 'str-childs-pose',
@@ -44,8 +50,11 @@ export const DEFAULT_MOBILITY_MOVEMENTS = [
     body_regions: ['lower_back', 'upper_back', 'shoulder_l', 'shoulder_r'],
     kind: 'stretch',
     dose: { sets: 2, reps: 1, hold_s: 45, rest_s: 15 },
-    cues: ['Sink hips back toward heels', 'Walk fingertips forward and breathe deeply into low back'],
-    bilateral: true,
+    cues: [
+      'Sink hips back toward heels',
+      'Walk fingertips forward and breathe deeply into low back'
+    ],
+    bilateral: true
   },
   {
     id: 'str-standing-quad-stretch',
@@ -54,7 +63,7 @@ export const DEFAULT_MOBILITY_MOVEMENTS = [
     kind: 'stretch',
     dose: { sets: 2, reps: 1, hold_s: 30, rest_s: 15 },
     cues: ['Keep knees together and hips tucked', 'Hold wall for balance if needed'],
-    bilateral: true,
+    bilateral: true
   },
   {
     id: 'str-cross-body-shoulder',
@@ -63,7 +72,7 @@ export const DEFAULT_MOBILITY_MOVEMENTS = [
     kind: 'stretch',
     dose: { sets: 2, reps: 1, hold_s: 30, rest_s: 15 },
     cues: ['Keep shoulders depressed away from ears', 'Gently draw elbow across chest'],
-    bilateral: true,
+    bilateral: true
   },
   {
     id: 'str-standing-calf-stretch',
@@ -72,8 +81,8 @@ export const DEFAULT_MOBILITY_MOVEMENTS = [
     kind: 'stretch',
     dose: { sets: 2, reps: 1, hold_s: 30, rest_s: 15 },
     cues: ['Keep back heel flat on the floor', 'Shift weight forward until gentle stretch in calf'],
-    bilateral: true,
-  },
+    bilateral: true
+  }
 ];
 
 /**
@@ -92,20 +101,20 @@ export function generateMobilityRoutine({
   minutes = 10,
   libraryExercises = [],
   injuries = [],
-  rules = [],
+  rules = []
 }) {
   const targetMinutes = Math.min(30, Math.max(5, Number(minutes) || 10));
   const targetSeconds = targetMinutes * 60;
 
-  const normalizedInjuries = (injuries || []).map(inj => ({
+  const normalizedInjuries = (injuries || []).map((inj) => ({
     ...inj,
-    area: inj.area || inj.body_region || inj.body_region_code,
+    area: inj.area || inj.body_region || inj.body_region_code
   }));
 
   // Combine custom library exercises (if stretch/mobility) with default movements
   const pool = [
-    ...libraryExercises.filter(e => e.kind === 'stretch' || e.kind === 'mobility'),
-    ...DEFAULT_MOBILITY_MOVEMENTS,
+    ...libraryExercises.filter((e) => e.kind === 'stretch' || e.kind === 'mobility'),
+    ...DEFAULT_MOBILITY_MOVEMENTS
   ];
 
   // Safe candidates filtering via injury rules engine
@@ -125,13 +134,14 @@ export function generateMobilityRoutine({
     const matchesArea =
       !area ||
       area === 'full_body' ||
-      (Array.isArray(item.body_regions) && item.body_regions.some(r => r === area || r.startsWith(area) || area.startsWith(r)));
+      (Array.isArray(item.body_regions) &&
+        item.body_regions.some((r) => r === area || r.startsWith(area) || area.startsWith(r)));
 
     safeCandidates.push({
       item,
       matchesArea,
       action: classification.action,
-      modifyTo: classification.modifyTo,
+      modifyTo: classification.modifyTo
     });
   }
 
@@ -166,7 +176,7 @@ export function generateMobilityRoutine({
       cues: item.cues || ['Focus on calm diaphragmatic breathing throughout the movement'],
       bilateral: item.bilateral !== false,
       action,
-      modifyTo,
+      modifyTo
     });
 
     currentDurationSeconds += itemTotalSeconds;
@@ -176,6 +186,6 @@ export function generateMobilityRoutine({
     area,
     targetMinutes,
     estimatedTotalSeconds: currentDurationSeconds,
-    items: selectedItems,
+    items: selectedItems
   };
 }

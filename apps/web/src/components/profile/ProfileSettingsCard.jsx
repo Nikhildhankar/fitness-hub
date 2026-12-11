@@ -3,16 +3,32 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 
 const GOALS = [
-  { id: 'hypertrophy', label: 'Hypertrophy', desc: 'Focus on muscle volume and progressive overload' },
-  { id: 'strength', label: 'Strength', desc: 'Prioritize neurological strength and compound lifts' },
-  { id: 'rehab', label: 'Rehab & Joint Sparing', desc: 'Prioritize tendon recovery and safe movement modifications' },
-  { id: 'general', label: 'General Fitness', desc: 'Balanced cardiovascular and muscular conditioning' },
+  {
+    id: 'hypertrophy',
+    label: 'Hypertrophy',
+    desc: 'Focus on muscle volume and progressive overload'
+  },
+  {
+    id: 'strength',
+    label: 'Strength',
+    desc: 'Prioritize neurological strength and compound lifts'
+  },
+  {
+    id: 'rehab',
+    label: 'Rehab & Joint Sparing',
+    desc: 'Prioritize tendon recovery and safe movement modifications'
+  },
+  {
+    id: 'general',
+    label: 'General Fitness',
+    desc: 'Balanced cardiovascular and muscular conditioning'
+  }
 ];
 
 const EXPERIENCE_LEVELS = [
   { id: 'beginner', label: 'Beginner', desc: '< 1 year training' },
   { id: 'intermediate', label: 'Intermediate', desc: '1–3 years consistent training' },
-  { id: 'advanced', label: 'Advanced', desc: '3+ years structured lifting' },
+  { id: 'advanced', label: 'Advanced', desc: '3+ years structured lifting' }
 ];
 
 const EQUIPMENT_OPTIONS = [
@@ -24,7 +40,7 @@ const EQUIPMENT_OPTIONS = [
   { id: 'pullup_bar', label: 'Pull-Up Bar', icon: '🪜' },
   { id: 'resistance_bands', label: 'Resistance Bands', icon: '🎗️' },
   { id: 'kettlebell', label: 'Kettlebells', icon: '🫖' },
-  { id: 'bodyweight', label: 'Bodyweight Only', icon: '🤸' },
+  { id: 'bodyweight', label: 'Bodyweight Only', icon: '🤸' }
 ];
 
 export default function ProfileSettingsCard() {
@@ -63,7 +79,7 @@ export default function ProfileSettingsCard() {
         checkInDay: Number(checkInDay),
         mindsetMode,
         timezone,
-        locale,
+        locale
       });
       showToast('Profile and preferences updated successfully!');
     } catch {
@@ -136,7 +152,6 @@ export default function ProfileSettingsCard() {
           </div>
         </div>
 
-
         {/* Primary Training Goal */}
         <div className="space-y-2">
           <label className="text-xs font-bold text-stone-700">Primary Training Goal</label>
@@ -155,7 +170,9 @@ export default function ProfileSettingsCard() {
                   }`}
                 >
                   <div className="font-bold text-xs">{g.label}</div>
-                  <div className={`text-[10px] mt-1 leading-snug ${isSelected ? 'text-stone-300' : 'text-stone-500'}`}>
+                  <div
+                    className={`text-[10px] mt-1 leading-snug ${isSelected ? 'text-stone-300' : 'text-stone-500'}`}
+                  >
                     {g.desc}
                   </div>
                 </button>
@@ -183,7 +200,9 @@ export default function ProfileSettingsCard() {
                     }`}
                   >
                     <div className="text-xs">{exp.label}</div>
-                    <div className={`text-[9px] mt-0.5 ${isSelected ? 'text-stone-300' : 'text-stone-400'}`}>
+                    <div
+                      className={`text-[9px] mt-0.5 ${isSelected ? 'text-stone-300' : 'text-stone-400'}`}
+                    >
                       {exp.desc}
                     </div>
                   </button>
@@ -272,9 +291,11 @@ export default function ProfileSettingsCard() {
                 >
                   <span className="text-base">{item.icon}</span>
                   <span className="text-xs flex-1 truncate">{item.label}</span>
-                  <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${
-                    isChecked ? 'bg-emerald-600 text-white' : 'border border-stone-300'
-                  }`}>
+                  <span
+                    className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${
+                      isChecked ? 'bg-emerald-600 text-white' : 'border border-stone-300'
+                    }`}
+                  >
                     {isChecked ? '✓' : ''}
                   </span>
                 </button>
@@ -294,7 +315,8 @@ export default function ProfileSettingsCard() {
               </span>
             </div>
             <p className="text-[11px] text-amber-900/80 mt-1 max-w-xl">
-              Hides weight numbers, body circumference measurements, and 1RM metrics across the entire application. Emphasizes consistency streaks, recovery, and pain improvement.
+              Hides weight numbers, body circumference measurements, and 1RM metrics across the
+              entire application. Emphasizes consistency streaks, recovery, and pain improvement.
             </p>
           </div>
 

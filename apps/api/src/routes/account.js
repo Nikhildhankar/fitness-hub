@@ -22,7 +22,10 @@ const router = Router();
 
 const deletionRequestSchema = z.object({
   password: z.string().min(1).max(128),
-  totpCode: z.string().regex(/^[0-9]{6}$/).optional()
+  totpCode: z
+    .string()
+    .regex(/^[0-9]{6}$/)
+    .optional()
 });
 
 /**
@@ -94,21 +97,12 @@ export async function executeCryptoShredding(userId) {
 
   // 3. CRYPTO-SHREDDING: Destroy DEK in user_data_keys (SECURITY S-64)
   // Rendering all historical ciphertext permanently undecryptable
-  await pool.query(
-    `DELETE FROM user_data_keys WHERE user_id = $1`,
-    [userId]
-  );
+  await pool.query(`DELETE FROM user_data_keys WHERE user_id = $1`, [userId]);
 
   // 4. Mark user deleted and revoke all active auth sessions
-  await pool.query(
-    `UPDATE users SET deleted_at = now() WHERE id = $1`,
-    [userId]
-  );
+  await pool.query(`UPDATE users SET deleted_at = now() WHERE id = $1`, [userId]);
 
-  await pool.query(
-    `UPDATE auth_sessions SET revoked_at = now() WHERE user_id = $1`,
-    [userId]
-  );
+  await pool.query(`UPDATE auth_sessions SET revoked_at = now() WHERE user_id = $1`, [userId]);
 
   await pool.query(
     `UPDATE jobs
@@ -184,9 +178,21 @@ export async function generateExportBundle(userId) {
     let diagnosis = null;
     let notes = null;
     if (dek) {
-      try { if (inj.cause_enc) cause = decryptEnvelope(inj.cause_enc, dek); } catch (_err) { /* ignore decryption error */ }
-      try { if (inj.diagnosis_enc) diagnosis = decryptEnvelope(inj.diagnosis_enc, dek); } catch (_err) { /* ignore decryption error */ }
-      try { if (inj.notes_enc) notes = decryptEnvelope(inj.notes_enc, dek); } catch (_err) { /* ignore decryption error */ }
+      try {
+        if (inj.cause_enc) cause = decryptEnvelope(inj.cause_enc, dek);
+      } catch (_err) {
+        /* ignore decryption error */
+      }
+      try {
+        if (inj.diagnosis_enc) diagnosis = decryptEnvelope(inj.diagnosis_enc, dek);
+      } catch (_err) {
+        /* ignore decryption error */
+      }
+      try {
+        if (inj.notes_enc) notes = decryptEnvelope(inj.notes_enc, dek);
+      } catch (_err) {
+        /* ignore decryption error */
+      }
     }
     return {
       id: inj.id,
@@ -236,13 +242,25 @@ export async function generateExportBundle(userId) {
     let note = null;
     if (dek) {
       if (ci.weight_kg_enc) {
-        try { weightKg = JSON.parse(decryptEnvelope(ci.weight_kg_enc, dek)); } catch (_err) { /* ignore */ }
+        try {
+          weightKg = JSON.parse(decryptEnvelope(ci.weight_kg_enc, dek));
+        } catch (_err) {
+          /* ignore */
+        }
       }
       if (ci.measurements_enc) {
-        try { measurements = JSON.parse(decryptEnvelope(ci.measurements_enc, dek)); } catch (_err) { /* ignore */ }
+        try {
+          measurements = JSON.parse(decryptEnvelope(ci.measurements_enc, dek));
+        } catch (_err) {
+          /* ignore */
+        }
       }
       if (ci.note_enc) {
-        try { note = decryptEnvelope(ci.note_enc, dek); } catch (_err) { /* ignore */ }
+        try {
+          note = decryptEnvelope(ci.note_enc, dek);
+        } catch (_err) {
+          /* ignore */
+        }
       }
     }
     return {
@@ -301,7 +319,14 @@ export async function generateExportBundle(userId) {
     },
     {
       name: 'workouts.csv',
-      content: toCsv(setRows, ['session_id', 'exercise_id', 'set_index', 'weight_kg', 'reps', 'rpe'])
+      content: toCsv(setRows, [
+        'session_id',
+        'exercise_id',
+        'set_index',
+        'weight_kg',
+        'reps',
+        'rpe'
+      ])
     },
     {
       name: 'checkins.csv',
@@ -309,7 +334,16 @@ export async function generateExportBundle(userId) {
     },
     {
       name: 'injuries.csv',
-      content: toCsv(decryptedInjuries, ['id', 'area', 'side', 'onsetOn', 'severity', 'status', 'cause', 'diagnosis'])
+      content: toCsv(decryptedInjuries, [
+        'id',
+        'area',
+        'side',
+        'onsetOn',
+        'severity',
+        'status',
+        'cause',
+        'diagnosis'
+      ])
     }
   ];
 
@@ -451,90 +485,96 @@ router.get(['/jobs/:id', '/:id'], requireAuth, async (req, res, next) => {
  * DELETE /api/v1/me
  * Requests account deletion with 7-day grace window
  */
-router.delete(['/', '/me'], requireAuth, sensitiveAuthLimiter, requireReauth(10), async (req, res, next) => {
-  try {
-    const parsed = deletionRequestSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({
-        code: 'VALIDATION_FAILED',
-        message: 'Invalid deletion request parameters',
-        errors: parsed.error.format()
-      });
-    }
+router.delete(
+  ['/', '/me'],
+  requireAuth,
+  sensitiveAuthLimiter,
+  requireReauth(10),
+  async (req, res, next) => {
+    try {
+      const parsed = deletionRequestSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({
+          code: 'VALIDATION_FAILED',
+          message: 'Invalid deletion request parameters',
+          errors: parsed.error.format()
+        });
+      }
 
-    const { password, totpCode } = parsed.data;
-    const userId = req.user.id;
+      const { password, totpCode } = parsed.data;
+      const userId = req.user.id;
 
-    const { rows } = await pool.query(
-      `SELECT password_hash, totp_enabled, totp_secret_enc
+      const { rows } = await pool.query(
+        `SELECT password_hash, totp_enabled, totp_secret_enc
        FROM users
        WHERE id = $1 AND deleted_at IS NULL`,
-      [userId]
-    );
+        [userId]
+      );
 
-    if (rows.length === 0) {
-      return res.status(404).json({
-        code: 'NOT_FOUND',
-        message: 'User account not found'
-      });
-    }
-
-    const user = rows[0];
-
-    // Verify password
-    const isPasswordValid = await verifyPassword(user.password_hash, password);
-    if (!isPasswordValid) {
-      return res.status(401).json({
-        code: 'INVALID_CREDENTIALS',
-        message: 'Incorrect password'
-      });
-    }
-
-    // Verify TOTP if enabled
-    if (user.totp_enabled) {
-      if (!totpCode) {
-        return res.status(401).json({
-          code: 'TOTP_REQUIRED',
-          message: 'Two-factor authentication code required'
+      if (rows.length === 0) {
+        return res.status(404).json({
+          code: 'NOT_FOUND',
+          message: 'User account not found'
         });
       }
 
-      const { dek } = await getUserKey(pool, userId);
-      const secret = decryptEnvelope(user.totp_secret_enc, dek);
-      const isTotpValid = verifyTotpCode(secret, totpCode);
+      const user = rows[0];
 
-      if (!isTotpValid) {
+      // Verify password
+      const isPasswordValid = await verifyPassword(user.password_hash, password);
+      if (!isPasswordValid) {
         return res.status(401).json({
-          code: 'INVALID_2FA',
-          message: 'Invalid two-factor code'
+          code: 'INVALID_CREDENTIALS',
+          message: 'Incorrect password'
         });
       }
-    }
 
-    // Schedule deletion: 7-day grace window (SECURITY S-64)
-    const graceMs = 7 * 24 * 60 * 60 * 1000;
-    const deletionScheduledFor = new Date(Date.now() + graceMs);
+      // Verify TOTP if enabled
+      if (user.totp_enabled) {
+        if (!totpCode) {
+          return res.status(401).json({
+            code: 'TOTP_REQUIRED',
+            message: 'Two-factor authentication code required'
+          });
+        }
 
-    await pool.query(
-      `UPDATE users
+        const { dek } = await getUserKey(pool, userId);
+        const secret = decryptEnvelope(user.totp_secret_enc, dek);
+        const isTotpValid = verifyTotpCode(secret, totpCode);
+
+        if (!isTotpValid) {
+          return res.status(401).json({
+            code: 'INVALID_2FA',
+            message: 'Invalid two-factor code'
+          });
+        }
+      }
+
+      // Schedule deletion: 7-day grace window (SECURITY S-64)
+      const graceMs = 7 * 24 * 60 * 60 * 1000;
+      const deletionScheduledFor = new Date(Date.now() + graceMs);
+
+      await pool.query(
+        `UPDATE users
        SET deletion_requested_at = now()
        WHERE id = $1`,
-      [userId]
-    );
+        [userId]
+      );
 
-    await pool.query(
-      `INSERT INTO jobs (id, user_id, kind, status, expires_at, created_at)
+      await pool.query(
+        `INSERT INTO jobs (id, user_id, kind, status, expires_at, created_at)
        VALUES ($1, $2, 'deletion', 'queued', $3, now())`,
-      [crypto.randomUUID(), userId, deletionScheduledFor]
-    );
+        [crypto.randomUUID(), userId, deletionScheduledFor]
+      );
 
-    return res.status(202).json({
-      deletionScheduledFor: deletionScheduledFor.toISOString()
-    });
-  } catch (err) {
-    next(err);
+      return res.status(202).json({
+        deletionScheduledFor: deletionScheduledFor.toISOString()
+      });
+    } catch (err) {
+      next(err);
+    }
   }
-});
+);
 
 /**
  * POST /api/v1/me/deletion/cancel

@@ -6,10 +6,7 @@ import SecuritySettingsCard from '../components/profile/SecuritySettingsCard.jsx
 import ReminderSettingsCard from '../components/ReminderSettingsCard.jsx';
 import DataExportCard from '../components/DataExportCard.jsx';
 
-export default function SettingsPage({
-  onOpenCsvImport,
-  onOpenAccountDelete,
-}) {
+export default function SettingsPage({ onOpenCsvImport, onOpenAccountDelete }) {
   const { user, updateConsents } = useAuth();
   const { showToast } = useToast();
 
@@ -18,7 +15,7 @@ export default function SettingsPage({
       health_data: true,
       media_upload: true,
       photos: true,
-      reminders: true,
+      reminders: true
     }
   );
 
@@ -35,8 +32,8 @@ export default function SettingsPage({
         body: JSON.stringify({
           consentType: key,
           granted: updated[key],
-          policyVersion: '1.0',
-        }),
+          policyVersion: '1.0'
+        })
       });
       showToast(`Consent for "${key}" updated in append-only ledger.`);
     } catch {
@@ -55,7 +52,8 @@ export default function SettingsPage({
           Settings & Profile
         </h2>
         <p className="text-sm text-stone-600 mt-1">
-          Customize your athlete profile, training equipment, security credentials, and data privacy.
+          Customize your athlete profile, training equipment, security credentials, and data
+          privacy.
         </p>
       </div>
 
@@ -72,9 +70,12 @@ export default function SettingsPage({
             <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
               Privacy Ledger
             </span>
-            <h3 className="font-extrabold text-stone-900 text-lg">Append-Only Consent Ledger (PLAT-02)</h3>
+            <h3 className="font-extrabold text-stone-900 text-lg">
+              Append-Only Consent Ledger (PLAT-02)
+            </h3>
             <p className="text-xs text-stone-500">
-              Each consent is recorded with timestamp and version. Withdrawable at any time; takes effect on next request.
+              Each consent is recorded with timestamp and version. Withdrawable at any time; takes
+              effect on next request.
             </p>
           </div>
           <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
@@ -87,18 +88,18 @@ export default function SettingsPage({
             {
               key: 'health_data',
               title: 'Health & Injury Data',
-              desc: 'Permits storing pain ratings, injury updates, and rehab logs. Encrypted at rest.',
+              desc: 'Permits storing pain ratings, injury updates, and rehab logs. Encrypted at rest.'
             },
             {
               key: 'photos',
               title: 'Private Progress Photos',
-              desc: 'Allows uploading private check-in photos. Signed links expire in 10 minutes. Never shared or analysed.',
+              desc: 'Allows uploading private check-in photos. Signed links expire in 10 minutes. Never shared or analysed.'
             },
             {
               key: 'reminders',
               title: 'Workout & Check-In Reminders',
-              desc: 'Enables email reminders for scheduled training sessions and weekly reviews.',
-            },
+              desc: 'Enables email reminders for scheduled training sessions and weekly reviews.'
+            }
           ].map((item) => (
             <div key={item.key} className="pt-3 flex items-center justify-between">
               <div>
@@ -144,7 +145,8 @@ export default function SettingsPage({
           </span>
           <h3 className="font-extrabold text-stone-900 text-base">Workout CSV Import (PLAT-07)</h3>
           <p className="text-xs text-stone-500 mt-0.5">
-            Import past workout logs from Strong, Hevy, or custom CSV spreadsheets with automatic schema verification.
+            Import past workout logs from Strong, Hevy, or custom CSV spreadsheets with automatic
+            schema verification.
           </p>
         </div>
         <button
@@ -161,9 +163,12 @@ export default function SettingsPage({
           <span className="text-[10px] font-mono font-bold tracking-widest text-red-600 uppercase">
             Irreversible Action
           </span>
-          <h3 className="font-extrabold text-red-950 text-base">Account Deletion & Crypto-Shredding</h3>
+          <h3 className="font-extrabold text-red-950 text-base">
+            Account Deletion & Crypto-Shredding
+          </h3>
           <p className="text-xs text-red-800/80 mt-0.5">
-            7-day grace window before 30-day crypto-shredding purge of all encryption keys, photos, and records.
+            7-day grace window before 30-day crypto-shredding purge of all encryption keys, photos,
+            and records.
           </p>
         </div>
         <button

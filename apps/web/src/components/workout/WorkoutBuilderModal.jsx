@@ -8,7 +8,7 @@ export default function WorkoutBuilderModal({
   onClose,
   initialRoutine = null,
   onSaveRoutine,
-  onStartWorkoutNow,
+  onStartWorkoutNow
 }) {
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -35,19 +35,20 @@ export default function WorkoutBuilderModal({
             equipment: ex.equipment || 'Full Gym',
             isSuperset: Boolean(ex.isSuperset),
             safety: evaluateExerciseSafety(ex, user?.activeInjuries || []),
-            sets: ex.sets && ex.sets.length > 0
-              ? ex.sets.map((s) => ({
-                  type: s.type || 'Working',
-                  weightKg: s.weightKg !== undefined ? s.weightKg : 20,
-                  reps: s.reps || 10,
-                  restSeconds: s.restSeconds || 90,
-                  rpe: s.rpe || 8,
-                }))
-              : [
-                  { type: 'Working', reps: 10, weightKg: 20, restSeconds: 90, rpe: 8 },
-                  { type: 'Working', reps: 10, weightKg: 20, restSeconds: 90, rpe: 8 },
-                  { type: 'Working', reps: 10, weightKg: 20, restSeconds: 90, rpe: 8 },
-                ],
+            sets:
+              ex.sets && ex.sets.length > 0
+                ? ex.sets.map((s) => ({
+                    type: s.type || 'Working',
+                    weightKg: s.weightKg !== undefined ? s.weightKg : 20,
+                    reps: s.reps || 10,
+                    restSeconds: s.restSeconds || 90,
+                    rpe: s.rpe || 8
+                  }))
+                : [
+                    { type: 'Working', reps: 10, weightKg: 20, restSeconds: 90, rpe: 8 },
+                    { type: 'Working', reps: 10, weightKg: 20, restSeconds: 90, rpe: 8 },
+                    { type: 'Working', reps: 10, weightKg: 20, restSeconds: 90, rpe: 8 }
+                  ]
           }))
         );
       }
@@ -73,8 +74,8 @@ export default function WorkoutBuilderModal({
       sets: [
         { type: 'Working', reps: 10, weightKg: 20, restSeconds: 90, rpe: 8 },
         { type: 'Working', reps: 10, weightKg: 20, restSeconds: 90, rpe: 8 },
-        { type: 'Working', reps: 10, weightKg: 20, restSeconds: 90, rpe: 8 },
-      ],
+        { type: 'Working', reps: 10, weightKg: 20, restSeconds: 90, rpe: 8 }
+      ]
     };
 
     if (swapTargetIndex !== null) {
@@ -121,11 +122,11 @@ export default function WorkoutBuilderModal({
           reps: 10,
           weightKg: 20,
           restSeconds: 90,
-          rpe: 8,
+          rpe: 8
         };
         return {
           ...ex,
-          sets: [...ex.sets, { ...lastSet }],
+          sets: [...ex.sets, { ...lastSet }]
         };
       })
     );
@@ -138,7 +139,7 @@ export default function WorkoutBuilderModal({
         if (ex.sets.length <= 1) return ex;
         return {
           ...ex,
-          sets: ex.sets.filter((_, idx) => idx !== setIndex),
+          sets: ex.sets.filter((_, idx) => idx !== setIndex)
         };
       })
     );
@@ -175,7 +176,7 @@ export default function WorkoutBuilderModal({
       durationMinutes: estimatedMinutes,
       exercises: selectedExercises,
       createdAt: initialRoutine?.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
     };
 
     onSaveRoutine(routine);
@@ -193,7 +194,7 @@ export default function WorkoutBuilderModal({
       name: routineName.trim(),
       split: targetSplit,
       durationMinutes: estimatedMinutes,
-      exercises: selectedExercises,
+      exercises: selectedExercises
     };
     onStartWorkoutNow(routine);
     onClose();
@@ -218,7 +219,10 @@ export default function WorkoutBuilderModal({
             </h3>
           </div>
 
-          <button onClick={onClose} className="text-stone-400 hover:text-stone-700 text-sm font-mono p-1">
+          <button
+            onClick={onClose}
+            className="text-stone-400 hover:text-stone-700 text-sm font-mono p-1"
+          >
             ✕
           </button>
         </div>
@@ -263,7 +267,8 @@ export default function WorkoutBuilderModal({
           <div className="space-y-4">
             <div className="flex justify-between items-center">
               <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">
-                Exercises & Sets ({selectedExercises.length} movements, {totalSets} sets, ~{estimatedMinutes} min)
+                Exercises & Sets ({selectedExercises.length} movements, {totalSets} sets, ~
+                {estimatedMinutes} min)
               </h4>
 
               <button
@@ -306,17 +311,21 @@ export default function WorkoutBuilderModal({
                     {/* Exercise Header */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-200">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-stone-400">#{index + 1}</span>
-                        <h5 className="font-extrabold text-stone-900 text-sm sm:text-base">{entry.name}</h5>
+                        <span className="font-mono text-xs font-bold text-stone-400">
+                          #{index + 1}
+                        </span>
+                        <h5 className="font-extrabold text-stone-900 text-sm sm:text-base">
+                          {entry.name}
+                        </h5>
                         <span
                           className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase ${
                             entry.safety.status === 'block' || entry.safety.status === 'SKIP'
                               ? 'bg-rose-100 text-rose-800 border border-rose-200'
                               : entry.safety.status === 'review_required'
-                              ? 'bg-purple-100 text-purple-800 border border-purple-200'
-                              : entry.safety.status === 'MODIFY'
-                              ? 'bg-amber-100 text-amber-800 border border-amber-200'
-                              : 'bg-emerald-100 text-emerald-800'
+                                ? 'bg-purple-100 text-purple-800 border border-purple-200'
+                                : entry.safety.status === 'MODIFY'
+                                  ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                                  : 'bg-emerald-100 text-emerald-800'
                           }`}
                         >
                           {entry.safety.status === 'SKIP' ? 'BLOCK' : entry.safety.status}
@@ -434,7 +443,12 @@ export default function WorkoutBuilderModal({
                             step="0.5"
                             value={set.weightKg}
                             onChange={(e) =>
-                              handleUpdateSet(entry.instanceId, sIdx, 'weightKg', parseFloat(e.target.value) || 0)
+                              handleUpdateSet(
+                                entry.instanceId,
+                                sIdx,
+                                'weightKg',
+                                parseFloat(e.target.value) || 0
+                              )
                             }
                             className="col-span-3 py-1 px-2.5 rounded-lg border border-stone-200 text-xs font-mono font-bold"
                           />
@@ -445,7 +459,12 @@ export default function WorkoutBuilderModal({
                             max="100"
                             value={set.reps}
                             onChange={(e) =>
-                              handleUpdateSet(entry.instanceId, sIdx, 'reps', parseInt(e.target.value, 10) || 1)
+                              handleUpdateSet(
+                                entry.instanceId,
+                                sIdx,
+                                'reps',
+                                parseInt(e.target.value, 10) || 1
+                              )
                             }
                             className="col-span-3 py-1 px-2.5 rounded-lg border border-stone-200 text-xs font-mono font-bold"
                           />
@@ -453,7 +472,12 @@ export default function WorkoutBuilderModal({
                           <select
                             value={set.restSeconds}
                             onChange={(e) =>
-                              handleUpdateSet(entry.instanceId, sIdx, 'restSeconds', parseInt(e.target.value, 10))
+                              handleUpdateSet(
+                                entry.instanceId,
+                                sIdx,
+                                'restSeconds',
+                                parseInt(e.target.value, 10)
+                              )
                             }
                             className="col-span-2 py-1 px-1.5 rounded-lg border border-stone-200 bg-white font-mono text-[11px]"
                           >
@@ -522,10 +546,14 @@ export default function WorkoutBuilderModal({
             <div className="p-5 border-b border-stone-100 flex justify-between items-center bg-stone-50/50">
               <div>
                 <h4 className="font-extrabold text-stone-900 text-base">
-                  {swapTargetIndex !== null ? 'Select Safe Alternative Movement' : 'Select Movement'}
+                  {swapTargetIndex !== null
+                    ? 'Select Safe Alternative Movement'
+                    : 'Select Movement'}
                 </h4>
                 <p className="text-[11px] text-stone-500">
-                  {swapTargetIndex !== null ? 'Replacing with non-contraindicated exercise' : 'Blocked movements are hidden by clinical safety rules'}
+                  {swapTargetIndex !== null
+                    ? 'Replacing with non-contraindicated exercise'
+                    : 'Blocked movements are hidden by clinical safety rules'}
                 </p>
               </div>
               <button
@@ -554,7 +582,12 @@ export default function WorkoutBuilderModal({
               {COMPREHENSIVE_EXERCISES.filter((e) => {
                 const safety = evaluateExerciseSafety(e, user?.activeInjuries || []);
                 // PRD F2.2 / Audit Item 1: Blocked exercises are hidden everywhere, builder included
-                if (safety.status === 'block' || safety.status === 'SKIP' || safety.status === 'review_required') return false;
+                if (
+                  safety.status === 'block' ||
+                  safety.status === 'SKIP' ||
+                  safety.status === 'review_required'
+                )
+                  return false;
 
                 if (!pickerSearch) return true;
                 return (

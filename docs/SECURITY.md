@@ -8,23 +8,23 @@ Each control has an ID (S-xx) so tasks and tests can reference it. "MUST" means 
 
 ## 1. Data classification
 
-| Class | Examples | Handling |
-| --- | --- | --- |
-| C3 Highly sensitive | Injury records, diagnosis, symptoms, pain events, rehab logs, check-in values, progress photos, date of birth | Field or object encryption, owner-only access, audited reads, never in logs or analytics |
-| C2 Personal | Email, name, preferences, consents, sessions list | Encrypted in transit and at rest by the platform; access by owner and authorised services |
-| C1 Internal | Exercise library, programs, rehab protocols, rules | Integrity-protected; changes via admin workflow only |
-| C0 Public | Marketing pages | None |
+| Class               | Examples                                                                                                      | Handling                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| C3 Highly sensitive | Injury records, diagnosis, symptoms, pain events, rehab logs, check-in values, progress photos, date of birth | Field or object encryption, owner-only access, audited reads, never in logs or analytics  |
+| C2 Personal         | Email, name, preferences, consents, sessions list                                                             | Encrypted in transit and at rest by the platform; access by owner and authorised services |
+| C1 Internal         | Exercise library, programs, rehab protocols, rules                                                            | Integrity-protected; changes via admin workflow only                                      |
+| C0 Public           | Marketing pages                                                                                               | None                                                                                      |
 
 ## 2. Threat model summary (STRIDE-oriented)
 
-| Threat | Example | Primary controls |
-| --- | --- | --- |
-| Spoofing | Credential stuffing, session theft | S-10 to S-19 |
-| Tampering | Changing another user's injury record, forging a published protocol | S-20 to S-25, S-70 |
-| Repudiation | Disputed deletion or consent | S-60, S-62 |
-| Information disclosure | IDOR on photos or injuries, leaked backups, log leaks | S-20, S-30 to S-39, S-50 to S-56, S-86 |
-| Denial of service | Login floods, request flooding, huge uploads | S-40 to S-44 |
-| Elevation of privilege | User calling admin routes or modifying clinical content | S-22, S-24 |
+| Threat                 | Example                                                             | Primary controls                       |
+| ---------------------- | ------------------------------------------------------------------- | -------------------------------------- |
+| Spoofing               | Credential stuffing, session theft                                  | S-10 to S-19                           |
+| Tampering              | Changing another user's injury record, forging a published protocol | S-20 to S-25, S-70                     |
+| Repudiation            | Disputed deletion or consent                                        | S-60, S-62                             |
+| Information disclosure | IDOR on photos or injuries, leaked backups, log leaks               | S-20, S-30 to S-39, S-50 to S-56, S-86 |
+| Denial of service      | Login floods, request flooding, huge uploads                        | S-40 to S-44                           |
+| Elevation of privilege | User calling admin routes or modifying clinical content             | S-22, S-24                             |
 
 ## 3. Authentication and sessions
 

@@ -14,7 +14,7 @@ export default function OnboardingWizard() {
   const [consents, setConsents] = useState({
     health_data: true,
     photos: false,
-    reminders: true,
+    reminders: true
   });
 
   // Step 2: Goal, Schedule & Equipment
@@ -48,7 +48,8 @@ export default function OnboardingWizard() {
           }
           if (data.stepData) {
             if (data.stepData['1']) {
-              if (data.stepData['1'].ageConfirmed !== undefined) setAgeConfirmed(data.stepData['1'].ageConfirmed);
+              if (data.stepData['1'].ageConfirmed !== undefined)
+                setAgeConfirmed(data.stepData['1'].ageConfirmed);
               if (data.stepData['1'].consents) setConsents(data.stepData['1'].consents);
             }
             if (data.stepData['2']) {
@@ -78,7 +79,7 @@ export default function OnboardingWizard() {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify(payload),
+        body: JSON.stringify(payload)
       });
     } catch {
       // Step state remains local
@@ -120,16 +121,16 @@ export default function OnboardingWizard() {
               clinicianConfirmed,
               side: injuryArea.endsWith('_l') ? 'left' : injuryArea.endsWith('_r') ? 'right' : 'na',
               redFlags: hasRedFlags,
-              redFlagsAcknowledged,
+              redFlagsAcknowledged
             }
-          : undefined,
+          : undefined
       };
 
       const res = await fetch('/api/v1/me/onboarding/complete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify(payload),
+        body: JSON.stringify(payload)
       });
 
       const data = await res.json();
@@ -156,14 +157,19 @@ export default function OnboardingWizard() {
             {
               id: 'inj-initial',
               area: injuryArea,
-              name: injuryArea === 'knee_r' ? 'Right Knee' : injuryArea === 'knee_l' ? 'Left Knee' : 'Lower Back',
+              name:
+                injuryArea === 'knee_r'
+                  ? 'Right Knee'
+                  : injuryArea === 'knee_l'
+                    ? 'Left Knee'
+                    : 'Lower Back',
               severity,
               status: 'recovering',
               clinicianConfirmed,
-              onsetDate: new Date().toISOString().slice(0, 10),
-            },
+              onsetDate: new Date().toISOString().slice(0, 10)
+            }
           ]
-        : [],
+        : []
     });
     navigate('/today');
   };
@@ -206,7 +212,9 @@ export default function OnboardingWizard() {
         {step === 1 && (
           <div className="space-y-5">
             <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-amber-950 text-xs leading-relaxed">
-              <span className="font-bold">Age Gate Requirement (PLAT-03):</span> Fitness Hub is strictly for adults 18 and older. Your birth date is encrypted at rest using isolated keys.
+              <span className="font-bold">Age Gate Requirement (PLAT-03):</span> Fitness Hub is
+              strictly for adults 18 and older. Your birth date is encrypted at rest using isolated
+              keys.
             </div>
 
             <label className="flex items-start space-x-3 p-3.5 rounded-xl border border-stone-200 bg-stone-50 cursor-pointer">
@@ -233,18 +241,18 @@ export default function OnboardingWizard() {
                 {
                   key: 'health_data',
                   title: 'Health & Injury Data',
-                  desc: 'Store pain check-ins, injury ratings, and rehab logs (AES-256 encrypted).',
+                  desc: 'Store pain check-ins, injury ratings, and rehab logs (AES-256 encrypted).'
                 },
                 {
                   key: 'photos',
                   title: 'Private Progress Photos',
-                  desc: 'Store weekly progress photos in private cloud storage with signed 10-minute expiring links.',
+                  desc: 'Store weekly progress photos in private cloud storage with signed 10-minute expiring links.'
                 },
                 {
                   key: 'reminders',
                   title: 'Training Reminders',
-                  desc: 'Optional workout and check-in email reminders with quiet hours.',
-                },
+                  desc: 'Optional workout and check-in email reminders with quiet hours.'
+                }
               ].map((item) => (
                 <label
                   key={item.key}
@@ -253,9 +261,7 @@ export default function OnboardingWizard() {
                   <input
                     type="checkbox"
                     checked={consents[item.key]}
-                    onChange={(e) =>
-                      setConsents({ ...consents, [item.key]: e.target.checked })
-                    }
+                    onChange={(e) => setConsents({ ...consents, [item.key]: e.target.checked })}
                     className="mt-0.5 rounded text-[#D95338] focus:ring-[#D95338]"
                   />
                   <div>
@@ -288,7 +294,7 @@ export default function OnboardingWizard() {
                   { id: 'hypertrophy', label: 'Hypertrophy (Muscle)' },
                   { id: 'strength', label: 'Strength & Power' },
                   { id: 'endurance', label: 'Endurance & Stamina' },
-                  { id: 'general_fitness', label: 'General Fitness' },
+                  { id: 'general_fitness', label: 'General Fitness' }
                 ].map((g) => (
                   <button
                     key={g.id}
@@ -364,7 +370,7 @@ export default function OnboardingWizard() {
                   { id: 'machine', label: 'Pin Machines' },
                   { id: 'bodyweight', label: 'Bodyweight' },
                   { id: 'bands', label: 'Resistance Bands' },
-                  { id: 'kettlebell', label: 'Kettlebells' },
+                  { id: 'kettlebell', label: 'Kettlebells' }
                 ].map((eq) => (
                   <button
                     key={eq.id}
@@ -404,7 +410,8 @@ export default function OnboardingWizard() {
         {step === 3 && (
           <div className="space-y-5">
             <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 text-xs text-stone-600 leading-relaxed">
-              If you have any joint pain or recent injury, the skip engine will automatically swap or block aggravating exercises from your plan.
+              If you have any joint pain or recent injury, the skip engine will automatically swap
+              or block aggravating exercises from your plan.
             </div>
 
             <div className="flex gap-3">
@@ -445,7 +452,7 @@ export default function OnboardingWizard() {
                       { id: 'lower_back', label: 'Lower Back' },
                       { id: 'shoulder_r', label: 'Right Shoulder' },
                       { id: 'shoulder_l', label: 'Left Shoulder' },
-                      { id: 'hip_r', label: 'Right Hip' },
+                      { id: 'hip_r', label: 'Right Hip' }
                     ].map((area) => (
                       <button
                         key={area.id}
@@ -509,7 +516,9 @@ export default function OnboardingWizard() {
                       className="mt-0.5 rounded text-amber-600 focus:ring-amber-500"
                     />
                     <div className="text-xs text-stone-800">
-                      <span className="font-bold">Red Flag Symptoms:</span> Check if you have sudden severe onset, radiating numbness/tingling, joint locking, or recent traumatic impact.
+                      <span className="font-bold">Red Flag Symptoms:</span> Check if you have sudden
+                      severe onset, radiating numbness/tingling, joint locking, or recent traumatic
+                      impact.
                     </div>
                   </label>
 
@@ -520,7 +529,12 @@ export default function OnboardingWizard() {
                         <span>Clinical Safety Gate Active & Emergency Guidance</span>
                       </div>
                       <p className="leading-relaxed">
-                        Fitness Hub is not a medical provider. Red flags require direct physician evaluation. If you experience severe unexplained chest pain, acute loss of bowel or bladder control, severe radiating numbness, or inability to bear weight after acute trauma, please seek immediate emergency medical care (call emergency services or go to the nearest emergency room). Do not begin loaded training.
+                        Fitness Hub is not a medical provider. Red flags require direct physician
+                        evaluation. If you experience severe unexplained chest pain, acute loss of
+                        bowel or bladder control, severe radiating numbness, or inability to bear
+                        weight after acute trauma, please seek immediate emergency medical care
+                        (call emergency services or go to the nearest emergency room). Do not begin
+                        loaded training.
                       </p>
                       <label className="flex items-start space-x-2 cursor-pointer pt-1">
                         <input
@@ -530,7 +544,8 @@ export default function OnboardingWizard() {
                           className="mt-0.5 rounded text-rose-600 focus:ring-rose-500"
                         />
                         <span className="font-semibold text-[11px] text-rose-900">
-                          I understand and will seek professional medical care before starting loaded training.
+                          I understand and will seek professional medical care before starting
+                          loaded training.
                         </span>
                       </label>
                     </div>
@@ -564,7 +579,8 @@ export default function OnboardingWizard() {
               <div>
                 <span className="font-bold">✓ Plan Verified by Clinical Rules Engine</span>
                 <p className="text-[11px] text-emerald-800 mt-0.5">
-                  Generated {minutes}m routine adhering strictly to your equipment and injury clearance.
+                  Generated {minutes}m routine adhering strictly to your equipment and injury
+                  clearance.
                 </p>
               </div>
               <span className="text-xl">🛡️</span>
@@ -595,7 +611,8 @@ export default function OnboardingWizard() {
                       >
                         <span className="font-semibold text-stone-800">Exercise #{iIdx + 1}</span>
                         <span className="text-[11px] font-mono text-stone-500">
-                          {it.prescription.sets} sets × {it.prescription.reps || `${it.prescription.durationSeconds}s`}
+                          {it.prescription.sets} sets ×{' '}
+                          {it.prescription.reps || `${it.prescription.durationSeconds}s`}
                         </span>
                       </div>
                     ))}

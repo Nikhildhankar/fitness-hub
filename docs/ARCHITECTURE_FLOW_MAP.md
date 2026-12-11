@@ -84,28 +84,28 @@ Athletes can follow phase progressions based on published research or attach an 
 ```mermaid
 stateDiagram-v2
     [*] --> Phase1_Protect: Initial Soreness / Prescription Added
-    
+
     state Phase1_Protect {
         [*] --> Isometrics: Tissue calming & unloading
         Isometrics --> ThresholdCheck1: Pain <= 2/10
     }
 
     Phase1_Protect --> Phase2_Mobilise: User confirms graduation criteria
-    
+
     state Phase2_Mobilise {
         [*] --> ActiveROM: Controlled ROM & motor control
         ActiveROM --> ThresholdCheck2: Pain <= 3/10
     }
 
     Phase2_Mobilise --> Phase3_Strengthen: Criteria Met + Athlete Self-Report
-    
+
     state Phase3_Strengthen {
         [*] --> ProgressiveLoading: Slow eccentric & dynamic loading
         ProgressiveLoading --> ThresholdCheck3: Pain <= 3/10
     }
 
     Phase3_Strengthen --> Phase4_Return: Functional Return Ladder Completed
-    
+
     state Phase4_Return {
         [*] --> ReturnToSport: Multi-directional speed & full loading
     }
@@ -115,6 +115,7 @@ stateDiagram-v2
 ```
 
 #### Protocol Priority Hierarchy:
+
 1. **User-Entered Clinician Prescription** (`source: 'clinician'`): Read-only, stored encrypted with user DEK. Cannot override red-flag screening or safety blocks.
 2. **Library Templates Based on Published Research** (`source: 'app_protocol'`): Progressions based on published research (e.g. Malliaras et al. for patellar tendon, McGill for lumbar spine) requiring named physiotherapist sign-off.
 
@@ -136,7 +137,7 @@ sequenceDiagram
     Athlete->>App: Logs Set (Weight, Reps, RPE)
     App->>IDB: Write to sets_cache & sync_queue (UUIDv7 clientId)
     App->>Athlete: Instant UI checkmark (0ms optimistic latency)
-    
+
     alt Online
         Sync->>IDB: Read pending tasks from sync_queue
         Sync->>API: POST /api/v1/sessions/:id/sets (Idempotent by clientId)
@@ -186,7 +187,7 @@ graph LR
 ```mermaid
 graph TD
     AppShell["AppShell Layout (Header, Desktop Nav, Mobile Drawer, Toast)"]
-    
+
     AppShell --> Today["/today — Today's Workout & Fast Set Logger"]
     AppShell --> Plan["/workouts — Workout Generator, Routines & Custom Builder"]
     AppShell --> History["/history — Workout Ledger, Calendar View & Exercise Tracker"]
@@ -202,11 +203,11 @@ graph TD
 
 ## 4. Security & Privacy Guarantees
 
-| Boundary | Enforcement Mechanism | Failure Behavior |
-| :--- | :--- | :--- |
-| **Authentication** | Argon2id password hash, signed session cookies, TOTP 2FA. | 401 Unauthorized with automatic redirect to `/login`. |
-| **CSRF Defense** | `X-CSRF-Token` header validation on all state-changing verbs (`POST`, `PUT`, `PATCH`, `DELETE`) with Origin checking. | 403 Forbidden with client auto-refresh. Pre-flight double-submit on auth routes. |
-| **Data Isolation** | Explicit `WHERE user_id = req.user.id` on every query + PostgreSQL Row-Level Security (RLS). | 404 Not Found on foreign resource access (no leaking of resource existence). |
-| **Health Data Encryption** | AES-256-GCM envelope encryption per user with wrapped DEKs (`user-keys.js`). | Encrypted blobs unreadable without user master credentials. |
-| **Progress Photos** | Sharp EXIF/GPS stripping, stored in private S3 buckets, presigned URLs expiring in 10 minutes. | Zero public access, zero biometric or model training exposure. |
-| **Safety Interception** | Pure deterministic zero-I/O regex pipeline (`safety-router.js`) for free-text notes. | 100% hard refusal of acute medical emergencies and out-of-scope nutrition queries. |
+| Boundary                   | Enforcement Mechanism                                                                                                 | Failure Behavior                                                                   |
+| :------------------------- | :-------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
+| **Authentication**         | Argon2id password hash, signed session cookies, TOTP 2FA.                                                             | 401 Unauthorized with automatic redirect to `/login`.                              |
+| **CSRF Defense**           | `X-CSRF-Token` header validation on all state-changing verbs (`POST`, `PUT`, `PATCH`, `DELETE`) with Origin checking. | 403 Forbidden with client auto-refresh. Pre-flight double-submit on auth routes.   |
+| **Data Isolation**         | Explicit `WHERE user_id = req.user.id` on every query + PostgreSQL Row-Level Security (RLS).                          | 404 Not Found on foreign resource access (no leaking of resource existence).       |
+| **Health Data Encryption** | AES-256-GCM envelope encryption per user with wrapped DEKs (`user-keys.js`).                                          | Encrypted blobs unreadable without user master credentials.                        |
+| **Progress Photos**        | Sharp EXIF/GPS stripping, stored in private S3 buckets, presigned URLs expiring in 10 minutes.                        | Zero public access, zero biometric or model training exposure.                     |
+| **Safety Interception**    | Pure deterministic zero-I/O regex pipeline (`safety-router.js`) for free-text notes.                                  | 100% hard refusal of acute medical emergencies and out-of-scope nutrition queries. |

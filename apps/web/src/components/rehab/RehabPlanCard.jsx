@@ -14,7 +14,7 @@ export default function RehabPlanCard({
   onAdvancePhase,
   onStepBackPhase,
   onOpenFlareUp,
-  isAdvancing = false,
+  isAdvancing = false
 }) {
   const [showAdvanceModal, setShowAdvanceModal] = useState(false);
   const [userConfirms, setUserConfirms] = useState(false);
@@ -30,11 +30,13 @@ export default function RehabPlanCard({
   const isCompleted = plan.state === 'completed';
 
   const stopThreshold = currentPhase.stopThreshold || { pain_max: 3 };
-  const allCriteriaMet = criteriaProgress.length > 0 && criteriaProgress.every(c => c.met);
+  const allCriteriaMet = criteriaProgress.length > 0 && criteriaProgress.every((c) => c.met);
 
   // Check if ROM or strength test self-reports are required by the criteria
-  const hasRomCriteria = currentPhase.graduationCriteria?.some(c => c.type === 'rom_self_report');
-  const hasStrengthCriteria = currentPhase.graduationCriteria?.some(c => c.type === 'strength_test_self_report');
+  const hasRomCriteria = currentPhase.graduationCriteria?.some((c) => c.type === 'rom_self_report');
+  const hasStrengthCriteria = currentPhase.graduationCriteria?.some(
+    (c) => c.type === 'strength_test_self_report'
+  );
 
   const handleConfirmAdvance = async (e) => {
     e.preventDefault();
@@ -49,7 +51,7 @@ export default function RehabPlanCard({
         userConfirms: true,
         rom_self_report: romSelfReport,
         strength_test_self_report: strengthTestSelfReport,
-        note: advanceNote.trim() || undefined,
+        note: advanceNote.trim() || undefined
       });
       setShowAdvanceModal(false);
       setUserConfirms(false);
@@ -69,13 +71,9 @@ export default function RehabPlanCard({
               Rehab Program
             </span>
             {plan.source === 'clinician' ? (
-              <span className="badge-allow">
-                Clinician Protocol
-              </span>
+              <span className="badge-allow">Clinician Protocol</span>
             ) : (
-              <span className="badge-modify">
-                Based on Published Research
-              </span>
+              <span className="badge-modify">Based on Published Research</span>
             )}
           </div>
           <h3 className="text-xl font-extrabold text-stone-900 tracking-tight">
@@ -83,7 +81,14 @@ export default function RehabPlanCard({
           </h3>
           {protocol?.reviewer ? (
             <p className="text-xs text-stone-500 font-mono mt-0.5">
-              Reviewed by {protocol.reviewer.name}, {protocol.reviewer.credential} ({protocol.reviewer.registrationNumber || protocol.reviewer.registration_no || 'Reg Verified'}) · {protocol.reviewed_at ? new Date(protocol.reviewed_at).toISOString().split('T')[0] : 'Signed off'}
+              Reviewed by {protocol.reviewer.name}, {protocol.reviewer.credential} (
+              {protocol.reviewer.registrationNumber ||
+                protocol.reviewer.registration_no ||
+                'Reg Verified'}
+              ) ·{' '}
+              {protocol.reviewed_at
+                ? new Date(protocol.reviewed_at).toISOString().split('T')[0]
+                : 'Signed off'}
             </p>
           ) : (
             <p className="text-xs text-stone-500 font-mono mt-0.5">
@@ -95,9 +100,13 @@ export default function RehabPlanCard({
         {/* Phase Badge */}
         <div className="flex items-center gap-2">
           <div className="px-4 py-2 rounded-2xl bg-stone-100 border border-stone-200 text-right">
-            <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500">Current Stage</p>
+            <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500">
+              Current Stage
+            </p>
             <p className="text-sm font-extrabold text-stone-900">
-              {isCompleted ? 'Completed' : `Phase ${phasePosition}: ${currentPhase.name || 'In Progress'}`}
+              {isCompleted
+                ? 'Completed'
+                : `Phase ${phasePosition}: ${currentPhase.name || 'In Progress'}`}
             </p>
           </div>
         </div>
@@ -109,8 +118,10 @@ export default function RehabPlanCard({
           !
         </span>
         <div className="text-xs text-stone-800 leading-relaxed">
-          <strong className="text-[#D95338] font-bold">Strict Stop Threshold:</strong> Pain rising above{' '}
-          <span className="font-extrabold underline">{stopThreshold.pain_max}/10</span> in 2 consecutive sessions automatically steps the plan back to the previous phase to protect healing tissue.
+          <strong className="text-[#D95338] font-bold">Strict Stop Threshold:</strong> Pain rising
+          above <span className="font-extrabold underline">{stopThreshold.pain_max}/10</span> in 2
+          consecutive sessions automatically steps the plan back to the previous phase to protect
+          healing tissue.
         </div>
       </div>
 
@@ -118,32 +129,42 @@ export default function RehabPlanCard({
       {!isCompleted && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
           <div className="bg-[#FAF8F5] border border-stone-200 rounded-2xl p-5">
-            <h4 className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 mb-2.5">Phase Goals</h4>
+            <h4 className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 mb-2.5">
+              Phase Goals
+            </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-stone-700">
-              {(currentPhase.goals || ['Reduce pain and restore initial mobility']).map((goal, idx) => (
-                <li key={idx} className="flex items-start gap-2">
-                  <span className="text-[#D95338] font-bold mt-0.5">•</span>
-                  <span>{goal}</span>
-                </li>
-              ))}
+              {(currentPhase.goals || ['Reduce pain and restore initial mobility']).map(
+                (goal, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-[#D95338] font-bold mt-0.5">•</span>
+                    <span>{goal}</span>
+                  </li>
+                )
+              )}
             </ul>
           </div>
 
           <div className="bg-[#FAF8F5] border border-stone-200 rounded-2xl p-5">
-            <h4 className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 mb-2.5">Graduation Checklist</h4>
+            <h4 className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 mb-2.5">
+              Graduation Checklist
+            </h4>
             <ul className="space-y-2 text-xs">
               {(criteriaProgress.length > 0
                 ? criteriaProgress
-                : (currentPhase.graduationCriteria || []).map(c => ({ label: c.label || c.type, met: false }))
+                : (currentPhase.graduationCriteria || []).map((c) => ({
+                    label: c.label || c.type,
+                    met: false
+                  }))
               ).map((crit, idx) => (
-                <li key={idx} className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-stone-200">
+                <li
+                  key={idx}
+                  className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-stone-200"
+                >
                   <span className={crit.met ? 'text-stone-900 font-bold' : 'text-stone-500'}>
                     {crit.label}
                   </span>
                   {crit.met ? (
-                    <span className="badge-allow">
-                      ✓ Met
-                    </span>
+                    <span className="badge-allow">✓ Met</span>
                   ) : (
                     <span className="text-stone-400 font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-stone-100">
                       Pending
@@ -215,7 +236,8 @@ export default function RehabPlanCard({
               Advance to Phase {phasePosition + 1}
             </h3>
             <p className="text-xs text-stone-600 mb-4 leading-relaxed">
-              Clinical rules require zero auto-advancement. Progression only occurs when you verify that you have satisfied all criteria without sharp pain or instability.
+              Clinical rules require zero auto-advancement. Progression only occurs when you verify
+              that you have satisfied all criteria without sharp pain or instability.
             </p>
 
             {errorMsg && (
@@ -235,7 +257,9 @@ export default function RehabPlanCard({
                     className="mt-0.5 w-4 h-4 rounded text-[#D95338] bg-white border-stone-300 focus:ring-[#D95338]"
                   />
                   <span className="text-xs text-stone-700">
-                    <strong className="text-stone-900 block font-bold">Full Pain-Free Range of Motion</strong>
+                    <strong className="text-stone-900 block font-bold">
+                      Full Pain-Free Range of Motion
+                    </strong>
                     I can move through the prescribed range without sharp discomfort or guarding.
                   </span>
                 </label>
@@ -251,7 +275,9 @@ export default function RehabPlanCard({
                     className="mt-0.5 w-4 h-4 rounded text-[#D95338] bg-white border-stone-300 focus:ring-[#D95338]"
                   />
                   <span className="text-xs text-stone-700">
-                    <strong className="text-stone-900 block font-bold">Strength / Stability Test Passed</strong>
+                    <strong className="text-stone-900 block font-bold">
+                      Strength / Stability Test Passed
+                    </strong>
                     I completed the prescribed stability test without compensatory movement.
                   </span>
                 </label>
@@ -267,7 +293,9 @@ export default function RehabPlanCard({
                   className="mt-0.5 w-4 h-4 rounded text-[#D95338] bg-white border-stone-300 focus:ring-[#D95338]"
                 />
                 <span className="text-xs text-amber-950">
-                  <strong className="text-amber-900 block font-bold">User Confirmation (Mandatory)</strong>
+                  <strong className="text-amber-900 block font-bold">
+                    User Confirmation (Mandatory)
+                  </strong>
                   I explicitly confirm that I am ready to advance to Phase {phasePosition + 1}.
                 </span>
               </label>

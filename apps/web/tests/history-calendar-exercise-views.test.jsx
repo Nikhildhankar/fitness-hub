@@ -10,21 +10,21 @@ const mockNavigate = vi.fn();
 vi.mock('../src/router/Router.jsx', () => ({
   useRouter: () => ({
     navigate: mockNavigate,
-    currentPath: '/history',
-  }),
+    currentPath: '/history'
+  })
 }));
 
 const mockUser = {
   id: 'usr-phase5-test',
   email: 'athlete@example.com',
-  displayName: 'Athlete Five',
+  displayName: 'Athlete Five'
 };
 
 vi.mock('../src/context/AuthContext.jsx', () => ({
   useAuth: () => ({
-    user: mockUser,
+    user: mockUser
   }),
-  AuthProvider: ({ children }) => <div>{children}</div>,
+  AuthProvider: ({ children }) => <div>{children}</div>
 }));
 
 const sampleSessions = [
@@ -40,11 +40,39 @@ const sampleSessions = [
     painScore: 0,
     notes: 'Good chest pump, smooth reps on bench',
     sets: [
-      { setIndex: 1, exerciseName: 'Barbell Flat Bench Press', isWarmup: true, weightKg: 40, reps: 10, rpe: 6 },
-      { setIndex: 2, exerciseName: 'Barbell Flat Bench Press', isWarmup: false, weightKg: 80, reps: 8, rpe: 8 },
-      { setIndex: 3, exerciseName: 'Barbell Flat Bench Press', isWarmup: false, weightKg: 85, reps: 6, rpe: 8.5 },
-      { setIndex: 4, exerciseName: 'Incline Dumbbell Press', isWarmup: false, weightKg: 30, reps: 10, rpe: 8 },
-    ],
+      {
+        setIndex: 1,
+        exerciseName: 'Barbell Flat Bench Press',
+        isWarmup: true,
+        weightKg: 40,
+        reps: 10,
+        rpe: 6
+      },
+      {
+        setIndex: 2,
+        exerciseName: 'Barbell Flat Bench Press',
+        isWarmup: false,
+        weightKg: 80,
+        reps: 8,
+        rpe: 8
+      },
+      {
+        setIndex: 3,
+        exerciseName: 'Barbell Flat Bench Press',
+        isWarmup: false,
+        weightKg: 85,
+        reps: 6,
+        rpe: 8.5
+      },
+      {
+        setIndex: 4,
+        exerciseName: 'Incline Dumbbell Press',
+        isWarmup: false,
+        weightKg: 30,
+        reps: 10,
+        rpe: 8
+      }
+    ]
   },
   {
     id: 'sess-102',
@@ -59,19 +87,29 @@ const sampleSessions = [
     painRegion: 'Right hamstring tightness',
     notes: 'Mild twinge, kept load conservative',
     sets: [
-      { setIndex: 1, exerciseName: 'Trap Bar Deadlift', isWarmup: false, weightKg: 100, reps: 5, rpe: 7 },
-      { setIndex: 2, exerciseName: 'Trap Bar Deadlift', isWarmup: false, weightKg: 110, reps: 5, rpe: 7.5 },
-      { setIndex: 3, exerciseName: 'Dead Bug', isWarmup: false, weightKg: 0, reps: 15, rpe: 6 },
-    ],
-  },
+      {
+        setIndex: 1,
+        exerciseName: 'Trap Bar Deadlift',
+        isWarmup: false,
+        weightKg: 100,
+        reps: 5,
+        rpe: 7
+      },
+      {
+        setIndex: 2,
+        exerciseName: 'Trap Bar Deadlift',
+        isWarmup: false,
+        weightKg: 110,
+        reps: 5,
+        rpe: 7.5
+      },
+      { setIndex: 3, exerciseName: 'Dead Bug', isWarmup: false, weightKg: 0, reps: 15, rpe: 6 }
+    ]
+  }
 ];
 
 function renderWithProviders(ui) {
-  return render(
-    <ToastProvider>
-      {ui}
-    </ToastProvider>
-  );
+  return render(<ToastProvider>{ui}</ToastProvider>);
 }
 
 describe('Phase 5: Activity History Calendar, Day, and Per-Exercise Views', () => {
@@ -83,12 +121,12 @@ describe('Phase 5: Activity History Calendar, Day, and Per-Exercise Views', () =
       if (url.includes('/api/v1/sessions')) {
         return Promise.resolve({
           ok: true,
-          json: async () => ({ items: sampleSessions, total: sampleSessions.length }),
+          json: async () => ({ items: sampleSessions, total: sampleSessions.length })
         });
       }
       return Promise.resolve({
         ok: true,
-        json: async () => ({}),
+        json: async () => ({})
       });
     });
   });
@@ -194,7 +232,9 @@ describe('Phase 5: ProgramsPage Separation and Read-Only Catalog', () => {
     // In modal, ensure no "Train Day 1 Now"
     expect(screen.queryByText(/Train Day 1 Now/i)).toBeNull();
     // Ensure "Use this Program (Copy to My Plans)" is present
-    expect(screen.getByRole('button', { name: /Use this Program \(Copy to My Plans\)/i })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /Use this Program \(Copy to My Plans\)/i })
+    ).toBeTruthy();
   });
 
   it('clicking Use this Program copies template routines to user saved routines in Workout Builder', () => {

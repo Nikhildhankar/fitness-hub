@@ -3,12 +3,12 @@ import {
   rankSubstitutions,
   generateWarmUp,
   generateMobilityRoutine,
-  generatePrehabBlock,
+  generatePrehabBlock
 } from '../src/index.js';
 
 describe('review_required filtering invariant', () => {
   const highSeverityInjury = [
-    { id: 'inj-1', area: 'shoulder_r', status: 'active', severity: 8, clinician_confirmed: false },
+    { id: 'inj-1', area: 'shoulder_r', status: 'active', severity: 8, clinician_confirmed: false }
   ];
 
   const reviewRule = [
@@ -16,8 +16,8 @@ describe('review_required filtering invariant', () => {
       injury_area: 'shoulder_r',
       match_region: 'shoulder_r',
       action: 'review_required',
-      reason: 'High severity requires clinician review',
-    },
+      reason: 'High severity requires clinician review'
+    }
   ];
 
   const candidatePool = [
@@ -28,7 +28,7 @@ describe('review_required filtering invariant', () => {
       body_regions: ['shoulder_r'],
       equipment: ['bodyweight'],
       is_loaded: false,
-      difficulty: 1,
+      difficulty: 1
     },
     {
       id: 'ex-safe-hip',
@@ -37,16 +37,20 @@ describe('review_required filtering invariant', () => {
       body_regions: ['hip_r'],
       equipment: ['bodyweight'],
       is_loaded: false,
-      difficulty: 1,
-    },
+      difficulty: 1
+    }
   ];
 
   it('excludes review_required exercises from rankSubstitutions', () => {
     const subs = rankSubstitutions({
-      targetExercise: { id: 'ex-target', movement_pattern: 'mobility', body_regions: ['shoulder_r'] },
+      targetExercise: {
+        id: 'ex-target',
+        movement_pattern: 'mobility',
+        body_regions: ['shoulder_r']
+      },
       injuries: highSeverityInjury,
       libraryExercises: candidatePool,
-      rules: reviewRule,
+      rules: reviewRule
     });
     expect(subs.map((s) => s.exercise.id)).not.toContain('ex-review-shoulder');
   });
@@ -56,7 +60,7 @@ describe('review_required filtering invariant', () => {
       mainExercises: [{ body_regions: ['shoulder_r'], equipment: ['bodyweight'] }],
       injuries: highSeverityInjury,
       libraryExercises: candidatePool,
-      rules: reviewRule,
+      rules: reviewRule
     });
     expect(warmup.exercises.map((e) => e.exercise.id)).not.toContain('ex-review-shoulder');
   });
@@ -66,15 +70,19 @@ describe('review_required filtering invariant', () => {
       area: 'shoulder_r',
       injuries: highSeverityInjury,
       libraryExercises: candidatePool,
-      rules: reviewRule,
+      rules: reviewRule
     });
-    expect(mobility.items.map((i) => i.exerciseId || i.exercise?.id || i.id)).not.toContain('ex-review-shoulder');
+    expect(mobility.items.map((i) => i.exerciseId || i.exercise?.id || i.id)).not.toContain(
+      'ex-review-shoulder'
+    );
 
     const prehab = generatePrehabBlock({
       injuries: highSeverityInjury,
       libraryExercises: candidatePool,
-      rules: reviewRule,
+      rules: reviewRule
     });
-    expect((prehab?.items || []).map((i) => i.exerciseId || i.exercise?.id || i.id)).not.toContain('ex-review-shoulder');
+    expect((prehab?.items || []).map((i) => i.exerciseId || i.exercise?.id || i.id)).not.toContain(
+      'ex-review-shoulder'
+    );
   });
 });

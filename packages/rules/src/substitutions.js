@@ -19,7 +19,7 @@ export function rankSubstitutions({
   libraryExercises = [],
   rules = [],
   availableEquipment = null,
-  maxResults = 5,
+  maxResults = 5
 }) {
   if (!targetExercise || !Array.isArray(libraryExercises)) {
     return [];
@@ -34,8 +34,9 @@ export function rankSubstitutions({
 
     // Equipment filter if user provided equipment list
     if (availableEquipment && Array.isArray(candidate.equipment)) {
-      const hasRequiredEquip = candidate.equipment.length === 0 ||
-        candidate.equipment.every(eq => eq === 'bodyweight' || availableEquipment.includes(eq));
+      const hasRequiredEquip =
+        candidate.equipment.length === 0 ||
+        candidate.equipment.every((eq) => eq === 'bodyweight' || availableEquipment.includes(eq));
       if (!hasRequiredEquip) {
         continue;
       }
@@ -51,7 +52,10 @@ export function rankSubstitutions({
     let score = 0;
 
     // Movement pattern match (highest similarity)
-    if (candidate.movement_pattern && candidate.movement_pattern === targetExercise.movement_pattern) {
+    if (
+      candidate.movement_pattern &&
+      candidate.movement_pattern === targetExercise.movement_pattern
+    ) {
       score += 50;
     }
 
@@ -84,7 +88,7 @@ export function rankSubstitutions({
     // Equipment alignment with target
     if (Array.isArray(targetExercise.equipment) && Array.isArray(candidate.equipment)) {
       const candEquipSet = new Set(candidate.equipment);
-      const overlap = targetExercise.equipment.filter(eq => candEquipSet.has(eq));
+      const overlap = targetExercise.equipment.filter((eq) => candEquipSet.has(eq));
       if (overlap.length > 0) {
         score += 10;
       }
@@ -93,7 +97,7 @@ export function rankSubstitutions({
     // Place alignment
     if (Array.isArray(targetExercise.places) && Array.isArray(candidate.places)) {
       const candPlaceSet = new Set(candidate.places);
-      const placeOverlap = targetExercise.places.filter(p => candPlaceSet.has(p));
+      const placeOverlap = targetExercise.places.filter((p) => candPlaceSet.has(p));
       if (placeOverlap.length > 0) {
         score += 5;
       }
@@ -105,7 +109,7 @@ export function rankSubstitutions({
       reasons: classification.reasons,
       modifyTo: classification.modifyTo,
       modifyNote: classification.modifyNote,
-      score,
+      score
     });
   }
 

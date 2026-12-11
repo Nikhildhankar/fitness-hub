@@ -6,14 +6,14 @@ import {
   getCachedSet,
   getPendingTasks,
   clearSyncQueue,
-  closeDb,
+  closeDb
 } from '../src/db/indexeddb.js';
 import {
   logSetOptimistic,
   createSessionOptimistic,
   editSetOptimistic,
   deleteSetOptimistic,
-  drainSyncQueue,
+  drainSyncQueue
 } from '../src/sync/engine.js';
 
 describe('Offline Session Logging & Sync Protocol (WORK-07)', () => {
@@ -31,7 +31,7 @@ describe('Offline Session Logging & Sync Protocol (WORK-07)', () => {
 
       // Valid format: 8-4-4-4-12 hex
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-      expect(uuids.every(u => uuidRegex.test(u))).toBe(true);
+      expect(uuids.every((u) => uuidRegex.test(u))).toBe(true);
 
       // All unique
       const set = new Set(uuids);
@@ -56,7 +56,7 @@ describe('Offline Session Logging & Sync Protocol (WORK-07)', () => {
           setIndex: 0,
           reps: 8,
           weightKg: 80,
-          rpe: 8,
+          rpe: 8
         },
         { isOffline: true }
       );
@@ -93,14 +93,14 @@ describe('Offline Session Logging & Sync Protocol (WORK-07)', () => {
         if (serverDatabase.has(idempotencyKey)) {
           return {
             status: 409,
-            json: async () => ({ code: 'CONFLICT', message: 'Set already logged' }),
+            json: async () => ({ code: 'CONFLICT', message: 'Set already logged' })
           };
         }
 
         serverDatabase.set(idempotencyKey, body);
         return {
           status: 201,
-          json: async () => ({ id: generateUuidV7(), ...body }),
+          json: async () => ({ id: generateUuidV7(), ...body })
         };
       };
 
@@ -121,7 +121,7 @@ describe('Offline Session Logging & Sync Protocol (WORK-07)', () => {
               setIndex: totalLoggedSets,
               reps: 10 + s,
               weightKg: 60 + cycle,
-              rpe: 7.5,
+              rpe: 7.5
             },
             { isOffline: true, fetchFn: mockFetch }
           );
@@ -190,7 +190,7 @@ describe('Offline Session Logging & Sync Protocol (WORK-07)', () => {
       // Mock fetch returning 409 Conflict (e.g. duplicate UUID already logged)
       const mockFetch409 = async () => ({
         status: 409,
-        json: async () => ({ code: 'CONFLICT', message: 'Set already logged' }),
+        json: async () => ({ code: 'CONFLICT', message: 'Set already logged' })
       });
 
       const drainResult = await drainSyncQueue(mockFetch409);
@@ -216,7 +216,10 @@ describe('Offline Session Logging & Sync Protocol (WORK-07)', () => {
       // Mock fetch returning 422 Unprocessable Entity (e.g. active injury rule violation)
       const mockFetch422 = async () => ({
         status: 422,
-        json: async () => ({ code: 'RULE_VIOLATION', message: 'Exercise contraindicated for acute lumbar strain' }),
+        json: async () => ({
+          code: 'RULE_VIOLATION',
+          message: 'Exercise contraindicated for acute lumbar strain'
+        })
       });
 
       const drainResult = await drainSyncQueue(mockFetch422);

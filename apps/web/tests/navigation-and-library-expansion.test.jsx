@@ -8,7 +8,10 @@ afterEach(() => {
 });
 import AppShell from '../src/components/layout/AppShell.jsx';
 import ExerciseLibraryPage from '../src/pages/ExerciseLibraryPage.jsx';
-import { COMPREHENSIVE_EXERCISES, evaluateExerciseSafety } from '../src/data/exerciseLibraryData.js';
+import {
+  COMPREHENSIVE_EXERCISES,
+  evaluateExerciseSafety
+} from '../src/data/exerciseLibraryData.js';
 
 // Mock Auth Context
 const mockUser = {
@@ -22,7 +25,7 @@ const mockUser = {
       name: 'Patellofemoral Pain Syndrome',
       stage: 'acute',
       severity: 5,
-      isRedFlag: false,
+      isRedFlag: false
     },
     {
       id: 'inj_shoulder_1',
@@ -30,16 +33,16 @@ const mockUser = {
       name: 'Subacromial Impingement',
       stage: 'subacute',
       severity: 4,
-      isRedFlag: false,
-    },
-  ],
+      isRedFlag: false
+    }
+  ]
 };
 
 vi.mock('../src/context/AuthContext.jsx', () => ({
   useAuth: () => ({
     user: mockUser,
-    logout: vi.fn(),
-  }),
+    logout: vi.fn()
+  })
 }));
 
 // Mock Router Context
@@ -51,8 +54,8 @@ const mockNavigate = vi.fn((path) => {
 vi.mock('../src/router/Router.jsx', () => ({
   useRouter: () => ({
     currentPath,
-    navigate: mockNavigate,
-  }),
+    navigate: mockNavigate
+  })
 }));
 
 describe('Phase 6: Navigation Consolidation & 150-Exercise Library', () => {
@@ -111,7 +114,7 @@ describe('Phase 6: Navigation Consolidation & 150-Exercise Library', () => {
         'Kneeling Ab Wheel Rollout',
         'Standing Pallof Press',
         'Copenhagen Adductor Plank (Long Lever)',
-        'Bird-Dog Contralateral Extension',
+        'Bird-Dog Contralateral Extension'
       ];
 
       for (const name of requiredNames) {
@@ -142,7 +145,7 @@ describe('Phase 6: Navigation Consolidation & 150-Exercise Library', () => {
       expect(bicepCurl).toBeDefined();
 
       const evaluation = evaluateExerciseSafety(bicepCurl, [
-        { bodyPart: 'knee_r', name: 'Patella Tendonitis', severity: 4 },
+        { bodyPart: 'knee_r', name: 'Patella Tendonitis', severity: 4 }
       ]);
       expect(evaluation.status).toBe('allow');
       expect(evaluation.badge).toBe('allow');
@@ -155,7 +158,7 @@ describe('Phase 6: Navigation Consolidation & 150-Exercise Library', () => {
       expect(squat).toBeDefined();
 
       const evaluation = evaluateExerciseSafety(squat, [
-        { bodyPart: 'knee_r', name: 'Meniscus Tear', severity: 5, stage: 'acute' },
+        { bodyPart: 'knee_r', name: 'Meniscus Tear', severity: 5, stage: 'acute' }
       ]);
       expect(evaluation.status).toBe('block');
       expect(evaluation.blocked).toBe(true);
@@ -168,7 +171,7 @@ describe('Phase 6: Navigation Consolidation & 150-Exercise Library', () => {
       expect(bench).toBeDefined();
 
       const evaluation = evaluateExerciseSafety(bench, [
-        { bodyPart: 'shoulder_l', name: 'Rotator Cuff Tendinopathy', severity: 4 },
+        { bodyPart: 'shoulder_l', name: 'Rotator Cuff Tendinopathy', severity: 4 }
       ]);
       expect(evaluation.status).toBe('modify');
       expect(evaluation.allowed).toBe(true);
@@ -180,7 +183,7 @@ describe('Phase 6: Navigation Consolidation & 150-Exercise Library', () => {
       expect(deadlift).toBeDefined();
 
       const evalReview = evaluateExerciseSafety(deadlift, [
-        { bodyPart: 'lumbar_spine', name: 'Acute Cauda Equina', severity: 9, isRedFlag: true },
+        { bodyPart: 'lumbar_spine', name: 'Acute Cauda Equina', severity: 9, isRedFlag: true }
       ]);
       expect(evalReview.status).toBe('review_required');
       expect(evalReview.blocked).toBe(true);

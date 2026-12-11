@@ -113,4 +113,3 @@ describe('API Clients (privateApi & checkupApi)', () => {
     });
   });
 });
-

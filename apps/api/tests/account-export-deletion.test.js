@@ -75,9 +75,7 @@ describe('Account Export, Deletion & Crypto-Shredding (PROG-05, S-63, S-64)', ()
   });
 
   it('GET /api/v1/jobs/:id retrieves export status and signed download URL', async () => {
-    const res = await request(app)
-      .get(`/api/v1/jobs/${exportJobId}`)
-      .set('Cookie', cookieA);
+    const res = await request(app).get(`/api/v1/jobs/${exportJobId}`).set('Cookie', cookieA);
 
     expect(res.status).toBe(200);
     expect(res.body.id).toBe(exportJobId);
@@ -87,9 +85,7 @@ describe('Account Export, Deletion & Crypto-Shredding (PROG-05, S-63, S-64)', ()
   });
 
   it('GET /api/v1/jobs/:id enforces user isolation (User B cannot see User A job)', async () => {
-    const res = await request(app)
-      .get(`/api/v1/jobs/${exportJobId}`)
-      .set('Cookie', cookieB);
+    const res = await request(app).get(`/api/v1/jobs/${exportJobId}`).set('Cookie', cookieB);
 
     expect(res.status).toBe(404);
   });
@@ -133,10 +129,9 @@ describe('Account Export, Deletion & Crypto-Shredding (PROG-05, S-63, S-64)', ()
     expect(res.body.deletionScheduledFor).toBeDefined();
 
     // Verify deletion_requested_at is populated in database
-    const { rows } = await pool.query(
-      `SELECT deletion_requested_at FROM users WHERE id = $1`,
-      [userA.id]
-    );
+    const { rows } = await pool.query(`SELECT deletion_requested_at FROM users WHERE id = $1`, [
+      userA.id
+    ]);
     expect(rows[0].deletion_requested_at).not.toBeNull();
   });
 
@@ -148,10 +143,9 @@ describe('Account Export, Deletion & Crypto-Shredding (PROG-05, S-63, S-64)', ()
 
     expect(res.status).toBe(204);
 
-    const { rows } = await pool.query(
-      `SELECT deletion_requested_at FROM users WHERE id = $1`,
-      [userA.id]
-    );
+    const { rows } = await pool.query(`SELECT deletion_requested_at FROM users WHERE id = $1`, [
+      userA.id
+    ]);
     expect(rows[0].deletion_requested_at).toBeNull();
   });
 
@@ -160,17 +154,15 @@ describe('Account Export, Deletion & Crypto-Shredding (PROG-05, S-63, S-64)', ()
     expect(result.shredded).toBe(true);
 
     // Verify DEK has been destroyed in user_data_keys
-    const { rows: keyRows } = await pool.query(
-      `SELECT * FROM user_data_keys WHERE user_id = $1`,
-      [userA.id]
-    );
+    const { rows: keyRows } = await pool.query(`SELECT * FROM user_data_keys WHERE user_id = $1`, [
+      userA.id
+    ]);
     expect(keyRows.length).toBe(0);
 
     // Verify user marked as deleted_at
-    const { rows: userRows } = await pool.query(
-      `SELECT deleted_at FROM users WHERE id = $1`,
-      [userA.id]
-    );
+    const { rows: userRows } = await pool.query(`SELECT deleted_at FROM users WHERE id = $1`, [
+      userA.id
+    ]);
     expect(userRows[0].deleted_at).not.toBeNull();
   });
 });

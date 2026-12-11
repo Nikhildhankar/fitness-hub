@@ -157,7 +157,8 @@ export const FIXTURE_RULES = [
     action: 'modify',
     modify_to_exercise_id: '10000000-0000-0000-0000-000000000004', // Incline DB Press
     modify_note: 'Substitute strict overhead pressing with an incline angle (30-45 deg).',
-    reason_user: 'Right shoulder impingement: modify overhead movement to avoid subacromial pinching.',
+    reason_user:
+      'Right shoulder impingement: modify overhead movement to avoid subacromial pinching.',
     applies_when_resolved: false,
     status: 'published'
   },

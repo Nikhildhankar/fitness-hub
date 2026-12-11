@@ -29,7 +29,7 @@ cues:
   - Screw your feet into the floor to activate the hips.
   - Big breath into the belly, brace like taking a punch.
   - Drive the floor away on the way up.
-tempo: "3-1-1-0"
+tempo: '3-1-1-0'
 default_prescription:
   sets: 3
   reps: 8
@@ -40,7 +40,7 @@ reviewer:
   name: Dr. Marcus Vance
   credential: PT, DPT, OCS
   registration_no: PT-90421
-reviewed_on: "2026-01-15"
+reviewed_on: '2026-01-15'
 aliases:
   - Back Squat
   - Barbell Squat

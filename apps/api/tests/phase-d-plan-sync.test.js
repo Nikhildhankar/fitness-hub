@@ -108,11 +108,11 @@ describe('Phase D: Plan Area, Session Snapshot, Resilient Sync & Isolation', () 
                 {
                   exerciseId: testExercise.id,
                   position: 0,
-                  prescription: { sets: 3, reps: 10, rpe: 8 },
-                },
-              ],
-            },
-          ],
+                  prescription: { sets: 3, reps: 10, rpe: 8 }
+                }
+              ]
+            }
+          ]
         });
 
       expect(res.status).toBe(201);
@@ -130,7 +130,7 @@ describe('Phase D: Plan Area, Session Snapshot, Resilient Sync & Isolation', () 
           clientId: clientSessionUuid,
           planId: createdPlanId,
           startedAt: new Date().toISOString(),
-          localDate: '2026-10-29',
+          localDate: '2026-10-29'
         });
 
       expect(res.status).toBe(201);
@@ -149,7 +149,7 @@ describe('Phase D: Plan Area, Session Snapshot, Resilient Sync & Isolation', () 
         .set('Cookie', cookieA)
         .set('x-csrf-token', csrfA)
         .send({
-          name: 'Completely Changed Plan Name',
+          name: 'Completely Changed Plan Name'
         });
       expect(updateRes.status).toBe(200);
 
@@ -169,7 +169,7 @@ describe('Phase D: Plan Area, Session Snapshot, Resilient Sync & Isolation', () 
       const customSnapshot = {
         name: 'Offline Generated Plan',
         routineId: 'custom-routine-123',
-        exercises: [{ id: testExercise.id, name: 'Offline Pushup', sets: 4 }],
+        exercises: [{ id: testExercise.id, name: 'Offline Pushup', sets: 4 }]
       };
 
       const res = await request(app)
@@ -180,7 +180,7 @@ describe('Phase D: Plan Area, Session Snapshot, Resilient Sync & Isolation', () 
           clientId: crypto.randomUUID(),
           startedAt: new Date().toISOString(),
           localDate: '2026-10-29',
-          planSnapshot: customSnapshot,
+          planSnapshot: customSnapshot
         });
 
       expect(res.status).toBe(201);
@@ -201,7 +201,7 @@ describe('Phase D: Plan Area, Session Snapshot, Resilient Sync & Isolation', () 
           area: 'shoulder_l',
           side: 'left',
           severity: 3,
-          status: 'active',
+          status: 'active'
         });
       expect(injRes.status).toBe(201);
       injuryId = injRes.body.id;
@@ -221,10 +221,10 @@ describe('Phase D: Plan Area, Session Snapshot, Resilient Sync & Isolation', () 
             {
               injuryId,
               severity: 4,
-              status: 'recovering',
-            },
+              status: 'recovering'
+            }
           ],
-          note: 'Left shoulder feels much more stable after rotator cuff external rotations.',
+          note: 'Left shoulder feels much more stable after rotator cuff external rotations.'
         });
 
       expect(res.status).toBe(200);
@@ -260,11 +260,11 @@ describe('Phase D: Plan Area, Session Snapshot, Resilient Sync & Isolation', () 
                 {
                   exerciseId: testExercise.id,
                   position: 0,
-                  prescription: { sets: 3, reps: 8 },
-                },
-              ],
-            },
-          ],
+                  prescription: { sets: 3, reps: 8 }
+                }
+              ]
+            }
+          ]
         });
       expect(planRes.status).toBe(201);
       userAPlanId = planRes.body.id;
@@ -277,7 +277,7 @@ describe('Phase D: Plan Area, Session Snapshot, Resilient Sync & Isolation', () 
           clientId: crypto.randomUUID(),
           planId: userAPlanId,
           startedAt: new Date().toISOString(),
-          localDate: '2026-10-26',
+          localDate: '2026-10-26'
         });
       const sess = sessRes.body.data || sessRes.body;
       userASessionId = sess.id;
@@ -289,7 +289,7 @@ describe('Phase D: Plan Area, Session Snapshot, Resilient Sync & Isolation', () 
         .send({
           weightKg: 82.0,
           pain: 1,
-          energy: 5,
+          energy: 5
         });
     });
 
@@ -311,16 +311,14 @@ describe('Phase D: Plan Area, Session Snapshot, Resilient Sync & Isolation', () 
           exerciseId: testExercise.id,
           setIndex: 0,
           reps: 10,
-          weightKg: 100,
+          weightKg: 100
         });
 
       expect(res.status).toBe(404);
     });
 
     it('returns 404 when User B attempts to access User A workout plan', async () => {
-      const res = await request(app)
-        .get(`/api/v1/plans/${userAPlanId}`)
-        .set('Cookie', cookieB);
+      const res = await request(app).get(`/api/v1/plans/${userAPlanId}`).set('Cookie', cookieB);
 
       expect(res.status).toBe(404);
     });
@@ -331,16 +329,14 @@ describe('Phase D: Plan Area, Session Snapshot, Resilient Sync & Isolation', () 
         .set('Cookie', cookieB)
         .set('x-csrf-token', csrfB)
         .send({
-          name: 'Hacked Plan Name',
+          name: 'Hacked Plan Name'
         });
 
       expect(res.status).toBe(404);
     });
 
     it('ensures User B check-in list contains zero data from User A', async () => {
-      const res = await request(app)
-        .get('/api/v1/checkins')
-        .set('Cookie', cookieB);
+      const res = await request(app).get('/api/v1/checkins').set('Cookie', cookieB);
 
       expect(res.status).toBe(200);
       const items = res.body.items || res.body || [];
@@ -348,13 +344,11 @@ describe('Phase D: Plan Area, Session Snapshot, Resilient Sync & Isolation', () 
     });
 
     it('ensures User B session list contains zero items from User A', async () => {
-      const res = await request(app)
-        .get('/api/v1/sessions')
-        .set('Cookie', cookieB);
+      const res = await request(app).get('/api/v1/sessions').set('Cookie', cookieB);
 
       expect(res.status).toBe(200);
       const items = res.body.items || res.body || [];
-      const sessionIds = items.map(s => s.id);
+      const sessionIds = items.map((s) => s.id);
       expect(sessionIds).not.toContain(userASessionId);
     });
   });

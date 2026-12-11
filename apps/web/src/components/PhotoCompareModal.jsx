@@ -10,12 +10,7 @@ import React, { useState } from 'react';
  * @param {Function} props.getPhotoUrl - (photoId) => Promise<string>
  * @param {Function} props.onClose - () => void
  */
-export function PhotoCompareModal({
-  isOpen,
-  compareData,
-  getPhotoUrl,
-  onClose
-}) {
+export function PhotoCompareModal({ isOpen, compareData, getPhotoUrl, onClose }) {
   const [selectedAngle, setSelectedAngle] = useState('front');
   const [mode, setMode] = useState('side_by_side'); // 'side_by_side' | 'slider' | 'overlay'
   const [sliderPos, setSliderPos] = useState(50); // percentage 0-100
@@ -26,8 +21,8 @@ export function PhotoCompareModal({
 
   const { a, b, notes } = compareData;
 
-  const photoA = a?.photos?.find(p => p.angle === selectedAngle);
-  const photoB = b?.photos?.find(p => p.angle === selectedAngle);
+  const photoA = a?.photos?.find((p) => p.angle === selectedAngle);
+  const photoB = b?.photos?.find((p) => p.angle === selectedAngle);
 
   // Load signed URLs for viewing if not cached
   React.useEffect(() => {
@@ -35,7 +30,7 @@ export function PhotoCompareModal({
       if (photoA && !urls[photoA.id] && getPhotoUrl) {
         try {
           const url = await getPhotoUrl(photoA.id);
-          setUrls(prev => ({ ...prev, [photoA.id]: url }));
+          setUrls((prev) => ({ ...prev, [photoA.id]: url }));
         } catch (e) {
           console.error(e);
         }
@@ -43,7 +38,7 @@ export function PhotoCompareModal({
       if (photoB && !urls[photoB.id] && getPhotoUrl) {
         try {
           const url = await getPhotoUrl(photoB.id);
-          setUrls(prev => ({ ...prev, [photoB.id]: url }));
+          setUrls((prev) => ({ ...prev, [photoB.id]: url }));
         } catch (e) {
           console.error(e);
         }
@@ -81,7 +76,7 @@ export function PhotoCompareModal({
                 { id: 'side_by_side', label: 'Side by Side' },
                 { id: 'slider', label: 'Split Slider' },
                 { id: 'overlay', label: 'Pose Overlay' }
-              ].map(m => (
+              ].map((m) => (
                 <button
                   key={m.id}
                   type="button"
@@ -111,7 +106,7 @@ export function PhotoCompareModal({
         {/* Angle Filter Buttons */}
         <div className="px-6 py-2.5 bg-[#FAF8F5] border-b border-stone-200 flex justify-between items-center">
           <div className="flex gap-2">
-            {['front', 'side', 'back'].map(angle => (
+            {['front', 'side', 'back'].map((angle) => (
               <button
                 key={angle}
                 type="button"
@@ -150,12 +145,20 @@ export function PhotoCompareModal({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full h-full max-w-3xl">
               {/* Week A */}
               <div className="flex flex-col items-center bg-[#FAF8F5] border-2 border-stone-200 rounded-2xl p-4">
-                <span className="text-xs font-bold text-stone-700 mb-2">Week {a?.weekStart} (Before)</span>
+                <span className="text-xs font-bold text-stone-700 mb-2">
+                  Week {a?.weekStart} (Before)
+                </span>
                 <div className="relative w-full h-80 bg-stone-900 rounded-xl overflow-hidden flex items-center justify-center border border-stone-800 shadow-inner">
                   {urlA ? (
-                    <img src={urlA} alt={`Week ${a?.weekStart} ${selectedAngle}`} className="max-h-full max-w-full object-contain" />
+                    <img
+                      src={urlA}
+                      alt={`Week ${a?.weekStart} ${selectedAngle}`}
+                      className="max-h-full max-w-full object-contain"
+                    />
                   ) : (
-                    <span className="text-xs text-stone-500">No {selectedAngle} photo recorded</span>
+                    <span className="text-xs text-stone-500">
+                      No {selectedAngle} photo recorded
+                    </span>
                   )}
                 </div>
                 {notes?.a && (
@@ -165,12 +168,20 @@ export function PhotoCompareModal({
 
               {/* Week B */}
               <div className="flex flex-col items-center bg-[#FAF8F5] border-2 border-stone-200 rounded-2xl p-4">
-                <span className="text-xs font-bold text-[#D95338] mb-2">Week {b?.weekStart} (After)</span>
+                <span className="text-xs font-bold text-[#D95338] mb-2">
+                  Week {b?.weekStart} (After)
+                </span>
                 <div className="relative w-full h-80 bg-stone-900 rounded-xl overflow-hidden flex items-center justify-center border border-stone-800 shadow-inner">
                   {urlB ? (
-                    <img src={urlB} alt={`Week ${b?.weekStart} ${selectedAngle}`} className="max-h-full max-w-full object-contain" />
+                    <img
+                      src={urlB}
+                      alt={`Week ${b?.weekStart} ${selectedAngle}`}
+                      className="max-h-full max-w-full object-contain"
+                    />
                   ) : (
-                    <span className="text-xs text-stone-500">No {selectedAngle} photo recorded</span>
+                    <span className="text-xs text-stone-500">
+                      No {selectedAngle} photo recorded
+                    </span>
                   )}
                 </div>
                 {notes?.b && (
@@ -185,14 +196,22 @@ export function PhotoCompareModal({
             <div className="flex flex-col items-center w-full max-w-xl">
               <div className="relative w-full h-96 bg-stone-950 rounded-2xl overflow-hidden border-2 border-stone-900 select-none shadow-inner">
                 {urlA && (
-                  <img src={urlA} alt="Before" className="absolute inset-0 w-full h-full object-contain pointer-events-none" />
+                  <img
+                    src={urlA}
+                    alt="Before"
+                    className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+                  />
                 )}
                 {urlB && (
                   <div
                     className="absolute inset-0 overflow-hidden"
                     style={{ clipPath: `inset(0 0 0 ${sliderPos}%)` }}
                   >
-                    <img src={urlB} alt="After" className="absolute inset-0 w-full h-full object-contain pointer-events-none" />
+                    <img
+                      src={urlB}
+                      alt="After"
+                      className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+                    />
                   </div>
                 )}
 
@@ -227,7 +246,11 @@ export function PhotoCompareModal({
             <div className="flex flex-col items-center w-full max-w-xl">
               <div className="relative w-full h-96 bg-stone-950 rounded-2xl overflow-hidden border-2 border-stone-900 flex items-center justify-center shadow-inner">
                 {urlA && (
-                  <img src={urlA} alt="Base" className="absolute max-h-full max-w-full object-contain" />
+                  <img
+                    src={urlA}
+                    alt="Base"
+                    className="absolute max-h-full max-w-full object-contain"
+                  />
                 )}
                 {urlB && (
                   <img
@@ -239,7 +262,8 @@ export function PhotoCompareModal({
                 )}
               </div>
               <p className="text-xs text-stone-500 mt-3 text-center">
-                Adjust slider above to blend Week {b?.weekStart} over Week {a?.weekStart} to check silhouette changes.
+                Adjust slider above to blend Week {b?.weekStart} over Week {a?.weekStart} to check
+                silhouette changes.
               </p>
             </div>
           )}

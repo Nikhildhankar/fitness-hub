@@ -13,7 +13,7 @@ const stepSchema = z.number().int().min(1).max(5);
 
 const completeSchema = z.object({
   ageConfirmed: z.boolean().refine((val) => val === true, {
-    message: 'You must confirm you are 18 years of age or older (PLAT-03)',
+    message: 'You must confirm you are 18 years of age or older (PLAT-03)'
   }),
   consents: z.record(z.boolean()).optional().default({}),
   goal: z.string().max(80).optional().default('general_fitness'),
@@ -28,9 +28,9 @@ const completeSchema = z.object({
       side: z.enum(['left', 'right', 'both', 'na']).optional().default('na'),
       clinicianConfirmed: z.boolean().optional().default(false),
       redFlags: z.boolean().optional().default(false),
-      redFlagsAcknowledged: z.boolean().optional().default(false),
+      redFlagsAcknowledged: z.boolean().optional().default(false)
     })
-    .optional(),
+    .optional()
 });
 
 /**
@@ -50,7 +50,7 @@ router.get('/', async (req, res, next) => {
       return res.status(200).json({
         currentStep: 1,
         stepData: {},
-        completed: false,
+        completed: false
       });
     }
 
@@ -59,7 +59,7 @@ router.get('/', async (req, res, next) => {
       currentStep: row.current_step,
       stepData: row.step_data || {},
       completed: Boolean(row.completed_at),
-      completedAt: row.completed_at ? row.completed_at.toISOString() : null,
+      completedAt: row.completed_at ? row.completed_at.toISOString() : null
     });
   } catch (err) {
     next(err);
@@ -93,14 +93,14 @@ router.put('/:step', async (req, res, next) => {
     return res.status(200).json({
       currentStep: row.current_step,
       stepData: row.step_data,
-      completed: Boolean(row.completed_at),
+      completed: Boolean(row.completed_at)
     });
   } catch (err) {
     if (err instanceof z.ZodError) {
       return res.status(400).json({
         code: 'VALIDATION_FAILED',
         message: 'Invalid onboarding step',
-        errors: err.errors,
+        errors: err.errors
       });
     }
     next(err);
@@ -120,8 +120,10 @@ router.post('/complete', async (req, res, next) => {
     if (body.injury?.redFlags && !body.injury?.redFlagsAcknowledged) {
       return res.status(422).json({
         code: 'RED_FLAG_STOP',
-        message: 'Red flag symptoms require immediate medical attention. Plan generation paused until acknowledged.',
-        guidance: 'Sudden severe pain, neurological symptoms, or recent acute trauma require direct physician assessment.',
+        message:
+          'Red flag symptoms require immediate medical attention. Plan generation paused until acknowledged.',
+        guidance:
+          'Sudden severe pain, neurological symptoms, or recent acute trauma require direct physician assessment.'
       });
     }
 
@@ -129,7 +131,7 @@ router.post('/complete', async (req, res, next) => {
     if (body.injury?.area && body.consents?.health_data !== true) {
       return res.status(403).json({
         code: 'CONSENT_REQUIRED',
-        message: 'Health data consent is required before recording an injury.',
+        message: 'Health data consent is required before recording an injury.'
       });
     }
 
@@ -174,7 +176,7 @@ router.post('/complete', async (req, res, next) => {
           body.injury.area,
           body.injury.side || 'na',
           body.injury.severity ?? 3,
-          Boolean(body.injury.clinicianConfirmed),
+          Boolean(body.injury.clinicianConfirmed)
         ]
       );
       createdInjury = injuryRes.rows[0];
@@ -202,7 +204,8 @@ router.post('/complete', async (req, res, next) => {
       return res.status(503).json({
         code: 'FAIL_CLOSED',
         message: 'Exercise library is unavailable. Plan generation stopped to ensure safety.',
-        notice: 'Safety rules require published library exercises to construct a safe training plan. Please try again shortly or contact support.',
+        notice:
+          'Safety rules require published library exercises to construct a safe training plan. Please try again shortly or contact support.'
       });
     }
 
@@ -220,7 +223,7 @@ router.post('/complete', async (req, res, next) => {
       injuries: userInjuries,
       libraryExercises,
       rules,
-      seed: crypto.randomBytes(4).readUInt32BE(0),
+      seed: crypto.randomBytes(4).readUInt32BE(0)
     });
 
     // 5. Save generated plan into workout_plans and plan_items
@@ -238,7 +241,7 @@ router.post('/complete', async (req, res, next) => {
       exerciseId: w.exercise.id,
       section: 'warmup',
       position: idx,
-      prescription: { sets: 1, durationSeconds: w.durationSeconds || 60, restSeconds: 15 },
+      prescription: { sets: 1, durationSeconds: w.durationSeconds || 60, restSeconds: 15 }
     }));
 
     const mainItems = (generated.main?.exercises || []).map((m, idx) => ({
@@ -246,7 +249,7 @@ router.post('/complete', async (req, res, next) => {
       exerciseId: m.exercise.id,
       section: 'main',
       position: idx,
-      prescription: { sets: m.sets, reps: m.reps, restSeconds: m.restSeconds },
+      prescription: { sets: m.sets, reps: m.reps, restSeconds: m.restSeconds }
     }));
 
     const cooldownItems = (generated.cooldown?.exercises || []).map((c, idx) => ({
@@ -254,7 +257,7 @@ router.post('/complete', async (req, res, next) => {
       exerciseId: c.exercise.id,
       section: 'cooldown',
       position: idx,
-      prescription: { sets: 1, durationSeconds: c.durationSeconds || 60, restSeconds: 0 },
+      prescription: { sets: 1, durationSeconds: c.durationSeconds || 60, restSeconds: 0 }
     }));
 
     const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -265,7 +268,14 @@ router.post('/complete', async (req, res, next) => {
       await client.query(
         `INSERT INTO plan_items (user_id, plan_id, exercise_id, section, position, prescription)
          VALUES ($1, $2, $3, $4, $5, $6)`,
-        [req.user.id, item.planId, item.exerciseId, item.section, item.position, JSON.stringify(item.prescription)]
+        [
+          req.user.id,
+          item.planId,
+          item.exerciseId,
+          item.section,
+          item.position,
+          JSON.stringify(item.prescription)
+        ]
       );
     }
 
@@ -285,7 +295,7 @@ router.post('/complete', async (req, res, next) => {
     const sections = [
       { section: 'warmup', items: warmupItems },
       { section: 'main', items: mainItems },
-      { section: 'cooldown', items: cooldownItems },
+      { section: 'cooldown', items: cooldownItems }
     ].filter((s) => s.items.length > 0);
 
     return res.status(200).json({
@@ -296,9 +306,9 @@ router.post('/complete', async (req, res, next) => {
         name: createdPlan.name,
         sections,
         hasTooFewSafeExercises: generated.hasTooFewSafeExercises || false,
-        notice: generated.notice || null,
+        notice: generated.notice || null
       },
-      injury: createdInjury,
+      injury: createdInjury
     });
   } catch (err) {
     await client.query('ROLLBACK');
@@ -306,7 +316,7 @@ router.post('/complete', async (req, res, next) => {
       return res.status(400).json({
         code: 'VALIDATION_FAILED',
         message: err.errors[0]?.message || 'Validation error',
-        errors: err.errors,
+        errors: err.errors
       });
     }
     next(err);

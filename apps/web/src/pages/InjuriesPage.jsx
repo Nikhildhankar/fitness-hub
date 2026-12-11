@@ -14,7 +14,7 @@ export default function InjuriesPage({
   onOpenFlareUp,
   onOpenClinicianProtocol,
   onOpenRehabLogger,
-  onOpenNewInjuryModal,
+  onOpenNewInjuryModal
 }) {
   const { navigate } = useRouter();
   const { user, updateInjuries } = useAuth();
@@ -51,9 +51,9 @@ export default function InjuriesPage({
             ...target,
             status: 'resolved',
             resolvedDate: new Date().toISOString().slice(0, 10),
-            preventionWeeksLeft: 8,
+            preventionWeeksLeft: 8
           },
-          ...prev,
+          ...prev
         ]);
         updateInjuries(injuries.filter((i) => i.id !== id));
         showToast(`Marked "${target.name}" resolved. 8-week prevention guard activated.`);
@@ -105,7 +105,9 @@ export default function InjuriesPage({
     try {
       localStorage.removeItem(clinKey);
       setUserClinicianProtocol(null);
-      showToast('Cleared personal clinician protocol. Switched back to template based on published research.');
+      showToast(
+        'Cleared personal clinician protocol. Switched back to template based on published research.'
+      );
     } catch {
       setUserClinicianProtocol(null);
     }
@@ -142,7 +144,8 @@ export default function InjuriesPage({
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [downloadReportUrl, setDownloadReportUrl] = useState(null);
 
-  const activeProto = CLINICAL_PROTOCOLS.find((p) => p.id === selectedProtocolId) || CLINICAL_PROTOCOLS[0];
+  const activeProto =
+    CLINICAL_PROTOCOLS.find((p) => p.id === selectedProtocolId) || CLINICAL_PROTOCOLS[0];
   const currentPhase = activeProto.phases[currentPhaseIndex] || activeProto.phases[0];
 
   const [criteriaState, setCriteriaState] = useState(activeProto.criteria);
@@ -172,7 +175,9 @@ export default function InjuriesPage({
   const handleAdvancePhase = () => {
     if (currentPhaseIndex < activeProto.phases.length - 1) {
       setCurrentPhaseIndex((prev) => prev + 1);
-      showToast(`Advanced to Phase ${currentPhaseIndex + 2}: ${activeProto.phases[currentPhaseIndex + 1].name}!`);
+      showToast(
+        `Advanced to Phase ${currentPhaseIndex + 2}: ${activeProto.phases[currentPhaseIndex + 1].name}!`
+      );
     } else {
       showToast('You are in the final Return to Sport phase. Keep progressing gradually!');
     }
@@ -181,7 +186,9 @@ export default function InjuriesPage({
   const handleStepBackPhase = () => {
     if (currentPhaseIndex > 0) {
       setCurrentPhaseIndex((prev) => prev - 1);
-      showToast(`Regressed to Phase ${currentPhaseIndex}: ${activeProto.phases[currentPhaseIndex - 1].name} to protect tissue.`);
+      showToast(
+        `Regressed to Phase ${currentPhaseIndex}: ${activeProto.phases[currentPhaseIndex - 1].name} to protect tissue.`
+      );
     } else {
       showToast('Already at Phase 1: Protect.');
     }
@@ -200,8 +207,8 @@ export default function InjuriesPage({
       {
         ...newStage,
         id: `custom-stage-${Date.now()}`,
-        confirmed_at: null,
-      },
+        confirmed_at: null
+      }
     ]);
     showToast('Added custom return ladder stage!');
   };
@@ -217,8 +224,8 @@ export default function InjuriesPage({
           from: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
           to: new Date().toISOString().slice(0, 10),
           include: ['sessions', 'symptoms', 'rehab', 'injuries'],
-          linkExpiresInDays: 7,
-        }),
+          linkExpiresInDays: 7
+        })
       });
       if (res.ok) {
         const data = await res.json();
@@ -246,7 +253,8 @@ export default function InjuriesPage({
             Injuries & Physio Rehab
           </h2>
           <p className="text-sm text-stone-600 mt-1">
-            Log active sore spots to auto-skip risky movements, or follow structured 4-phase physical therapy protocols.
+            Log active sore spots to auto-skip risky movements, or follow structured 4-phase
+            physical therapy protocols.
           </p>
         </div>
 
@@ -309,7 +317,9 @@ export default function InjuriesPage({
             <h3 className="text-xs font-bold uppercase tracking-wider text-stone-500">
               Active & Recovering Sore Spots ({injuries.length})
             </h3>
-            <span className="text-xs text-stone-400 font-mono">Modifies workouts automatically</span>
+            <span className="text-xs text-stone-400 font-mono">
+              Modifies workouts automatically
+            </span>
           </div>
 
           {injuries.length === 0 ? (
@@ -317,7 +327,8 @@ export default function InjuriesPage({
               <span className="text-3xl">🎉</span>
               <h4 className="font-bold text-stone-900 text-sm">No Active Sore Spots Reported</h4>
               <p className="text-xs text-stone-500 max-w-sm mx-auto">
-                All exercises in the library and workout builder are currently cleared for full loading.
+                All exercises in the library and workout builder are currently cleared for full
+                loading.
               </p>
             </div>
           ) : (
@@ -334,12 +345,20 @@ export default function InjuriesPage({
                     <div>
                       <div className="flex items-center space-x-2">
                         <h4 className="text-base font-extrabold text-stone-900">{inj.name}</h4>
-                        <span className="text-xs font-mono font-bold text-stone-400">({inj.area})</span>
+                        <span className="text-xs font-mono font-bold text-stone-400">
+                          ({inj.area})
+                        </span>
                       </div>
                       <div className="flex items-center space-x-2 mt-0.5 text-xs text-stone-500">
-                        <span>Side: <strong className="text-stone-800 uppercase">{inj.side || 'N/A'}</strong></span>
+                        <span>
+                          Side:{' '}
+                          <strong className="text-stone-800 uppercase">{inj.side || 'N/A'}</strong>
+                        </span>
                         <span>•</span>
-                        <span>Onset: <strong className="text-stone-800">{inj.onset || 'Gradual'}</strong></span>
+                        <span>
+                          Onset:{' '}
+                          <strong className="text-stone-800">{inj.onset || 'Gradual'}</strong>
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -363,14 +382,18 @@ export default function InjuriesPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
                   <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-100 space-y-1">
-                    <span className="text-[10px] font-mono font-bold text-stone-400 uppercase">Current Severity</span>
+                    <span className="text-[10px] font-mono font-bold text-stone-400 uppercase">
+                      Current Severity
+                    </span>
                     <div className="text-sm font-extrabold text-[#D95338]">
                       {inj.severity ? `${inj.severity} / 10` : 'Not Rated'}
                     </div>
                   </div>
 
                   <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-100 space-y-1">
-                    <span className="text-[10px] font-mono font-bold text-stone-400 uppercase">Status State</span>
+                    <span className="text-[10px] font-mono font-bold text-stone-400 uppercase">
+                      Status State
+                    </span>
                     <select
                       value={inj.status || 'active'}
                       onChange={(e) => handleUpdateStatus(inj.id, e.target.value)}
@@ -383,7 +406,9 @@ export default function InjuriesPage({
                   </div>
 
                   <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-100 space-y-1">
-                    <span className="text-[10px] font-mono font-bold text-stone-400 uppercase">Rehab Action</span>
+                    <span className="text-[10px] font-mono font-bold text-stone-400 uppercase">
+                      Rehab Action
+                    </span>
                     <button
                       onClick={() => {
                         setActiveTab('rehab');
@@ -416,9 +441,13 @@ export default function InjuriesPage({
                   <div className="flex items-center space-x-2">
                     <span className="text-emerald-600 font-bold">✓</span>
                     <span className="font-extrabold text-emerald-950">{res.name}</span>
-                    <span className="text-emerald-700 font-mono">({res.preventionWeeksLeft} weeks of gentle ramp remaining)</span>
+                    <span className="text-emerald-700 font-mono">
+                      ({res.preventionWeeksLeft} weeks of gentle ramp remaining)
+                    </span>
                   </div>
-                  <span className="text-[10px] font-mono text-emerald-600">Max axial loads damped</span>
+                  <span className="text-[10px] font-mono text-emerald-600">
+                    Max axial loads damped
+                  </span>
                 </div>
               ))}
             </div>
@@ -458,7 +487,9 @@ export default function InjuriesPage({
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex justify-between items-center">
               <div>
                 <strong className="font-extrabold">Prescribed Clinician Protocol Active: </strong>
-                <span>Prescribed by {userClinicianProtocol.clinicianName || 'Personal Clinician'}.</span>
+                <span>
+                  Prescribed by {userClinicianProtocol.clinicianName || 'Personal Clinician'}.
+                </span>
               </div>
               <button
                 type="button"
@@ -490,7 +521,7 @@ export default function InjuriesPage({
               id: userClinicianProtocol ? 'user-clinician-plan' : activeProto.id,
               source: userClinicianProtocol ? 'clinician' : 'app_protocol',
               state: `phase_${currentPhaseIndex + 1}`,
-              currentPhase,
+              currentPhase
             }}
             protocol={
               userClinicianProtocol
@@ -502,13 +533,13 @@ export default function InjuriesPage({
                       ? {
                           name: userClinicianProtocol.clinicianName,
                           credential: 'Physical Therapist / Doctor',
-                          registrationNumber: 'Patient-Supplied',
+                          registrationNumber: 'Patient-Supplied'
                         }
-                      : null,
+                      : null
                   }
                 : {
                     ...activeProto,
-                    reviewer: null,
+                    reviewer: null
                   }
             }
             criteriaProgress={criteriaState}
@@ -595,7 +626,8 @@ export default function InjuriesPage({
                   </h4>
                 </div>
                 <div className="border border-emerald-200 rounded-xl bg-emerald-50/40 p-3 text-emerald-950">
-                  Glute Bridges, Chest-Supported DB Rows, Bench Press, Lat Pulldowns, Seated Leg Curls, and RKC Planks.
+                  Glute Bridges, Chest-Supported DB Rows, Bench Press, Lat Pulldowns, Seated Leg
+                  Curls, and RKC Planks.
                 </div>
               </div>
             </div>
@@ -621,9 +653,14 @@ export default function InjuriesPage({
                 <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
                   Clinician Summary (PRD 5.5, H8)
                 </span>
-                <h3 className="text-lg font-extrabold text-stone-900 mt-0.5">Physiotherapist Consultation Report</h3>
+                <h3 className="text-lg font-extrabold text-stone-900 mt-0.5">
+                  Physiotherapist Consultation Report
+                </h3>
               </div>
-              <button onClick={() => setIsReportModalOpen(false)} className="text-stone-400 font-mono text-xs">
+              <button
+                onClick={() => setIsReportModalOpen(false)}
+                className="text-stone-400 font-mono text-xs"
+              >
                 ✕
               </button>
             </div>
@@ -635,20 +672,28 @@ export default function InjuriesPage({
               </div>
               <div className="flex justify-between">
                 <span className="font-bold text-stone-700">Active Phase:</span>
-                <span className="font-mono text-emerald-700 font-bold">Phase {currentPhaseIndex + 1}: {currentPhase.name}</span>
+                <span className="font-mono text-emerald-700 font-bold">
+                  Phase {currentPhaseIndex + 1}: {currentPhase.name}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="font-bold text-stone-700">Prescribing Clinician:</span>
-                <span className="font-mono text-stone-900">{userClinicianProtocol?.clinicianName || 'Self-Directed / Published Research'}</span>
+                <span className="font-mono text-stone-900">
+                  {userClinicianProtocol?.clinicianName || 'Self-Directed / Published Research'}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="font-bold text-stone-700">Privacy Guarantee:</span>
-                <span className="text-[11px] text-emerald-800 font-semibold">Zero photos • Zero DOB/PII</span>
+                <span className="text-[11px] text-emerald-800 font-semibold">
+                  Zero photos • Zero DOB/PII
+                </span>
               </div>
             </div>
 
             <p className="text-xs text-stone-600 leading-relaxed">
-              This summary is ready to share with your physical therapist or orthopedic physician. It includes objective compliance logs, pain ratings, and return-to-sport ladder milestones.
+              This summary is ready to share with your physical therapist or orthopedic physician.
+              It includes objective compliance logs, pain ratings, and return-to-sport ladder
+              milestones.
             </p>
 
             <div className="flex justify-end space-x-2 pt-2">

@@ -11,7 +11,7 @@ export default function ReturnLadderCard({
   stages = [],
   onConfirmStage,
   onAddStage,
-  canAdd = true,
+  canAdd = true
 }) {
   const [showAddModal, setShowAddModal] = useState(false);
   const [newStageName, setNewStageName] = useState('');
@@ -41,7 +41,7 @@ export default function ReturnLadderCard({
 
   const handleSaveStage = async (e) => {
     e.preventDefault();
-    const validCriteria = criteriaList.filter(c => c.label.trim().length > 0);
+    const validCriteria = criteriaList.filter((c) => c.label.trim().length > 0);
     if (!newStageName.trim()) {
       setErrorMsg('Stage name is required.');
       return;
@@ -59,7 +59,7 @@ export default function ReturnLadderCard({
         position: stages.length + 1,
         name: newStageName.trim(),
         criteria: validCriteria,
-        enteredBy,
+        enteredBy
       });
       setShowAddModal(false);
       setNewStageName('');
@@ -88,9 +88,7 @@ export default function ReturnLadderCard({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="badge-modify">
-              Return-to-Sport Ladder
-            </span>
+            <span className="badge-modify">Return-to-Sport Ladder</span>
             <span className="text-[10px] font-mono font-bold text-stone-400">REHAB-14</span>
           </div>
           <h3 className="text-xl font-extrabold text-stone-900 tracking-tight">
@@ -110,13 +108,15 @@ export default function ReturnLadderCard({
       </div>
 
       <p className="text-xs sm:text-sm text-stone-600 leading-relaxed mb-6">
-        Milestones and unlock criteria are entered by you or your clinician. The system strictly never invents return criteria. Each stage unlocks only upon explicit confirmation.
+        Milestones and unlock criteria are entered by you or your clinician. The system strictly
+        never invents return criteria. Each stage unlocks only upon explicit confirmation.
       </p>
 
       {/* Stages List */}
       {stages.length === 0 ? (
         <div className="text-center py-8 px-4 rounded-2xl bg-[#FAF8F5] border-2 border-dashed border-stone-200 text-xs text-stone-500">
-          No return stages recorded yet. Click &quot;Add Return Stage&quot; to define your progression ladder.
+          No return stages recorded yet. Click &quot;Add Return Stage&quot; to define your
+          progression ladder.
         </div>
       ) : (
         <div className="space-y-4">
@@ -135,17 +135,13 @@ export default function ReturnLadderCard({
                   <div className="flex items-center gap-2.5">
                     <span
                       className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold ${
-                        isConfirmed
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-stone-200 text-stone-800'
+                        isConfirmed ? 'bg-emerald-600 text-white' : 'bg-stone-200 text-stone-800'
                       }`}
                     >
                       {stg.position || idx + 1}
                     </span>
                     <div>
-                      <h4 className="text-sm font-extrabold text-stone-900">
-                        {stg.name}
-                      </h4>
+                      <h4 className="text-sm font-extrabold text-stone-900">{stg.name}</h4>
                       <span className="text-[11px] text-stone-500">
                         Entered by:{' '}
                         <strong className="text-stone-700">
@@ -177,7 +173,9 @@ export default function ReturnLadderCard({
                 <div className="space-y-1.5 pl-9">
                   {(stg.criteria || []).map((crit, cIdx) => (
                     <div key={cIdx} className="flex items-start gap-2 text-xs text-stone-700">
-                      <span className={isConfirmed ? 'text-emerald-600 font-bold' : 'text-stone-400'}>
+                      <span
+                        className={isConfirmed ? 'text-emerald-600 font-bold' : 'text-stone-400'}
+                      >
                         {isConfirmed ? '✓' : '○'}
                       </span>
                       <span>{crit.label}</span>
@@ -198,9 +196,7 @@ export default function ReturnLadderCard({
           aria-modal="true"
         >
           <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-7 max-w-md w-full shadow-2xl relative max-h-[90vh] overflow-y-auto text-stone-900">
-            <h3 className="text-lg font-extrabold text-stone-900 mb-1">
-              Add Return Stage
-            </h3>
+            <h3 className="text-lg font-extrabold text-stone-900 mb-1">Add Return Stage</h3>
             <p className="text-xs text-stone-500 mb-4">
               Enter functional milestones prescribed by your physio or established for your return.
             </p>

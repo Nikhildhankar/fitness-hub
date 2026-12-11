@@ -8,4 +8,3 @@ export * from './checkupApi.js';
 
 export { default as privateApi } from './privateApi.js';
 export { default as checkupApi } from './checkupApi.js';
-

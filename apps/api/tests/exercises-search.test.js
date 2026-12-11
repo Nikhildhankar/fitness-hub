@@ -31,7 +31,9 @@ describe('Exercise Search, Filtering & Latency Benchmark (WORK-01, WORK-02, TASK
     const session = await createSession(db, testUser.id, { ip: '127.0.0.1' });
     authCookie = `session_id=${session.sessionToken}`;
 
-    const squatRes = await client.query("SELECT id FROM exercises WHERE slug = 'barbell-back-squat'");
+    const squatRes = await client.query(
+      "SELECT id FROM exercises WHERE slug = 'barbell-back-squat'"
+    );
     publishedSquatId = squatRes.rows[0].id;
   });
 
@@ -116,9 +118,7 @@ describe('Exercise Search, Filtering & Latency Benchmark (WORK-01, WORK-02, TASK
       expect(resName.body.items[0].slug).toBe('barbell-back-squat');
 
       // Search by alias "RDL"
-      const resAlias = await request(app)
-        .get('/api/v1/exercises?q=RDL')
-        .set('Cookie', authCookie);
+      const resAlias = await request(app).get('/api/v1/exercises?q=RDL').set('Cookie', authCookie);
 
       expect(resAlias.status).toBe(200);
       expect(resAlias.body.items.length).toBeGreaterThanOrEqual(1);
@@ -136,9 +136,7 @@ describe('Exercise Search, Filtering & Latency Benchmark (WORK-01, WORK-02, TASK
 
     it('supports cursor-based pagination without skipping or duplicating items', async () => {
       // Page 1 with limit 2
-      const page1 = await request(app)
-        .get('/api/v1/exercises?limit=2')
-        .set('Cookie', authCookie);
+      const page1 = await request(app).get('/api/v1/exercises?limit=2').set('Cookie', authCookie);
 
       expect(page1.status).toBe(200);
       expect(page1.body.items).toHaveLength(2);
@@ -190,7 +188,17 @@ describe('Exercise Search, Filtering & Latency Benchmark (WORK-01, WORK-02, TASK
 
       // Bulk insert 1,000 synthetic exercises
       const count = 1000;
-      const patterns = ['push', 'pull', 'squat', 'hinge', 'carry', 'core', 'mobility', 'stretch', 'cardio'];
+      const patterns = [
+        'push',
+        'pull',
+        'squat',
+        'hinge',
+        'carry',
+        'core',
+        'mobility',
+        'stretch',
+        'cardio'
+      ];
       const equipments = [['barbell'], ['dumbbell'], ['kettlebell'], ['bodyweight'], ['cable']];
       const muscles = [['chest'], ['back'], ['quadriceps'], ['hamstrings'], ['shoulders']];
 
@@ -206,7 +214,7 @@ describe('Exercise Search, Filtering & Latency Benchmark (WORK-01, WORK-02, TASK
         values.push(
           `syn-exercise-${i}`,
           `Synthetic Exercise ${i} Power Movement`,
-          ((i % 5) + 1),
+          (i % 5) + 1,
           equipments[i % equipments.length],
           ['gym'],
           patterns[i % patterns.length],

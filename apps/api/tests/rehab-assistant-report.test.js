@@ -90,7 +90,7 @@ describe('Physio PDF Export & Content Expiry (REHAB-12, REHAB-13, H8, H9)', () =
       .set('x-csrf-token', csrfA)
       .send({
         injuryId: injuryA.id,
-        protocolId: shoulderProtocol.id,
+        protocolId: shoulderProtocol.id
       });
     planA = enrollRes.body;
   });
@@ -127,7 +127,7 @@ describe('Physio PDF Export & Content Expiry (REHAB-12, REHAB-13, H8, H9)', () =
           from: '2026-10-01',
           to: '2026-10-31',
           include: ['sessions', 'symptoms', 'rehab', 'injuries'],
-          linkExpiresInDays: 1,
+          linkExpiresInDays: 1
         });
 
       expect(res.status).toBe(202);
@@ -187,10 +187,9 @@ describe('Physio PDF Export & Content Expiry (REHAB-12, REHAB-13, H8, H9)', () =
       const eventId = seRes.rows[0].id;
 
       // Set plan state to needs_review
-      await client.query(
-        `UPDATE user_rehab_plans SET state = 'needs_review' WHERE id = $1`,
-        [planA.id]
-      );
+      await client.query(`UPDATE user_rehab_plans SET state = 'needs_review' WHERE id = $1`, [
+        planA.id
+      ]);
 
       const res = await request(app)
         .post('/api/v1/safety/acknowledge')
@@ -201,11 +200,15 @@ describe('Physio PDF Export & Content Expiry (REHAB-12, REHAB-13, H8, H9)', () =
       expect(res.status).toBe(204);
 
       // Verify safety_event has acknowledged_at populated
-      const seDb = await client.query(`SELECT acknowledged_at FROM safety_event WHERE id = $1`, [eventId]);
+      const seDb = await client.query(`SELECT acknowledged_at FROM safety_event WHERE id = $1`, [
+        eventId
+      ]);
       expect(seDb.rows[0].acknowledged_at).not.toBeNull();
 
       // Verify plan reset to phase_1
-      const planDb = await client.query(`SELECT state FROM user_rehab_plans WHERE id = $1`, [planA.id]);
+      const planDb = await client.query(`SELECT state FROM user_rehab_plans WHERE id = $1`, [
+        planA.id
+      ]);
       expect(planDb.rows[0].state).toBe('phase_1');
     });
   });
@@ -224,18 +227,18 @@ describe('Physio PDF Export & Content Expiry (REHAB-12, REHAB-13, H8, H9)', () =
       // Run expiry worker
       const result = await runContentExpiryCheck(client);
 
-      expect(result.retiredProtocols.some(p => p.id === oldProto.rows[0].id)).toBe(true);
+      expect(result.retiredProtocols.some((p) => p.id === oldProto.rows[0].id)).toBe(true);
 
       // Verify protocol is now retired in DB
-      const checkDb = await client.query(`SELECT status FROM rehab_protocols WHERE id = $1`, [oldProto.rows[0].id]);
+      const checkDb = await client.query(`SELECT status FROM rehab_protocols WHERE id = $1`, [
+        oldProto.rows[0].id
+      ]);
       expect(checkDb.rows[0].status).toBe('retired');
 
       // Verify excluded from public catalog
-      const catalogRes = await request(app)
-        .get('/api/v1/rehab/programs')
-        .set('Cookie', cookieA);
+      const catalogRes = await request(app).get('/api/v1/rehab/programs').set('Cookie', cookieA);
 
-      expect(catalogRes.body.some(p => p.id === oldProto.rows[0].id)).toBe(false);
+      expect(catalogRes.body.some((p) => p.id === oldProto.rows[0].id)).toBe(false);
     });
   });
 });

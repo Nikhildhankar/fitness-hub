@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useReplayClass } from '../lib/animations.jsx';
 
@@ -10,7 +9,7 @@ export function FastSetLogger({
   exerciseName = 'Exercise',
   previousSet = null,
   onLogSet,
-  disabled = false,
+  disabled = false
 }) {
   const [weightKg, setWeightKg] = useState(previousSet?.weightKg ?? 60);
   const [reps, setReps] = useState(previousSet?.reps ?? 8);
@@ -40,7 +39,7 @@ export function FastSetLogger({
       weightKg: parseFloat(weightKg) || 0,
       reps: parseInt(reps, 10) || 0,
       rpe: parseFloat(rpe) || null,
-      isWarmup,
+      isWarmup
     });
   };
 
@@ -51,7 +50,7 @@ export function FastSetLogger({
       weightKg: parseFloat(previousSet.weightKg) || 0,
       reps: parseInt(previousSet.reps, 10) || 0,
       rpe: parseFloat(previousSet.rpe) || null,
-      isWarmup: Boolean(previousSet.isWarmup),
+      isWarmup: Boolean(previousSet.isWarmup)
     });
   };
 
@@ -59,7 +58,9 @@ export function FastSetLogger({
     <div className="bg-white border-2 border-stone-900 rounded-[24px] p-5 text-stone-900 shadow-sm">
       <div className="flex justify-between items-center mb-4">
         <div>
-          <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">Fast Logger</span>
+          <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
+            Fast Logger
+          </span>
           <h3 className="font-extrabold text-base text-stone-900">{exerciseName}</h3>
         </div>
         <label className="flex items-center space-x-2 text-xs font-semibold text-stone-600 cursor-pointer bg-stone-100 px-3 py-1.5 rounded-full hover:bg-stone-200 transition">
@@ -77,7 +78,9 @@ export function FastSetLogger({
       <div className="grid grid-cols-2 gap-4 mb-4">
         {/* Weight Input */}
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Weight (kg)</label>
+          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+            Weight (kg)
+          </label>
           <div className="flex items-center space-x-1.5">
             <button
               type="button"
@@ -108,7 +111,9 @@ export function FastSetLogger({
 
         {/* Reps Input */}
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Reps</label>
+          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+            Reps
+          </label>
           <div className="flex items-center space-x-1.5">
             <button
               type="button"
@@ -155,7 +160,9 @@ export function FastSetLogger({
           aria-label="Log Set"
           className="fh-press flex-1 py-3 px-4 bg-[#D95338] hover:bg-[#C2432B] active:bg-[#A6331E] text-white text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-[#D95338]/20 transition flex items-center justify-center gap-1.5"
         >
-          <span ref={checkPopRef} className="inline-block">✓</span>
+          <span ref={checkPopRef} className="inline-block">
+            ✓
+          </span>
           <span>Log Set</span>
         </button>
       </div>
@@ -164,4 +171,3 @@ export function FastSetLogger({
 }
 
 export default FastSetLogger;
-

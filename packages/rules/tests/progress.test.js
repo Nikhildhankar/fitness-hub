@@ -43,8 +43,8 @@ describe('computeProgressSummary', () => {
     expect(summary.painTrend[0].pain).toBe(4);
     expect(summary.painTrend[2].pain).toBe(1);
 
-    expect(summary.statements.some(s => s.includes('decreased by 1.1 kg'))).toBe(true);
-    expect(summary.statements.some(s => s.includes('decreased from 4/10 to 1/10'))).toBe(true);
+    expect(summary.statements.some((s) => s.includes('decreased by 1.1 kg'))).toBe(true);
+    expect(summary.statements.some((s) => s.includes('decreased from 4/10 to 1/10'))).toBe(true);
   });
 
   it('hides weight and measurements when mindsetMode is enabled', () => {
@@ -61,7 +61,7 @@ describe('computeProgressSummary', () => {
     // Pain and session counts are still visible
     expect(summary.painTrend.length).toBe(3);
     expect(summary.consistency.sessionsCompleted).toBe(3);
-    expect(summary.statements.some(s => s.includes('Mindset mode active'))).toBe(true);
+    expect(summary.statements.some((s) => s.includes('Mindset mode active'))).toBe(true);
   });
 
   it('flags dataSufficient: false when data is sparse', () => {
@@ -72,6 +72,8 @@ describe('computeProgressSummary', () => {
     });
 
     expect(summary.dataSufficient).toBe(false);
-    expect(summary.statements.some(s => s.includes('More check-in and training data is needed'))).toBe(true);
+    expect(
+      summary.statements.some((s) => s.includes('More check-in and training data is needed'))
+    ).toBe(true);
   });
 });

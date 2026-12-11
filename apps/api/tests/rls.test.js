@@ -195,4 +195,3 @@ describe('Row-Level Security (RLS) & Multi-Tenant Isolation (SECURITY S-21, S-23
     }
   });
 });
-

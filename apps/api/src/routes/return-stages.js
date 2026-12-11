@@ -34,12 +34,17 @@ const returnStageInputSchema = z.object({
   rehabPlanId: z.string().uuid(),
   position: z.number().int().min(1).default(1),
   name: z.string().min(1).max(120),
-  criteria: z.array(z.object({
-    type: z.string().max(40).optional(),
-    value: z.number().optional(),
-    label: z.string().min(1).max(200),
-  })).min(1).max(10),
-  enteredBy: z.enum(['user', 'clinician_via_user']).default('user'),
+  criteria: z
+    .array(
+      z.object({
+        type: z.string().max(40).optional(),
+        value: z.number().optional(),
+        label: z.string().min(1).max(200)
+      })
+    )
+    .min(1)
+    .max(10),
+  enteredBy: z.enum(['user', 'clinician_via_user']).default('user')
 });
 
 router.use(requireAuth, requireConsent('health_data'));
@@ -63,14 +68,14 @@ router.get('/', async (req, res, next) => {
     const result = await pool.query(query, params);
     const { dek } = await getOrInitUserKey(req.user.id);
 
-    const stages = result.rows.map(r => ({
+    const stages = result.rows.map((r) => ({
       id: r.id,
       rehabPlanId: r.rehab_plan_id,
       position: r.position,
       name: r.name,
       criteria: safeDecryptCriteria(r.criteria_enc, dek),
       enteredBy: r.entered_by,
-      confirmedAt: r.confirmed_at ? r.confirmed_at.toISOString() : null,
+      confirmedAt: r.confirmed_at ? r.confirmed_at.toISOString() : null
     }));
 
     return res.status(200).json(stages);
@@ -115,7 +120,7 @@ router.post('/', async (req, res, next) => {
       name: r.name,
       criteria: body.criteria,
       enteredBy: r.entered_by,
-      confirmedAt: r.confirmed_at ? r.confirmed_at.toISOString() : null,
+      confirmedAt: r.confirmed_at ? r.confirmed_at.toISOString() : null
     };
 
     return res.status(201).json(createdStage);
@@ -162,7 +167,7 @@ router.post('/:id/confirm', async (req, res, next) => {
       name: r.name,
       criteria: safeDecryptCriteria(r.criteria_enc, dek),
       enteredBy: r.entered_by,
-      confirmedAt: r.confirmed_at ? r.confirmed_at.toISOString() : null,
+      confirmedAt: r.confirmed_at ? r.confirmed_at.toISOString() : null
     };
 
     return res.status(200).json(confirmedStage);

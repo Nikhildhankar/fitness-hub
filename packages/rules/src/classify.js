@@ -1,4 +1,3 @@
-
 export const ACTION_PREF = {
   block: 5,
   review_required: 4,
@@ -105,7 +104,9 @@ export function classify(exercise, injuries = [], rules = [], options = {}) {
     ? exercise.body_regions.map((r) => (typeof r === 'string' ? r : r.region)).filter(Boolean)
     : [];
 
-  const exerciseStressTags = Array.isArray(exercise.stress_tags) ? exercise.stress_tags.filter(Boolean) : [];
+  const exerciseStressTags = Array.isArray(exercise.stress_tags)
+    ? exercise.stress_tags.filter(Boolean)
+    : [];
 
   for (const injury of injuries) {
     if (!injury || !injury.area) continue;
@@ -119,7 +120,9 @@ export function classify(exercise, injuries = [], rules = [], options = {}) {
     }
 
     // Check if exercise intersects injury region
-    const hasRegionOverlap = exerciseRegions.some((reg) => doesRegionOverlap(injury.area, injury.side, reg));
+    const hasRegionOverlap = exerciseRegions.some((reg) =>
+      doesRegionOverlap(injury.area, injury.side, reg)
+    );
 
     // Check matching rules from rules table
     const severityBand = getSeverityBand(injury.severity);
@@ -145,13 +148,15 @@ export function classify(exercise, injuries = [], rules = [], options = {}) {
 
       // Match region or stress tag or specific exercise
       const matchesRegion = rule.match_region && exerciseRegions.includes(rule.match_region);
-      const matchesStress = rule.match_stress_tag && exerciseStressTags.includes(rule.match_stress_tag);
+      const matchesStress =
+        rule.match_stress_tag && exerciseStressTags.includes(rule.match_stress_tag);
       const matchesExercise = rule.match_exercise_id && rule.match_exercise_id === exercise.id;
 
       return matchesRegion || matchesStress || matchesExercise;
     });
 
-    const rawSev = injury.severity !== undefined && injury.severity !== null ? Number(injury.severity) : 10;
+    const rawSev =
+      injury.severity !== undefined && injury.severity !== null ? Number(injury.severity) : 10;
     const effectiveSev = Number.isNaN(rawSev) ? 10 : rawSev;
 
     if (matchingRules.length > 0) {

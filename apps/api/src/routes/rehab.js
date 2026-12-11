@@ -5,7 +5,12 @@ import { requireAuth } from '../middleware/auth.js';
 import { requireConsent } from '../middleware/consent.js';
 import { getUserKey, createUserKey } from '../crypto/user-keys.js';
 import { encryptEnvelope, decryptEnvelope } from '../crypto/envelope.js';
-import { evaluateGraduationCriteria, checkPainStepBack, interceptSafetySignals, STATIC_EMERGENCY_TEXT } from '@fitness-hub/rules';
+import {
+  evaluateGraduationCriteria,
+  checkPainStepBack,
+  interceptSafetySignals,
+  STATIC_EMERGENCY_TEXT
+} from '@fitness-hub/rules';
 import { recordSafetyEvent, getUnacknowledgedSafetyEvents } from '../safety/safety-events.js';
 
 const router = express.Router();
@@ -38,29 +43,40 @@ function safeDecrypt(buf, dek) {
 }
 
 // Schemas
-const rehabPlanInputSchema = z.object({
-  injuryId: z.string().uuid(),
-  protocolId: z.string().uuid().optional(),
-  clinicianProtocol: z.object({
-    clinicianName: z.string().max(120).optional(),
-    protocolText: z.string().max(8000),
-    currentStage: z.string().max(200).optional(),
-  }).optional(),
-}).refine(data => (data.protocolId && !data.clinicianProtocol) || (!data.protocolId && data.clinicianProtocol), {
-  message: 'Provide protocolId for an app protocol, or clinicianProtocol for a user-entered clinician protocol. Exactly one.',
-});
+const rehabPlanInputSchema = z
+  .object({
+    injuryId: z.string().uuid(),
+    protocolId: z.string().uuid().optional(),
+    clinicianProtocol: z
+      .object({
+        clinicianName: z.string().max(120).optional(),
+        protocolText: z.string().max(8000),
+        currentStage: z.string().max(200).optional()
+      })
+      .optional()
+  })
+  .refine(
+    (data) =>
+      (data.protocolId && !data.clinicianProtocol) || (!data.protocolId && data.clinicianProtocol),
+    {
+      message:
+        'Provide protocolId for an app protocol, or clinicianProtocol for a user-entered clinician protocol. Exactly one.'
+    }
+  );
 
 const rehabLogInputSchema = z.object({
   clientId: z.string().uuid(),
   onDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  completedItems: z.array(z.object({
-    exerciseId: z.string().uuid(),
-    done: z.boolean(),
-    note: z.string().max(300).optional(),
-  })),
+  completedItems: z.array(
+    z.object({
+      exerciseId: z.string().uuid(),
+      done: z.boolean(),
+      note: z.string().max(300).optional()
+    })
+  ),
   painBefore: z.number().int().min(0).max(10).optional().nullable(),
   painAfter: z.number().int().min(0).max(10).optional().nullable(),
-  note: z.string().max(500).optional(),
+  note: z.string().max(500).optional()
 });
 
 const advanceRequestSchema = z.object({
@@ -69,34 +85,42 @@ const advanceRequestSchema = z.object({
   romReport: z.boolean().optional(),
   strengthReport: z.boolean().optional(),
   rom_self_report: z.boolean().optional(),
-  strength_test_self_report: z.boolean().optional(),
+  strength_test_self_report: z.boolean().optional()
 });
 
 const flareUpInputSchema = z.object({
   injuryId: z.string().uuid().optional(),
-  suspectedTriggers: z.array(z.enum(['exercise', 'load', 'sleep', 'stress', 'other'])).max(5).optional(),
+  suspectedTriggers: z
+    .array(z.enum(['exercise', 'load', 'sleep', 'stress', 'other']))
+    .max(5)
+    .optional(),
   triggerExerciseId: z.string().uuid().optional().nullable(),
   note: z.string().max(500).optional().nullable(),
-  redFlagsReported: z.boolean().optional(),
+  redFlagsReported: z.boolean().optional()
 });
 
 const clinicianProtocolInputSchema = z.object({
   injuryId: z.string().uuid(),
   clinicianName: z.string().max(120).optional(),
   protocolText: z.string().min(1).max(8000),
-  currentStage: z.string().max(200).optional(),
+  currentStage: z.string().max(200).optional()
 });
 
 const returnStageInputSchema = z.object({
   rehabPlanId: z.string().uuid().optional(),
   position: z.number().int().min(1).default(1),
   name: z.string().min(1).max(120),
-  criteria: z.array(z.object({
-    type: z.string().max(40).optional(),
-    value: z.number().optional(),
-    label: z.string().min(1).max(200),
-  })).min(1).max(10),
-  enteredBy: z.enum(['user', 'clinician_via_user']).default('user'),
+  criteria: z
+    .array(
+      z.object({
+        type: z.string().max(40).optional(),
+        value: z.number().optional(),
+        label: z.string().min(1).max(200)
+      })
+    )
+    .min(1)
+    .max(10),
+  enteredBy: z.enum(['user', 'clinician_via_user']).default('user')
 });
 
 /**
@@ -124,21 +148,23 @@ router.get('/programs', requireAuth, async (req, res, next) => {
     query += ` ORDER BY p.title ASC`;
 
     const result = await pool.query(query, params);
-    const programs = result.rows.map(row => ({
+    const programs = result.rows.map((row) => ({
       id: row.id,
       slug: row.slug,
       area: row.area,
       title: row.title,
       audience: row.audience,
-      reviewer: row.rev_id ? {
-        id: row.rev_id,
-        name: row.rev_name,
-        credential: row.rev_credential,
-        registrationNumber: row.rev_reg,
-        specialty: (row.rev_scope || []).join(', '),
-      } : null,
+      reviewer: row.rev_id
+        ? {
+            id: row.rev_id,
+            name: row.rev_name,
+            credential: row.rev_credential,
+            registrationNumber: row.rev_reg,
+            specialty: (row.rev_scope || []).join(', ')
+          }
+        : null,
       reviewedOn: formatDate(row.reviewed_on),
-      phaseCount: parseInt(row.phase_count, 10) || 0,
+      phaseCount: parseInt(row.phase_count, 10) || 0
     }));
 
     return res.status(200).json(programs);
@@ -165,7 +191,9 @@ router.get('/programs/:id', requireAuth, async (req, res, next) => {
     );
 
     if (protoRes.rows.length === 0) {
-      return res.status(404).json({ code: 'NOT_FOUND', message: 'Rehab program not found or not published' });
+      return res
+        .status(404)
+        .json({ code: 'NOT_FOUND', message: 'Rehab program not found or not published' });
     }
 
     const proto = protoRes.rows[0];
@@ -194,7 +222,7 @@ router.get('/programs/:id', requireAuth, async (req, res, next) => {
         [ph.id]
       );
 
-      const items = exRes.rows.map(r => ({
+      const items = exRes.rows.map((r) => ({
         kind: r.kind,
         exercise: {
           id: r.ex_id,
@@ -204,13 +232,13 @@ router.get('/programs/:id', requireAuth, async (req, res, next) => {
           equipment: r.ex_equip || [],
           places: r.ex_places || [],
           movementPattern: r.ex_pattern,
-          primaryMuscles: r.ex_muscles || [],
+          primaryMuscles: r.ex_muscles || []
         },
         dose: r.dose,
         cues: r.cues,
         stopRules: r.stop_rules,
         easier: r.easier_id ? { id: r.easier_id, slug: r.easier_slug, name: r.easier_name } : null,
-        harder: r.harder_id ? { id: r.harder_id, slug: r.harder_slug, name: r.harder_name } : null,
+        harder: r.harder_id ? { id: r.harder_id, slug: r.harder_slug, name: r.harder_name } : null
       }));
 
       phases.push({
@@ -221,7 +249,7 @@ router.get('/programs/:id', requireAuth, async (req, res, next) => {
         frequency: ph.frequency,
         stopThreshold: ph.stop_threshold,
         graduationCriteria: ph.graduation_criteria,
-        items,
+        items
       });
     }
 
@@ -234,16 +262,18 @@ router.get('/programs/:id', requireAuth, async (req, res, next) => {
       exclusions: proto.exclusions,
       redFlags: proto.red_flags,
       source: proto.source,
-      reviewer: proto.rev_id ? {
-        id: proto.rev_id,
-        name: proto.rev_name,
-        credential: proto.rev_credential,
-        registrationNumber: proto.rev_reg,
-        specialty: (proto.rev_scope || []).join(', '),
-      } : null,
+      reviewer: proto.rev_id
+        ? {
+            id: proto.rev_id,
+            name: proto.rev_name,
+            credential: proto.rev_credential,
+            registrationNumber: proto.rev_reg,
+            specialty: (proto.rev_scope || []).join(', ')
+          }
+        : null,
       reviewedOn: formatDate(proto.reviewed_on),
       phaseCount: phases.length,
-      phases,
+      phases
     };
 
     return res.status(200).json(detail);
@@ -316,7 +346,9 @@ router.post('/plans', async (req, res, next) => {
     // Load phase details if present
     let currentPhase = null;
     if (row.current_phase_id) {
-      const phRes = await pool.query(`SELECT * FROM rehab_phases WHERE id = $1`, [row.current_phase_id]);
+      const phRes = await pool.query(`SELECT * FROM rehab_phases WHERE id = $1`, [
+        row.current_phase_id
+      ]);
       if (phRes.rows.length > 0) {
         const ph = phRes.rows[0];
         currentPhase = {
@@ -325,7 +357,7 @@ router.post('/plans', async (req, res, next) => {
           name: ph.name,
           goals: ph.goals,
           stopThreshold: ph.stop_threshold,
-          graduationCriteria: ph.graduation_criteria,
+          graduationCriteria: ph.graduation_criteria
         };
       }
     }
@@ -338,12 +370,15 @@ router.post('/plans', async (req, res, next) => {
       currentPhase,
       startedOn: formatDate(row.started_on),
       phaseStartedOn: formatDate(row.phase_started_on),
-      clinicianProtocol: row.source === 'clinician' ? {
-        clinicianName: body.clinicianProtocol?.clinicianName || null,
-        protocolText: body.clinicianProtocol?.protocolText || '',
-        currentStage: body.clinicianProtocol?.currentStage || null,
-        inviolable: true,
-      } : null,
+      clinicianProtocol:
+        row.source === 'clinician'
+          ? {
+              clinicianName: body.clinicianProtocol?.clinicianName || null,
+              protocolText: body.clinicianProtocol?.protocolText || '',
+              currentStage: body.clinicianProtocol?.currentStage || null,
+              inviolable: true
+            }
+          : null
     };
 
     return res.status(201).json(plan);
@@ -373,26 +408,31 @@ router.get('/plans', async (req, res, next) => {
 
     const { dek } = await getOrInitUserKey(req.user.id);
 
-    const plans = plansRes.rows.map(r => ({
+    const plans = plansRes.rows.map((r) => ({
       id: r.id,
       injuryId: r.injury_id,
       source: r.source,
       state: r.state,
-      currentPhase: r.current_phase_id ? {
-        id: r.current_phase_id,
-        position: r.phase_pos,
-        name: r.phase_name,
-        goals: r.phase_goals,
-        stopThreshold: r.phase_stop_threshold,
-        graduationCriteria: r.phase_criteria,
-      } : null,
+      currentPhase: r.current_phase_id
+        ? {
+            id: r.current_phase_id,
+            position: r.phase_pos,
+            name: r.phase_name,
+            goals: r.phase_goals,
+            stopThreshold: r.phase_stop_threshold,
+            graduationCriteria: r.phase_criteria
+          }
+        : null,
       startedOn: formatDate(r.started_on),
       phaseStartedOn: formatDate(r.phase_started_on),
-      clinicianProtocol: r.source === 'clinician' ? {
-        clinicianName: safeDecrypt(r.clinician_name_enc, dek),
-        protocolText: safeDecrypt(r.clinician_protocol_enc, dek),
-        inviolable: true,
-      } : null,
+      clinicianProtocol:
+        r.source === 'clinician'
+          ? {
+              clinicianName: safeDecrypt(r.clinician_name_enc, dek),
+              protocolText: safeDecrypt(r.clinician_protocol_enc, dek),
+              inviolable: true
+            }
+          : null
     }));
 
     return res.status(200).json(plans);
@@ -429,21 +469,26 @@ router.get('/plans/:id', async (req, res, next) => {
       injuryId: r.injury_id,
       source: r.source,
       state: r.state,
-      currentPhase: r.current_phase_id ? {
-        id: r.current_phase_id,
-        position: r.phase_pos,
-        name: r.phase_name,
-        goals: r.phase_goals,
-        stopThreshold: r.phase_stop_threshold,
-        graduationCriteria: r.phase_criteria,
-      } : null,
+      currentPhase: r.current_phase_id
+        ? {
+            id: r.current_phase_id,
+            position: r.phase_pos,
+            name: r.phase_name,
+            goals: r.phase_goals,
+            stopThreshold: r.phase_stop_threshold,
+            graduationCriteria: r.phase_criteria
+          }
+        : null,
       startedOn: formatDate(r.started_on),
       phaseStartedOn: formatDate(r.phase_started_on),
-      clinicianProtocol: r.source === 'clinician' ? {
-        clinicianName: safeDecrypt(r.clinician_name_enc, dek),
-        protocolText: safeDecrypt(r.clinician_protocol_enc, dek),
-        inviolable: true,
-      } : null,
+      clinicianProtocol:
+        r.source === 'clinician'
+          ? {
+              clinicianName: safeDecrypt(r.clinician_name_enc, dek),
+              protocolText: safeDecrypt(r.clinician_protocol_enc, dek),
+              inviolable: true
+            }
+          : null
     };
 
     return res.status(200).json(plan);
@@ -481,7 +526,7 @@ router.get('/plans/:id/today', async (req, res, next) => {
         items: [],
         estimatedMinutes: 0,
         stopThreshold: {},
-        notice: 'Protocol completed. Maintain daily mobility and progress gradually.',
+        notice: 'Protocol completed. Maintain daily mobility and progress gradually.'
       });
     }
 
@@ -503,7 +548,7 @@ router.get('/plans/:id/today', async (req, res, next) => {
     );
 
     let totalDurationSeconds = 0;
-    const items = exRes.rows.map(r => {
+    const items = exRes.rows.map((r) => {
       const sets = r.dose?.sets || 2;
       const reps = r.dose?.reps || 10;
       const holdS = r.dose?.hold_s || 0;
@@ -521,13 +566,13 @@ router.get('/plans/:id/today', async (req, res, next) => {
           equipment: r.ex_equip || [],
           places: r.ex_places || [],
           movementPattern: r.ex_pattern,
-          primaryMuscles: r.ex_muscles || [],
+          primaryMuscles: r.ex_muscles || []
         },
         dose: r.dose,
         cues: r.cues,
         stopRules: r.stop_rules,
         easier: r.easier_id ? { id: r.easier_id, slug: r.easier_slug, name: r.easier_name } : null,
-        harder: r.harder_id ? { id: r.harder_id, slug: r.harder_slug, name: r.harder_name } : null,
+        harder: r.harder_id ? { id: r.harder_id, slug: r.harder_slug, name: r.harder_name } : null
       };
     });
 
@@ -538,7 +583,8 @@ router.get('/plans/:id/today', async (req, res, next) => {
       items,
       estimatedMinutes: Math.round(totalDurationSeconds / 60) || 10,
       stopThreshold: plan.stop_threshold || { pain_max: 3 },
-      notice: 'Stop any movement immediately if pain rises above your threshold or sharp sensations occur.',
+      notice:
+        'Stop any movement immediately if pain rises above your threshold or sharp sensations occur.'
     });
   } catch (err) {
     next(err);
@@ -554,7 +600,9 @@ router.post('/plans/:id/log', async (req, res, next) => {
     const { id } = req.params;
     const idempotencyKey = req.headers['idempotency-key'];
     if (!idempotencyKey) {
-      return res.status(400).json({ code: 'VALIDATION_FAILED', message: 'Idempotency-Key header is required' });
+      return res
+        .status(400)
+        .json({ code: 'VALIDATION_FAILED', message: 'Idempotency-Key header is required' });
     }
 
     // Check idempotency cache
@@ -613,7 +661,7 @@ router.post('/plans/:id/log', async (req, res, next) => {
         JSON.stringify(body.completedItems),
         body.painBefore ?? null,
         body.painAfter ?? null,
-        noteEnc,
+        noteEnc
       ]
     );
 
@@ -630,7 +678,7 @@ router.post('/plans/:id/log', async (req, res, next) => {
 
     const painCheck = checkPainStepBack({
       logs: recentLogsRes.rows,
-      stopThreshold: plan.stop_threshold || { pain_max: 3 },
+      stopThreshold: plan.stop_threshold || { pain_max: 3 }
     });
 
     let stepBack = false;
@@ -667,7 +715,7 @@ router.post('/plans/:id/log', async (req, res, next) => {
             plan.current_phase_id,
             prevPhase.id,
             ['exercise'],
-            noteEnc,
+            noteEnc
           ]
         );
 
@@ -681,19 +729,19 @@ router.post('/plans/:id/log', async (req, res, next) => {
       criteria: plan.graduation_criteria || [],
       logs: recentLogsRes.rows,
       phaseStartedOn: plan.phase_started_on,
-      currentDate: body.onDate,
+      currentDate: body.onDate
     });
 
-    const criteriaProgress = criteriaEval.criteriaStatus.map(c => ({
+    const criteriaProgress = criteriaEval.criteriaStatus.map((c) => ({
       label: c.label,
-      met: c.met,
+      met: c.met
     }));
 
     const result = {
       id: insertedLog.id,
       stepBack,
       message,
-      criteriaProgress,
+      criteriaProgress
     };
 
     // Store in idempotency cache
@@ -736,7 +784,9 @@ router.post('/plans/:id/advance', async (req, res, next) => {
 
     const plan = planRes.rows[0];
     if (plan.state === 'completed' || !plan.current_phase_id) {
-      return res.status(400).json({ code: 'ALREADY_COMPLETED', message: 'Rehab plan is already completed' });
+      return res
+        .status(400)
+        .json({ code: 'ALREADY_COMPLETED', message: 'Rehab plan is already completed' });
     }
 
     // Query logs in the current phase
@@ -752,14 +802,14 @@ router.post('/plans/:id/advance', async (req, res, next) => {
       logs: logsRes.rows,
       phaseStartedOn: plan.phase_started_on,
       currentDate: new Date(),
-      userAnswers: body,
+      userAnswers: body
     });
 
     if (!criteriaEval.eligible) {
       return res.status(400).json({
         code: 'CRITERIA_NOT_MET',
         message: 'All graduation criteria must be met before advancing phase.',
-        criteriaStatus: criteriaEval.criteriaStatus,
+        criteriaStatus: criteriaEval.criteriaStatus
       });
     }
 
@@ -785,7 +835,7 @@ router.post('/plans/:id/advance', async (req, res, next) => {
         name: np.name,
         goals: np.goals,
         stopThreshold: np.stop_threshold,
-        graduationCriteria: np.graduation_criteria,
+        graduationCriteria: np.graduation_criteria
       };
     }
 
@@ -805,7 +855,7 @@ router.post('/plans/:id/advance', async (req, res, next) => {
       state: updatedRow.state,
       currentPhase: nextPhaseObj,
       startedOn: formatDate(updatedRow.started_on),
-      phaseStartedOn: formatDate(updatedRow.phase_started_on),
+      phaseStartedOn: formatDate(updatedRow.phase_started_on)
     };
 
     return res.status(200).json(updatedPlan);
@@ -854,7 +904,7 @@ router.post('/plans/:id/flare-up', async (req, res, next) => {
       await recordSafetyEvent({
         userId: req.user.id,
         source: 'rehab',
-        route: 'safety_pathway',
+        route: 'safety_pathway'
       });
 
       // Set plan state to needs_review
@@ -875,7 +925,7 @@ router.post('/plans/:id/flare-up', async (req, res, next) => {
           body.triggerExerciseId || null,
           plan.current_phase_id,
           null,
-          noteEnc,
+          noteEnc
         ]
       );
 
@@ -885,26 +935,28 @@ router.post('/plans/:id/flare-up', async (req, res, next) => {
           injuryId: plan.injury_id,
           source: plan.source,
           state: 'needs_review',
-          currentPhase: plan.current_phase_id ? {
-            id: plan.current_phase_id,
-            position: plan.phase_pos,
-            name: plan.phase_name,
-          } : null,
+          currentPhase: plan.current_phase_id
+            ? {
+                id: plan.current_phase_id,
+                position: plan.phase_pos,
+                name: plan.phase_name
+              }
+            : null,
           startedOn: formatDate(plan.started_on),
-          phaseStartedOn: formatDate(plan.phase_started_on),
+          phaseStartedOn: formatDate(plan.phase_started_on)
         },
         stepBack: {
           from: plan.current_phase_id,
-          to: null,
+          to: null
         },
         guidance: STATIC_EMERGENCY_TEXT,
         careCriteria: [
           'Seek immediate professional medical care or call emergency services (112 / 108).',
           'Cease physical exertion and loaded training until fully evaluated.',
-          'Requires medical evaluation and explicit clearance before resuming rehab.',
+          'Requires medical evaluation and explicit clearance before resuming rehab.'
         ],
         volumeHalved: true,
-        redFlagTriggered: true,
+        redFlagTriggered: true
       });
     }
 
@@ -932,7 +984,7 @@ router.post('/plans/:id/flare-up', async (req, res, next) => {
           name: tp.name,
           goals: tp.goals,
           stopThreshold: tp.stop_threshold,
-          graduationCriteria: tp.graduation_criteria,
+          graduationCriteria: tp.graduation_criteria
         };
       }
     }
@@ -958,16 +1010,17 @@ router.post('/plans/:id/flare-up', async (req, res, next) => {
         body.triggerExerciseId || null,
         plan.current_phase_id,
         prevPhaseId || plan.current_phase_id,
-        noteEnc,
+        noteEnc
       ]
     );
 
-    const guidance = "Rest and recover. Volume reduced by 50% for your next sessions. Focus on gentle pain-free mobility until symptoms settle.";
+    const guidance =
+      'Rest and recover. Volume reduced by 50% for your next sessions. Focus on gentle pain-free mobility until symptoms settle.';
     const careCriteria = [
-      "Rest the aggravated area for 24-48 hours.",
-      "Resume only when resting pain drops below 3/10.",
-      "Begin with 50% previous volume and avoid high-intensity eccentric loading.",
-      "Seek medical care if pain worsens or neurological symptoms develop.",
+      'Rest the aggravated area for 24-48 hours.',
+      'Resume only when resting pain drops below 3/10.',
+      'Begin with 50% previous volume and avoid high-intensity eccentric loading.',
+      'Seek medical care if pain worsens or neurological symptoms develop.'
     ];
 
     return res.status(200).json({
@@ -976,22 +1029,26 @@ router.post('/plans/:id/flare-up', async (req, res, next) => {
         injuryId: updatedRow.injury_id,
         source: updatedRow.source,
         state: updatedRow.state,
-        currentPhase: prevPhaseObj || (plan.current_phase_id ? {
-          id: plan.current_phase_id,
-          position: plan.phase_pos,
-          name: plan.phase_name,
-        } : null),
+        currentPhase:
+          prevPhaseObj ||
+          (plan.current_phase_id
+            ? {
+                id: plan.current_phase_id,
+                position: plan.phase_pos,
+                name: plan.phase_name
+              }
+            : null),
         startedOn: formatDate(updatedRow.started_on),
-        phaseStartedOn: formatDate(updatedRow.phase_started_on),
+        phaseStartedOn: formatDate(updatedRow.phase_started_on)
       },
       stepBack: {
         from: plan.current_phase_id,
-        to: prevPhaseId || plan.current_phase_id,
+        to: prevPhaseId || plan.current_phase_id
       },
       guidance,
       careCriteria,
       volumeHalved: true,
-      redFlagTriggered: false,
+      redFlagTriggered: false
     });
   } catch (err) {
     if (err instanceof z.ZodError) {
@@ -1032,7 +1089,10 @@ router.get('/triggers', async (req, res, next) => {
         patterns.push({
           trigger,
           count,
-          note: count > 1 ? `Reported as suspected factor in ${count} flare-ups` : `Reported in 1 flare-up`,
+          note:
+            count > 1
+              ? `Reported as suspected factor in ${count} flare-ups`
+              : `Reported in 1 flare-up`
         });
       }
     }
@@ -1040,7 +1100,7 @@ router.get('/triggers', async (req, res, next) => {
     return res.status(200).json({
       flareUpCount,
       patterns,
-      enoughData,
+      enoughData
     });
   } catch (err) {
     next(err);
@@ -1056,10 +1116,10 @@ router.post('/clinician-protocol', async (req, res, next) => {
   try {
     const body = clinicianProtocolInputSchema.parse(req.body);
 
-    const injRes = await pool.query(
-      `SELECT id FROM injuries WHERE id = $1 AND user_id = $2`,
-      [body.injuryId, req.user.id]
-    );
+    const injRes = await pool.query(`SELECT id FROM injuries WHERE id = $1 AND user_id = $2`, [
+      body.injuryId,
+      req.user.id
+    ]);
     if (injRes.rows.length === 0) {
       return res.status(404).json({ code: 'NOT_FOUND', message: 'Injury not found' });
     }
@@ -1091,8 +1151,8 @@ router.post('/clinician-protocol', async (req, res, next) => {
         clinicianName: body.clinicianName || null,
         protocolText: body.protocolText,
         currentStage: body.currentStage || null,
-        inviolable: true,
-      },
+        inviolable: true
+      }
     };
 
     return res.status(201).json(plan);
@@ -1125,7 +1185,7 @@ router.get('/plans/:id/stages', async (req, res, next) => {
     );
 
     const { dek } = await getOrInitUserKey(req.user.id);
-    const stages = stagesRes.rows.map(r => {
+    const stages = stagesRes.rows.map((r) => {
       let criteria = [];
       try {
         const dec = decryptEnvelope(r.criteria_enc, dek);
@@ -1141,7 +1201,7 @@ router.get('/plans/:id/stages', async (req, res, next) => {
         name: r.name,
         criteria,
         enteredBy: r.entered_by,
-        confirmedAt: r.confirmed_at ? r.confirmed_at.toISOString() : null,
+        confirmedAt: r.confirmed_at ? r.confirmed_at.toISOString() : null
       };
     });
 
@@ -1186,7 +1246,7 @@ router.post('/plans/:id/stages', async (req, res, next) => {
       name: r.name,
       criteria: body.criteria,
       enteredBy: r.entered_by,
-      confirmedAt: r.confirmed_at ? r.confirmed_at.toISOString() : null,
+      confirmedAt: r.confirmed_at ? r.confirmed_at.toISOString() : null
     };
 
     return res.status(201).json(createdStage);
@@ -1239,7 +1299,7 @@ router.post('/stages/:id/confirm', async (req, res, next) => {
       name: r.name,
       criteria,
       enteredBy: r.entered_by,
-      confirmedAt: r.confirmed_at ? r.confirmed_at.toISOString() : null,
+      confirmedAt: r.confirmed_at ? r.confirmed_at.toISOString() : null
     });
   } catch (err) {
     next(err);
@@ -1295,10 +1355,13 @@ router.get('/symptoms', async (req, res, next) => {
         date: formatDate(r.on_date),
         painBefore: r.pain_before,
         painAfter: r.pain_after,
-        painChange: (r.pain_after != null && r.pain_before != null) ? (r.pain_after - r.pain_before) : null,
-        completedItemsCount: Array.isArray(r.completed_items) ? r.completed_items.filter(i => i.done).length : 0,
+        painChange:
+          r.pain_after != null && r.pain_before != null ? r.pain_after - r.pain_before : null,
+        completedItemsCount: Array.isArray(r.completed_items)
+          ? r.completed_items.filter((i) => i.done).length
+          : 0,
         note: safeDecrypt(r.note_enc, dek),
-        planId: r.rehab_plan_id,
+        planId: r.rehab_plan_id
       });
     }
 
@@ -1313,7 +1376,7 @@ router.get('/symptoms', async (req, res, next) => {
         stepBack: { from: f.step_back_from, to: f.step_back_to },
         note: safeDecrypt(f.note_enc, dek),
         planId: f.rehab_plan_id,
-        injuryId: f.injury_id,
+        injuryId: f.injury_id
       });
     }
 
@@ -1330,7 +1393,7 @@ router.get('/symptoms', async (req, res, next) => {
         guidanceShown: p.guidance_shown,
         note: safeDecrypt(p.note_enc, dek),
         exerciseId: p.exercise_id,
-        injuryId: p.injury_id,
+        injuryId: p.injury_id
       });
     }
 
@@ -1338,7 +1401,8 @@ router.get('/symptoms', async (req, res, next) => {
 
     return res.status(200).json({
       timeline,
-      disclaimer: 'Tracking personal functional trends only. Does not constitute medical diagnosis or clinical recovery percentage.',
+      disclaimer:
+        'Tracking personal functional trends only. Does not constitute medical diagnosis or clinical recovery percentage.'
     });
   } catch (err) {
     next(err);
@@ -1366,8 +1430,8 @@ router.get('/care-pathways', async (req, res, next) => {
         guidance: [
           'Immediate professional medical evaluation required.',
           'Workout generation and automatic rehab progressions are paused.',
-          'Acknowledge safety event or consult your physician to resume standard care.',
-        ],
+          'Acknowledge safety event or consult your physician to resume standard care.'
+        ]
       });
     }
 
@@ -1387,14 +1451,16 @@ router.get('/care-pathways', async (req, res, next) => {
         activeInjuries: activeInjuries.rows,
         activePlansCount: activePlans.rows.length,
         prehabRequired: true,
-        notice: 'Condition-aware pathway active: injury substitutions, restriction rules, and prehab blocks enabled.',
+        notice:
+          'Condition-aware pathway active: injury substitutions, restriction rules, and prehab blocks enabled.'
       });
     }
 
     return res.status(200).json({
       pathway: 'general_fitness',
       redFlag: false,
-      notice: 'General fitness pathway active: standard progressive overload without injury restrictions.',
+      notice:
+        'General fitness pathway active: standard progressive overload without injury restrictions.'
     });
   } catch (err) {
     next(err);

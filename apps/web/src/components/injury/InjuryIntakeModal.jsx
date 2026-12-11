@@ -5,26 +5,76 @@ import { useToast } from '../../context/ToastContext.jsx';
 export const ANATOMICAL_REGIONS = [
   // Spine & Trunk (Central, side: 'na' per Audit Item 8)
   { id: 'neck', name: 'Neck / Cervical Spine', category: 'Spine & Trunk', defaultSide: 'na' },
-  { id: 'upper_back', name: 'Upper Back / Thoracic Spine', category: 'Spine & Trunk', defaultSide: 'na' },
-  { id: 'lower_back', name: 'Lower Back / Lumbar Spine', category: 'Spine & Trunk', defaultSide: 'na' },
+  {
+    id: 'upper_back',
+    name: 'Upper Back / Thoracic Spine',
+    category: 'Spine & Trunk',
+    defaultSide: 'na'
+  },
+  {
+    id: 'lower_back',
+    name: 'Lower Back / Lumbar Spine',
+    category: 'Spine & Trunk',
+    defaultSide: 'na'
+  },
   { id: 'chest', name: 'Chest / Pectorals', category: 'Spine & Trunk', defaultSide: 'na' },
   { id: 'core', name: 'Core & Abdominals', category: 'Spine & Trunk', defaultSide: 'na' },
 
   // Upper Extremity (Bilateral)
-  { id: 'shoulder_r', name: 'Right Shoulder (Rotator Cuff)', category: 'Upper Extremity', defaultSide: 'right' },
-  { id: 'shoulder_l', name: 'Left Shoulder (Rotator Cuff)', category: 'Upper Extremity', defaultSide: 'left' },
+  {
+    id: 'shoulder_r',
+    name: 'Right Shoulder (Rotator Cuff)',
+    category: 'Upper Extremity',
+    defaultSide: 'right'
+  },
+  {
+    id: 'shoulder_l',
+    name: 'Left Shoulder (Rotator Cuff)',
+    category: 'Upper Extremity',
+    defaultSide: 'left'
+  },
   { id: 'elbow_r', name: 'Right Elbow', category: 'Upper Extremity', defaultSide: 'right' },
   { id: 'elbow_l', name: 'Left Elbow', category: 'Upper Extremity', defaultSide: 'left' },
-  { id: 'wrist_hand_r', name: 'Right Wrist & Hand', category: 'Upper Extremity', defaultSide: 'right' },
-  { id: 'wrist_hand_l', name: 'Left Wrist & Hand', category: 'Upper Extremity', defaultSide: 'left' },
+  {
+    id: 'wrist_hand_r',
+    name: 'Right Wrist & Hand',
+    category: 'Upper Extremity',
+    defaultSide: 'right'
+  },
+  {
+    id: 'wrist_hand_l',
+    name: 'Left Wrist & Hand',
+    category: 'Upper Extremity',
+    defaultSide: 'left'
+  },
 
   // Lower Extremity (Bilateral)
   { id: 'hip_r', name: 'Right Hip & Groin', category: 'Lower Extremity', defaultSide: 'right' },
   { id: 'hip_l', name: 'Left Hip & Groin', category: 'Lower Extremity', defaultSide: 'left' },
-  { id: 'knee_r', name: 'Right Knee (Patellar / Meniscus)', category: 'Lower Extremity', defaultSide: 'right' },
-  { id: 'knee_l', name: 'Left Knee (Patellar / Meniscus)', category: 'Lower Extremity', defaultSide: 'left' },
-  { id: 'ankle_foot_r', name: 'Right Ankle & Foot (Achilles)', category: 'Lower Extremity', defaultSide: 'right' },
-  { id: 'ankle_foot_l', name: 'Left Ankle & Foot (Achilles)', category: 'Lower Extremity', defaultSide: 'left' },
+  {
+    id: 'knee_r',
+    name: 'Right Knee (Patellar / Meniscus)',
+    category: 'Lower Extremity',
+    defaultSide: 'right'
+  },
+  {
+    id: 'knee_l',
+    name: 'Left Knee (Patellar / Meniscus)',
+    category: 'Lower Extremity',
+    defaultSide: 'left'
+  },
+  {
+    id: 'ankle_foot_r',
+    name: 'Right Ankle & Foot (Achilles)',
+    category: 'Lower Extremity',
+    defaultSide: 'right'
+  },
+  {
+    id: 'ankle_foot_l',
+    name: 'Left Ankle & Foot (Achilles)',
+    category: 'Lower Extremity',
+    defaultSide: 'left'
+  }
 ];
 
 const MECHANISMS = [
@@ -32,7 +82,7 @@ const MECHANISMS = [
   { id: 'acute_strain', label: 'Acute Strain during Exercise / Lift' },
   { id: 'trauma', label: 'Impact / Sudden Fall / Trauma' },
   { id: 'post_op', label: 'Post-Surgical / Clinician Rehab Phase' },
-  { id: 'unknown', label: 'Gradual / Unknown Onset' },
+  { id: 'unknown', label: 'Gradual / Unknown Onset' }
 ];
 
 export default function InjuryIntakeModal({ isOpen, onClose, onInjurySaved }) {
@@ -78,7 +128,11 @@ export default function InjuryIntakeModal({ isOpen, onClose, onInjurySaved }) {
     e.preventDefault();
 
     if (hasRedFlags) {
-      showToast('Red flags detected. Auto-rehab disabled. Please see a medical professional.', 'error', 6000);
+      showToast(
+        'Red flags detected. Auto-rehab disabled. Please see a medical professional.',
+        'error',
+        6000
+      );
       return;
     }
 
@@ -95,7 +149,7 @@ export default function InjuryIntakeModal({ isOpen, onClose, onInjurySaved }) {
       onsetDate,
       cause: causeDetails.trim() || `Mechanism: ${mechanism}`,
       diagnosis: clinicianConfirmed ? diagnosis.trim() : null,
-      createdAt: new Date().toISOString(),
+      createdAt: new Date().toISOString()
     };
 
     // 1. Update AuthContext state
@@ -117,15 +171,17 @@ export default function InjuryIntakeModal({ isOpen, onClose, onInjurySaved }) {
           severity: newInjury.severity,
           clinicianConfirmed: newInjury.clinicianConfirmed,
           diagnosis: newInjury.diagnosis,
-          status: 'active',
-        }),
+          status: 'active'
+        })
       });
     } catch {
       // Local fallback in state
     }
 
     if (onInjurySaved) onInjurySaved(newInjury);
-    showToast(`Logged sore spot: "${newInjury.name}". Injury-aware rules applied across all workouts!`);
+    showToast(
+      `Logged sore spot: "${newInjury.name}". Injury-aware rules applied across all workouts!`
+    );
     onClose();
   };
 
@@ -141,7 +197,10 @@ export default function InjuryIntakeModal({ isOpen, onClose, onInjurySaved }) {
             <h3 className="text-xl font-extrabold text-stone-900 mt-1">Log Sore Spot / Injury</h3>
           </div>
 
-          <button onClick={onClose} className="text-stone-400 hover:text-stone-700 text-sm font-mono p-1">
+          <button
+            onClick={onClose}
+            className="text-stone-400 hover:text-stone-700 text-sm font-mono p-1"
+          >
             ✕
           </button>
         </div>
@@ -173,14 +232,18 @@ export default function InjuryIntakeModal({ isOpen, onClose, onInjurySaved }) {
           {/* Severity Slider (0 to 10) */}
           <div className="space-y-2 p-4 rounded-2xl bg-stone-50 border border-stone-200">
             <div className="flex justify-between items-center">
-              <label className="text-xs font-bold text-stone-900">Current Pain Severity (0–10 NRS)</label>
-              <span className={`text-sm font-mono font-extrabold px-3 py-0.5 rounded-full ${
-                severity <= 3
-                  ? 'bg-emerald-100 text-emerald-900'
-                  : severity <= 6
-                  ? 'bg-amber-100 text-amber-900'
-                  : 'bg-rose-100 text-rose-900'
-              }`}>
+              <label className="text-xs font-bold text-stone-900">
+                Current Pain Severity (0–10 NRS)
+              </label>
+              <span
+                className={`text-sm font-mono font-extrabold px-3 py-0.5 rounded-full ${
+                  severity <= 3
+                    ? 'bg-emerald-100 text-emerald-900'
+                    : severity <= 6
+                      ? 'bg-amber-100 text-amber-900'
+                      : 'bg-rose-100 text-rose-900'
+                }`}
+              >
                 {severity} / 10
               </span>
             </div>
@@ -248,15 +311,15 @@ export default function InjuryIntakeModal({ isOpen, onClose, onInjurySaved }) {
             <div className="flex items-center justify-between">
               <div>
                 <span className="font-bold text-xs text-stone-900 block">Clinician Confirmed?</span>
-                <span className="text-[11px] text-stone-500">Evaluated by a doctor or physiotherapist</span>
+                <span className="text-[11px] text-stone-500">
+                  Evaluated by a doctor or physiotherapist
+                </span>
               </div>
               <button
                 type="button"
                 onClick={() => setClinicianConfirmed(!clinicianConfirmed)}
                 className={`px-3 py-1 rounded-xl text-xs font-bold transition ${
-                  clinicianConfirmed
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-stone-200 text-stone-600'
+                  clinicianConfirmed ? 'bg-emerald-600 text-white' : 'bg-stone-200 text-stone-600'
                 }`}
               >
                 {clinicianConfirmed ? '✓ Confirmed' : 'Self-Reported'}
@@ -334,7 +397,9 @@ export default function InjuryIntakeModal({ isOpen, onClose, onInjurySaved }) {
                   onChange={(e) => setHasNightPainOrFever(e.target.checked)}
                   className="rounded text-rose-600 focus:ring-rose-500"
                 />
-                <span>Severe unexplained night pain waking from sleep, fever, or hot red joint</span>
+                <span>
+                  Severe unexplained night pain waking from sleep, fever, or hot red joint
+                </span>
               </label>
 
               <label className="flex items-center space-x-2.5 cursor-pointer">
@@ -344,7 +409,9 @@ export default function InjuryIntakeModal({ isOpen, onClose, onInjurySaved }) {
                   onChange={(e) => setHasHeadDizziness(e.target.checked)}
                   className="rounded text-rose-600 focus:ring-rose-500"
                 />
-                <span>Severe dizziness, vision changes, fainting, or drop attacks with neck motion</span>
+                <span>
+                  Severe dizziness, vision changes, fainting, or drop attacks with neck motion
+                </span>
               </label>
             </div>
 
@@ -355,10 +422,12 @@ export default function InjuryIntakeModal({ isOpen, onClose, onInjurySaved }) {
                   <span>Safety Stop: Immediate Medical Evaluation Required</span>
                 </div>
                 <p className="text-[11px] leading-relaxed opacity-95">
-                  Your reported symptoms include clinical red-flag criteria. Automated training and self-rehab are strictly locked out to protect you from structural damage.
+                  Your reported symptoms include clinical red-flag criteria. Automated training and
+                  self-rehab are strictly locked out to protect you from structural damage.
                 </p>
                 <div className="pt-1 text-[11px] font-mono border-t border-rose-600/80">
-                  Emergency Medical Contacts: Call <strong>112</strong> (National Emergency) or visit the nearest Orthopedic Trauma Unit.
+                  Emergency Medical Contacts: Call <strong>112</strong> (National Emergency) or
+                  visit the nearest Orthopedic Trauma Unit.
                 </div>
               </div>
             )}

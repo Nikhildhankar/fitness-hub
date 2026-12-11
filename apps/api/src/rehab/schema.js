@@ -40,7 +40,13 @@ export const GRADUATION_CRITERIA_TYPES = [
 ];
 
 export const graduationCriterionSchema = z.object({
-  type: z.enum(['pain_max', 'sessions_completed', 'days_in_phase_min', 'rom_self_report', 'strength_test_self_report']),
+  type: z.enum([
+    'pain_max',
+    'sessions_completed',
+    'days_in_phase_min',
+    'rom_self_report',
+    'strength_test_self_report'
+  ]),
   value: z.union([z.number(), z.string(), z.boolean()]),
   description: z.string().optional()
 });
@@ -74,7 +80,10 @@ export const rehabPhaseInputSchema = z.object({
 });
 
 export const protocolInputSchema = z.object({
-  slug: z.string().min(3).regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens'),
+  slug: z
+    .string()
+    .min(3)
+    .regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens'),
   area: z.enum(BODY_REGIONS),
   title: z.string().min(5),
   audience: z.string().min(10),
@@ -89,7 +98,11 @@ export const protocolInputSchema = z.object({
     })
     .optional()
     .nullable(),
-  reviewed_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD').optional().nullable(),
+  reviewed_on: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD')
+    .optional()
+    .nullable(),
   status: z.enum(['draft', 'in_review', 'published', 'retired']).default('draft'),
   phases: z.array(rehabPhaseInputSchema).min(3, 'Rehab protocol must define at least 3 phases')
 });

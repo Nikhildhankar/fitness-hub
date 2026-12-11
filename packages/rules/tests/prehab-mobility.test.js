@@ -7,7 +7,7 @@ describe('Daily Stretching, Mobility & Prehab Generators (REHAB-03, REHAB-04)', 
     it('generates a routine with default mobility and stretch movements', () => {
       const routine = generateMobilityRoutine({
         area: 'lower_back',
-        minutes: 10,
+        minutes: 10
       });
 
       expect(routine.area).toBe('lower_back');
@@ -26,18 +26,18 @@ describe('Daily Stretching, Mobility & Prehab Generators (REHAB-03, REHAB-04)', 
           injury_area: 'lower_back',
           action: 'block',
           match_exercise_id: 'mob-cat-cow',
-          reason_user: 'Severe lumbar flare-up',
-        },
+          reason_user: 'Severe lumbar flare-up'
+        }
       ];
 
       const routine = generateMobilityRoutine({
         area: 'lower_back',
         minutes: 15,
         injuries,
-        rules,
+        rules
       });
 
-      const hasBlocked = routine.items.some(i => i.exerciseId === 'mob-cat-cow');
+      const hasBlocked = routine.items.some((i) => i.exerciseId === 'mob-cat-cow');
       expect(hasBlocked).toBe(false);
     });
   });
@@ -45,7 +45,7 @@ describe('Daily Stretching, Mobility & Prehab Generators (REHAB-03, REHAB-04)', 
   describe('generatePrehabBlock & insertPrehabBlock', () => {
     it('returns null when user has no active injuries', () => {
       const block = generatePrehabBlock({
-        injuries: [],
+        injuries: []
       });
       expect(block).toBeNull();
     });
@@ -54,13 +54,15 @@ describe('Daily Stretching, Mobility & Prehab Generators (REHAB-03, REHAB-04)', 
       const injuries = [{ body_region: 'shoulder_r' }];
       const block = generatePrehabBlock({
         injuries,
-        maxMinutes: 8,
+        maxMinutes: 8
       });
 
       expect(block).not.toBeNull();
       expect(block.exercises.length).toBeGreaterThan(0);
-      const targetsShoulder = block.exercises.some(e =>
-        e.exercise.body_regions?.includes('shoulder_r') || e.exercise.body_regions?.includes('shoulder_l')
+      const targetsShoulder = block.exercises.some(
+        (e) =>
+          e.exercise.body_regions?.includes('shoulder_r') ||
+          e.exercise.body_regions?.includes('shoulder_l')
       );
       expect(targetsShoulder).toBe(true);
     });
@@ -72,18 +74,18 @@ describe('Daily Stretching, Mobility & Prehab Generators (REHAB-03, REHAB-04)', 
         warmup: { durationSeconds: 300, exercises: [] },
         main: { durationSeconds: 1200, exercises: [] },
         cooldown: { durationSeconds: 300, exercises: [] },
-        estimatedTotalSeconds: 1800,
+        estimatedTotalSeconds: 1800
       };
 
       const prehabBlock = {
         targetMinutes: 5,
         durationSeconds: 300,
-        exercises: [{ exercise: { id: 'prehab-bird-dog', name: 'Bird Dog' } }],
+        exercises: [{ exercise: { id: 'prehab-bird-dog', name: 'Bird Dog' } }]
       };
 
       const updated = insertPrehabBlock({
         sessionPlan: mockSession,
-        prehabBlock,
+        prehabBlock
       });
 
       expect(updated.prehab).toBeDefined();

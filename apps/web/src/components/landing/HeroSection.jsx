@@ -16,9 +16,8 @@ export default function HeroSection({ onStartInjury, onSeeSkipping }) {
           </h1>
 
           <p className="text-lg sm:text-xl text-stone-600 font-normal leading-relaxed max-w-xl">
-            Log an injury once. Every workout then skips what could hurt it,
-            swaps in what is safe, and adds the physio rehab and stretching
-            that bring it back.
+            Log an injury once. Every workout then skips what could hurt it, swaps in what is safe,
+            and adds the physio rehab and stretching that bring it back.
           </p>
 
           <div className="pt-2 flex flex-wrap items-center gap-4">

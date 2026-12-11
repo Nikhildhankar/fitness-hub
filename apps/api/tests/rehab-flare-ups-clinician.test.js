@@ -22,10 +22,8 @@ describe('Flare-Up Triage, Suspected Triggers, Clinician Protocols & Return Ladd
     await ingestExercises();
     await ingestRehabProtocols(client);
 
-    const protos = await client.query(
-      `SELECT * FROM rehab_protocols WHERE status = 'published'`
-    );
-    shoulderProtocol = protos.rows.find(p => p.area === 'shoulder') || protos.rows[0];
+    const protos = await client.query(`SELECT * FROM rehab_protocols WHERE status = 'published'`);
+    shoulderProtocol = protos.rows.find((p) => p.area === 'shoulder') || protos.rows[0];
 
     const pwdHash = await hashPassword('FlareUpClinicianPass123!');
     const runId = Date.now();
@@ -92,7 +90,7 @@ describe('Flare-Up Triage, Suspected Triggers, Clinician Protocols & Return Ladd
       .set('x-csrf-token', csrfA)
       .send({
         injuryId: injuryA.id,
-        protocolId: shoulderProtocol.id,
+        protocolId: shoulderProtocol.id
       });
     expect(enrollRes.status).toBe(201);
     planA = enrollRes.body;
@@ -126,7 +124,7 @@ describe('Flare-Up Triage, Suspected Triggers, Clinician Protocols & Return Ladd
         .send({
           injuryId: injuryA.id,
           suspectedTriggers: ['load', 'sleep'],
-          note: 'Pain flared up after overhead pressing on poor sleep',
+          note: 'Pain flared up after overhead pressing on poor sleep'
         });
 
       expect(res.status).toBe(200);
@@ -155,7 +153,7 @@ describe('Flare-Up Triage, Suspected Triggers, Clinician Protocols & Return Ladd
         .send({
           injuryId: injuryA.id,
           suspectedTriggers: ['exercise'],
-          note: 'Experienced numbness in groin and saddle anesthesia during lift',
+          note: 'Experienced numbness in groin and saddle anesthesia during lift'
         });
 
       expect(res.status).toBe(200);
@@ -176,9 +174,7 @@ describe('Flare-Up Triage, Suspected Triggers, Clinician Protocols & Return Ladd
 
     it('returns trigger patterns and enoughData: true only after 3+ flare-ups', async () => {
       // Currently userA has 2 flare-ups logged from above tests
-      const res1 = await request(app)
-        .get('/api/v1/rehab/triggers')
-        .set('Cookie', cookieA);
+      const res1 = await request(app).get('/api/v1/rehab/triggers').set('Cookie', cookieA);
 
       expect(res1.status).toBe(200);
       expect(res1.body.flareUpCount).toBe(2);
@@ -191,9 +187,7 @@ describe('Flare-Up Triage, Suspected Triggers, Clinician Protocols & Return Ladd
         [userA.id, injuryA.id, planA.id, ['load', 'stress']]
       );
 
-      const res2 = await request(app)
-        .get('/api/v1/rehab/triggers')
-        .set('Cookie', cookieA);
+      const res2 = await request(app).get('/api/v1/rehab/triggers').set('Cookie', cookieA);
 
       expect(res2.status).toBe(200);
       expect(res2.body.flareUpCount).toBe(3);
@@ -216,14 +210,17 @@ describe('Flare-Up Triage, Suspected Triggers, Clinician Protocols & Return Ladd
           injuryId: injuryA.id,
           clinicianName: 'Dr. Jennifer Vance, PT, DPT',
           currentStage: 'Post-op Rotator Cuff Repair: Week 8',
-          protocolText: 'Phase 2 Isometric External Rotation at 45° abduction, Scapular clocks, Pendulums. Strict restriction: No passive ER > 30° until Week 12.',
+          protocolText:
+            'Phase 2 Isometric External Rotation at 45° abduction, Scapular clocks, Pendulums. Strict restriction: No passive ER > 30° until Week 12.'
         });
 
       expect(res.status).toBe(201);
       expect(res.body.source).toBe('clinician');
       expect(res.body.state).toBe('phase_1');
       expect(res.body.clinicianProtocol.clinicianName).toBe('Dr. Jennifer Vance, PT, DPT');
-      expect(res.body.clinicianProtocol.protocolText).toContain('Phase 2 Isometric External Rotation');
+      expect(res.body.clinicianProtocol.protocolText).toContain(
+        'Phase 2 Isometric External Rotation'
+      );
       expect(res.body.clinicianProtocol.inviolable).toBe(true);
       clinicianPlan = res.body;
 
@@ -243,7 +240,7 @@ describe('Flare-Up Triage, Suspected Triggers, Clinician Protocols & Return Ladd
         .set('x-csrf-token', csrfB)
         .send({
           injuryId: injuryA.id, // User A's injury
-          protocolText: 'Unauthorized protocol attempt',
+          protocolText: 'Unauthorized protocol attempt'
         });
 
       expect(res.status).toBe(404);
@@ -278,8 +275,8 @@ describe('Flare-Up Triage, Suspected Triggers, Clinician Protocols & Return Ladd
           enteredBy: 'clinician_via_user',
           criteria: [
             { type: 'rom', label: '160° pain-free shoulder flexion' },
-            { type: 'strength', label: 'Farmer carry 15kg for 60s without hiking' },
-          ],
+            { type: 'strength', label: 'Farmer carry 15kg for 60s without hiking' }
+          ]
         });
 
       expect(res.status).toBe(201);
@@ -290,10 +287,9 @@ describe('Flare-Up Triage, Suspected Triggers, Clinician Protocols & Return Ladd
       createdStage = res.body;
 
       // Verify criteria is encrypted in DB
-      const dbRes = await client.query(
-        `SELECT criteria_enc FROM return_stages WHERE id = $1`,
-        [createdStage.id]
-      );
+      const dbRes = await client.query(`SELECT criteria_enc FROM return_stages WHERE id = $1`, [
+        createdStage.id
+      ]);
       expect(dbRes.rows[0].criteria_enc).toBeInstanceOf(Buffer);
     });
 
@@ -331,9 +327,7 @@ describe('Flare-Up Triage, Suspected Triggers, Clinician Protocols & Return Ladd
 
   describe('Symptom Log & Care Pathways (REHAB-07, REHAB-09)', () => {
     it('returns symptom timeline with mandatory disclaimer and zero recovery percentage', async () => {
-      const res = await request(app)
-        .get('/api/v1/rehab/symptoms')
-        .set('Cookie', cookieA);
+      const res = await request(app).get('/api/v1/rehab/symptoms').set('Cookie', cookieA);
 
       expect(res.status).toBe(200);
       expect(Array.isArray(res.body.timeline)).toBe(true);
@@ -344,9 +338,7 @@ describe('Flare-Up Triage, Suspected Triggers, Clinician Protocols & Return Ladd
     });
 
     it('identifies red flag care pathway when safety event is active', async () => {
-      const res = await request(app)
-        .get('/api/v1/rehab/care-pathways')
-        .set('Cookie', cookieA);
+      const res = await request(app).get('/api/v1/rehab/care-pathways').set('Cookie', cookieA);
 
       expect(res.status).toBe(200);
       expect(res.body.pathway).toBe('red_flag');
@@ -355,9 +347,7 @@ describe('Flare-Up Triage, Suspected Triggers, Clinician Protocols & Return Ladd
     });
 
     it('identifies condition-aware care pathway for active injuries without red flags', async () => {
-      const res = await request(app)
-        .get('/api/v1/rehab/care-pathways')
-        .set('Cookie', cookieB); // User B has active injuryB, but no red flags
+      const res = await request(app).get('/api/v1/rehab/care-pathways').set('Cookie', cookieB); // User B has active injuryB, but no red flags
 
       expect(res.status).toBe(200);
       expect(res.body.pathway).toBe('condition_aware');

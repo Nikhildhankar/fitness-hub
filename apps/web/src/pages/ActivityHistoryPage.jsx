@@ -103,11 +103,15 @@ export default function ActivityHistoryPage() {
   const stats = useMemo(() => {
     const totalSessions = sessions.length;
     const totalVolume = sessions.reduce((acc, s) => acc + (s.totalVolumeKg || 0), 0);
-    const avgDuration = totalSessions > 0
-      ? Math.round(sessions.reduce((acc, s) => acc + (s.durationMinutes || 45), 0) / totalSessions)
-      : 0;
+    const avgDuration =
+      totalSessions > 0
+        ? Math.round(
+            sessions.reduce((acc, s) => acc + (s.durationMinutes || 45), 0) / totalSessions
+          )
+        : 0;
     const painFreeCount = sessions.filter((s) => !s.painReported || s.painScore === 0).length;
-    const safePercentage = totalSessions > 0 ? Math.round((painFreeCount / totalSessions) * 100) : 100;
+    const safePercentage =
+      totalSessions > 0 ? Math.round((painFreeCount / totalSessions) * 100) : 100;
 
     return { totalSessions, totalVolume, avgDuration, safePercentage };
   }, [sessions]);
@@ -180,7 +184,7 @@ export default function ActivityHistoryPage() {
             maxWeightKg: 0,
             max1RM: 0,
             bestSet: null,
-            sessions: [],
+            sessions: []
           });
         }
 
@@ -212,7 +216,7 @@ export default function ActivityHistoryPage() {
             sessionId: sess.id,
             sessionName: sess.name,
             localDate: sess.localDate,
-            sets: [],
+            sets: []
           };
           ex.sessions.push(sessEntry);
         }
@@ -237,7 +241,8 @@ export default function ActivityHistoryPage() {
       return;
     }
 
-    let csvContent = 'Date,Session Name,Duration (min),RPE (1-10),Volume (kg),Pain Reported,Pain Score,Notes\n';
+    let csvContent =
+      'Date,Session Name,Duration (min),RPE (1-10),Volume (kg),Pain Reported,Pain Score,Notes\n';
     sessions.forEach((s) => {
       const cleanNotes = (s.notes || '').replace(/"/g, '""');
       csvContent += `"${s.localDate || ''}","${s.name || ''}",${s.durationMinutes || 0},${s.perceivedEffort || 7},${s.totalVolumeKg || 0},"${s.painReported ? 'YES' : 'NO'}",${s.painScore || 0},"${cleanNotes}"\n`;
@@ -247,7 +252,10 @@ export default function ActivityHistoryPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `fitness-hub-workout-history-${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute(
+      'download',
+      `fitness-hub-workout-history-${new Date().toISOString().slice(0, 10)}.csv`
+    );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -271,7 +279,8 @@ export default function ActivityHistoryPage() {
             Activity & Workout History
           </h1>
           <p className="text-xs sm:text-sm text-stone-500 mt-1 max-w-2xl">
-            Chronological audit of completed workouts, volume lifted (kg), effort ratings (RPE), and injury-sparing pain records.
+            Chronological audit of completed workouts, volume lifted (kg), effort ratings (RPE), and
+            injury-sparing pain records.
           </p>
         </div>
 
@@ -300,11 +309,10 @@ export default function ActivityHistoryPage() {
             Total Completed
           </div>
           <div className="text-2xl sm:text-3xl font-black text-stone-900">
-            {stats.totalSessions} <span className="text-sm font-semibold text-stone-500">sessions</span>
+            {stats.totalSessions}{' '}
+            <span className="text-sm font-semibold text-stone-500">sessions</span>
           </div>
-          <div className="text-[11px] text-stone-500">
-            Audit-tracked in database
-          </div>
+          <div className="text-[11px] text-stone-500">Audit-tracked in database</div>
         </div>
 
         <div className="p-5 rounded-2xl bg-white border border-stone-200/90 shadow-sm space-y-1">
@@ -312,11 +320,10 @@ export default function ActivityHistoryPage() {
             Cumulative Volume
           </div>
           <div className="text-2xl sm:text-3xl font-black text-[#D95338]">
-            {(stats.totalVolume / 1000).toFixed(1)}k <span className="text-sm font-semibold text-stone-500">kg</span>
+            {(stats.totalVolume / 1000).toFixed(1)}k{' '}
+            <span className="text-sm font-semibold text-stone-500">kg</span>
           </div>
-          <div className="text-[11px] text-stone-500">
-            Total tonnage moved
-          </div>
+          <div className="text-[11px] text-stone-500">Total tonnage moved</div>
         </div>
 
         <div className="p-5 rounded-2xl bg-white border border-stone-200/90 shadow-sm space-y-1">
@@ -326,9 +333,7 @@ export default function ActivityHistoryPage() {
           <div className="text-2xl sm:text-3xl font-black text-stone-900">
             {stats.avgDuration} <span className="text-sm font-semibold text-stone-500">min</span>
           </div>
-          <div className="text-[11px] text-stone-500">
-            Per scheduled session
-          </div>
+          <div className="text-[11px] text-stone-500">Per scheduled session</div>
         </div>
 
         <div className="p-5 rounded-2xl bg-white border border-stone-200/90 shadow-sm space-y-1">
@@ -338,9 +343,7 @@ export default function ActivityHistoryPage() {
           <div className="text-2xl sm:text-3xl font-black text-emerald-700">
             {stats.safePercentage}%
           </div>
-          <div className="text-[11px] text-emerald-600 font-semibold">
-            Injury-conscious pacing
-          </div>
+          <div className="text-[11px] text-emerald-600 font-semibold">Injury-conscious pacing</div>
         </div>
       </div>
 
@@ -442,9 +445,12 @@ export default function ActivityHistoryPage() {
                   📊
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-base font-extrabold text-stone-900">No workout sessions found</h3>
+                  <h3 className="text-base font-extrabold text-stone-900">
+                    No workout sessions found
+                  </h3>
                   <p className="text-xs text-stone-500 max-w-sm mx-auto">
-                    No sessions match your search or filter criteria. Start a workout to record sets and volume.
+                    No sessions match your search or filter criteria. Start a workout to record sets
+                    and volume.
                   </p>
                 </div>
                 <button
@@ -471,7 +477,10 @@ export default function ActivityHistoryPage() {
                           {session.painReported ? (
                             <span className="px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-mono font-bold text-[10px] flex items-center space-x-1">
                               <span>⚠</span>
-                              <span>Pain Sensation ({session.painScore}/10 - {session.painRegion || 'Adapted'})</span>
+                              <span>
+                                Pain Sensation ({session.painScore}/10 -{' '}
+                                {session.painRegion || 'Adapted'})
+                              </span>
                             </span>
                           ) : (
                             <span className="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono font-bold text-[10px] flex items-center space-x-1">
@@ -497,18 +506,30 @@ export default function ActivityHistoryPage() {
 
                       <div className="flex items-center space-x-4 border-t md:border-t-0 pt-3 md:pt-0 border-stone-100">
                         <div className="text-center px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-100">
-                          <div className="text-[10px] font-mono text-stone-400 font-bold uppercase">Volume</div>
-                          <div className="text-sm font-black text-stone-900">{session.totalVolumeKg?.toLocaleString() || 0} kg</div>
+                          <div className="text-[10px] font-mono text-stone-400 font-bold uppercase">
+                            Volume
+                          </div>
+                          <div className="text-sm font-black text-stone-900">
+                            {session.totalVolumeKg?.toLocaleString() || 0} kg
+                          </div>
                         </div>
 
                         <div className="text-center px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-100">
-                          <div className="text-[10px] font-mono text-stone-400 font-bold uppercase">Sets</div>
-                          <div className="text-sm font-black text-stone-900">{session.totalSets || (session.sets?.length || 0)}</div>
+                          <div className="text-[10px] font-mono text-stone-400 font-bold uppercase">
+                            Sets
+                          </div>
+                          <div className="text-sm font-black text-stone-900">
+                            {session.totalSets || session.sets?.length || 0}
+                          </div>
                         </div>
 
                         <div className="text-center px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-100">
-                          <div className="text-[10px] font-mono text-stone-400 font-bold uppercase">Duration</div>
-                          <div className="text-sm font-black text-stone-900">{session.durationMinutes} min</div>
+                          <div className="text-[10px] font-mono text-stone-400 font-bold uppercase">
+                            Duration
+                          </div>
+                          <div className="text-sm font-black text-stone-900">
+                            {session.durationMinutes} min
+                          </div>
                         </div>
 
                         <button
@@ -550,8 +571,12 @@ export default function ActivityHistoryPage() {
                               <tbody className="divide-y divide-stone-100 font-medium text-stone-800">
                                 {session.sets.map((st, sIdx) => (
                                   <tr key={sIdx} className="hover:bg-stone-50/50 transition">
-                                    <td className="py-2.5 px-3 font-mono text-stone-400">{st.setIndex || sIdx + 1}</td>
-                                    <td className="py-2.5 px-3 font-bold text-stone-900">{st.exerciseName || 'Exercise'}</td>
+                                    <td className="py-2.5 px-3 font-mono text-stone-400">
+                                      {st.setIndex || sIdx + 1}
+                                    </td>
+                                    <td className="py-2.5 px-3 font-bold text-stone-900">
+                                      {st.exerciseName || 'Exercise'}
+                                    </td>
                                     <td className="py-2.5 px-3">
                                       {st.isWarmup ? (
                                         <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-mono font-bold">
@@ -563,21 +588,29 @@ export default function ActivityHistoryPage() {
                                         </span>
                                       )}
                                     </td>
-                                    <td className="py-2.5 px-3 font-mono font-bold">{st.weightKg > 0 ? `${st.weightKg} kg` : 'Bodyweight'}</td>
+                                    <td className="py-2.5 px-3 font-mono font-bold">
+                                      {st.weightKg > 0 ? `${st.weightKg} kg` : 'Bodyweight'}
+                                    </td>
                                     <td className="py-2.5 px-3 font-mono">{st.reps}</td>
-                                    <td className="py-2.5 px-3 font-mono text-stone-600">{st.rpe ? `RPE ${st.rpe}` : '—'}</td>
+                                    <td className="py-2.5 px-3 font-mono text-stone-600">
+                                      {st.rpe ? `RPE ${st.rpe}` : '—'}
+                                    </td>
                                   </tr>
                                 ))}
                               </tbody>
                             </table>
                           </div>
                         ) : (
-                          <div className="text-xs text-stone-400 italic">No set-by-set telemetry logged for this session.</div>
+                          <div className="text-xs text-stone-400 italic">
+                            No set-by-set telemetry logged for this session.
+                          </div>
                         )}
 
                         {session.notes && (
                           <div className="p-3.5 rounded-xl bg-white border border-stone-200 text-xs text-stone-700 space-y-1">
-                            <div className="font-bold text-stone-900">Post-Workout Athlete Notes:</div>
+                            <div className="font-bold text-stone-900">
+                              Post-Workout Athlete Notes:
+                            </div>
                             <p className="text-stone-600 leading-relaxed">{session.notes}</p>
                           </div>
                         )}
@@ -600,7 +633,10 @@ export default function ActivityHistoryPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center space-x-3">
                 <h3 className="text-lg font-black text-stone-900">
-                  {currentCalendarMonth.toLocaleString('default', { month: 'long', year: 'numeric' })}
+                  {currentCalendarMonth.toLocaleString('default', {
+                    month: 'long',
+                    year: 'numeric'
+                  })}
                 </h3>
                 <span className="text-xs font-mono text-stone-400 bg-stone-100 px-2.5 py-0.5 rounded-full font-bold">
                   {sessions.length} recorded workouts
@@ -611,7 +647,11 @@ export default function ActivityHistoryPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    const prev = new Date(currentCalendarMonth.getFullYear(), currentCalendarMonth.getMonth() - 1, 1);
+                    const prev = new Date(
+                      currentCalendarMonth.getFullYear(),
+                      currentCalendarMonth.getMonth() - 1,
+                      1
+                    );
                     setCurrentCalendarMonth(prev);
                   }}
                   className="p-2 rounded-xl border border-stone-200 hover:bg-stone-100 text-stone-700 transition"
@@ -633,7 +673,11 @@ export default function ActivityHistoryPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    const next = new Date(currentCalendarMonth.getFullYear(), currentCalendarMonth.getMonth() + 1, 1);
+                    const next = new Date(
+                      currentCalendarMonth.getFullYear(),
+                      currentCalendarMonth.getMonth() + 1,
+                      1
+                    );
                     setCurrentCalendarMonth(next);
                   }}
                   className="p-2 rounded-xl border border-stone-200 hover:bg-stone-100 text-stone-700 transition"
@@ -672,14 +716,16 @@ export default function ActivityHistoryPage() {
                       isSelected
                         ? 'border-stone-900 bg-stone-900 text-white shadow-md ring-2 ring-stone-900/20'
                         : hasSession
-                        ? 'border-[#D95338]/30 bg-orange-50/40 hover:border-stone-400 text-stone-900'
-                        : day.isCurrentMonth
-                        ? 'border-stone-100 bg-stone-50/60 hover:bg-stone-100/80 text-stone-700'
-                        : 'border-transparent bg-stone-50/20 text-stone-300'
+                          ? 'border-[#D95338]/30 bg-orange-50/40 hover:border-stone-400 text-stone-900'
+                          : day.isCurrentMonth
+                            ? 'border-stone-100 bg-stone-50/60 hover:bg-stone-100/80 text-stone-700'
+                            : 'border-transparent bg-stone-50/20 text-stone-300'
                     }`}
                   >
                     <div className="flex items-center justify-between w-full">
-                      <span className={`text-xs font-bold font-mono ${isSelected ? 'text-white' : ''}`}>
+                      <span
+                        className={`text-xs font-bold font-mono ${isSelected ? 'text-white' : ''}`}
+                      >
                         {day.dayNumber}
                       </span>
                       {hasPain && (
@@ -699,7 +745,9 @@ export default function ActivityHistoryPage() {
                           }`}
                         >
                           <span className="w-1.5 h-1.5 rounded-full bg-white"></span>
-                          <span>{daySessions.length} {daySessions.length === 1 ? 'log' : 'logs'}</span>
+                          <span>
+                            {daySessions.length} {daySessions.length === 1 ? 'log' : 'logs'}
+                          </span>
                         </div>
                       </div>
                     )}
@@ -721,7 +769,8 @@ export default function ActivityHistoryPage() {
                 </h3>
               </div>
               <span className="text-xs font-mono font-bold text-stone-500 bg-stone-100 px-3 py-1 rounded-full">
-                {selectedDaySessions.length} {selectedDaySessions.length === 1 ? 'session' : 'sessions'} completed
+                {selectedDaySessions.length}{' '}
+                {selectedDaySessions.length === 1 ? 'session' : 'sessions'} completed
               </span>
             </div>
 
@@ -731,9 +780,12 @@ export default function ActivityHistoryPage() {
                   📅
                 </div>
                 <div className="space-y-1">
-                  <div className="text-sm font-bold text-stone-800">No workout sessions logged on this day</div>
+                  <div className="text-sm font-bold text-stone-800">
+                    No workout sessions logged on this day
+                  </div>
                   <p className="text-xs text-stone-500 max-w-sm mx-auto">
-                    Rest day or session not yet recorded. Click any highlighted date in the calendar above to inspect sets.
+                    Rest day or session not yet recorded. Click any highlighted date in the calendar
+                    above to inspect sets.
                   </p>
                 </div>
               </div>
@@ -762,7 +814,8 @@ export default function ActivityHistoryPage() {
                           )}
                         </div>
                         <div className="text-xs text-stone-500 mt-1">
-                          Duration: {sess.durationMinutes} min • Volume: {sess.totalVolumeKg?.toLocaleString() || 0} kg
+                          Duration: {sess.durationMinutes} min • Volume:{' '}
+                          {sess.totalVolumeKg?.toLocaleString() || 0} kg
                         </div>
                       </div>
 
@@ -791,11 +844,19 @@ export default function ActivityHistoryPage() {
                             {sess.sets.map((st, i) => (
                               <tr key={i} className="hover:bg-stone-50/50">
                                 <td className="py-2 px-3 font-mono text-stone-400">#{i + 1}</td>
-                                <td className="py-2 px-3 font-bold text-stone-900">{st.exerciseName}</td>
-                                <td className="py-2 px-3 text-stone-500">{st.isWarmup ? 'Warm-up' : 'Working'}</td>
-                                <td className="py-2 px-3 font-mono font-bold">{st.weightKg > 0 ? `${st.weightKg} kg` : 'Bodyweight'}</td>
+                                <td className="py-2 px-3 font-bold text-stone-900">
+                                  {st.exerciseName}
+                                </td>
+                                <td className="py-2 px-3 text-stone-500">
+                                  {st.isWarmup ? 'Warm-up' : 'Working'}
+                                </td>
+                                <td className="py-2 px-3 font-mono font-bold">
+                                  {st.weightKg > 0 ? `${st.weightKg} kg` : 'Bodyweight'}
+                                </td>
                                 <td className="py-2 px-3 font-mono">{st.reps}</td>
-                                <td className="py-2 px-3 font-mono text-stone-600">{st.rpe ? `RPE ${st.rpe}` : '—'}</td>
+                                <td className="py-2 px-3 font-mono text-stone-600">
+                                  {st.rpe ? `RPE ${st.rpe}` : '—'}
+                                </td>
                               </tr>
                             ))}
                           </tbody>
@@ -851,7 +912,8 @@ export default function ActivityHistoryPage() {
               <div className="text-2xl">📈</div>
               <h3 className="text-sm font-bold text-stone-900">No exercise metrics recorded</h3>
               <p className="text-xs text-stone-500 max-w-sm mx-auto">
-                Log completed workouts in the Workout Builder or Today session to unlock automated PR calculation and lifetime volume tracking.
+                Log completed workouts in the Workout Builder or Today session to unlock automated
+                PR calculation and lifetime volume tracking.
               </p>
             </div>
           ) : (
@@ -880,7 +942,9 @@ export default function ActivityHistoryPage() {
                             <>
                               <span className="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono font-bold text-[11px] flex items-center space-x-1">
                                 <span>🏆 PR:</span>
-                                <span>{ex.maxWeightKg} kg {ex.bestSet ? `× ${ex.bestSet.reps}` : ''}</span>
+                                <span>
+                                  {ex.maxWeightKg} kg {ex.bestSet ? `× ${ex.bestSet.reps}` : ''}
+                                </span>
                               </span>
                               {ex.max1RM > 0 && (
                                 <span className="px-2.5 py-1 rounded-md bg-stone-100 text-stone-700 font-mono font-bold text-[11px]">
@@ -898,17 +962,25 @@ export default function ActivityHistoryPage() {
 
                       <div className="flex items-center space-x-4 border-t md:border-t-0 pt-3 md:pt-0 border-stone-100">
                         <div className="text-center px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-100">
-                          <div className="text-[10px] font-mono text-stone-400 font-bold uppercase">Volume</div>
-                          <div className="text-sm font-black text-stone-900">{ex.totalVolumeKg.toLocaleString()} kg</div>
+                          <div className="text-[10px] font-mono text-stone-400 font-bold uppercase">
+                            Volume
+                          </div>
+                          <div className="text-sm font-black text-stone-900">
+                            {ex.totalVolumeKg.toLocaleString()} kg
+                          </div>
                         </div>
 
                         <div className="text-center px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-100">
-                          <div className="text-[10px] font-mono text-stone-400 font-bold uppercase">Total Sets</div>
+                          <div className="text-[10px] font-mono text-stone-400 font-bold uppercase">
+                            Total Sets
+                          </div>
                           <div className="text-sm font-black text-stone-900">{ex.totalSets}</div>
                         </div>
 
                         <div className="text-center px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-100">
-                          <div className="text-[10px] font-mono text-stone-400 font-bold uppercase">Total Reps</div>
+                          <div className="text-[10px] font-mono text-stone-400 font-bold uppercase">
+                            Total Reps
+                          </div>
                           <div className="text-sm font-black text-stone-900">{ex.totalReps}</div>
                         </div>
 
@@ -981,7 +1053,8 @@ export default function ActivityHistoryPage() {
                   {detailModalSession.name}
                 </h3>
                 <div className="text-xs text-stone-500 font-mono mt-0.5">
-                  Logged on {detailModalSession.localDate} • Duration: {detailModalSession.durationMinutes} min
+                  Logged on {detailModalSession.localDate} • Duration:{' '}
+                  {detailModalSession.durationMinutes} min
                 </div>
               </div>
               <button
@@ -994,17 +1067,31 @@ export default function ActivityHistoryPage() {
 
             <div className="grid grid-cols-3 gap-3">
               <div className="p-3 rounded-xl bg-stone-50 border border-stone-200 text-center">
-                <div className="text-[10px] font-mono text-stone-400 uppercase font-bold">Total Volume</div>
-                <div className="text-base font-black text-stone-900">{detailModalSession.totalVolumeKg?.toLocaleString()} kg</div>
+                <div className="text-[10px] font-mono text-stone-400 uppercase font-bold">
+                  Total Volume
+                </div>
+                <div className="text-base font-black text-stone-900">
+                  {detailModalSession.totalVolumeKg?.toLocaleString()} kg
+                </div>
               </div>
               <div className="p-3 rounded-xl bg-stone-50 border border-stone-200 text-center">
-                <div className="text-[10px] font-mono text-stone-400 uppercase font-bold">Average Effort</div>
-                <div className="text-base font-black text-stone-900">RPE {detailModalSession.perceivedEffort}</div>
+                <div className="text-[10px] font-mono text-stone-400 uppercase font-bold">
+                  Average Effort
+                </div>
+                <div className="text-base font-black text-stone-900">
+                  RPE {detailModalSession.perceivedEffort}
+                </div>
               </div>
               <div className="p-3 rounded-xl bg-stone-50 border border-stone-200 text-center">
-                <div className="text-[10px] font-mono text-stone-400 uppercase font-bold">Pain Status</div>
-                <div className={`text-base font-black ${detailModalSession.painReported ? 'text-amber-700' : 'text-emerald-700'}`}>
-                  {detailModalSession.painReported ? `${detailModalSession.painScore}/10` : '0/10 Safe'}
+                <div className="text-[10px] font-mono text-stone-400 uppercase font-bold">
+                  Pain Status
+                </div>
+                <div
+                  className={`text-base font-black ${detailModalSession.painReported ? 'text-amber-700' : 'text-emerald-700'}`}
+                >
+                  {detailModalSession.painReported
+                    ? `${detailModalSession.painScore}/10`
+                    : '0/10 Safe'}
                 </div>
               </div>
             </div>
@@ -1029,7 +1116,9 @@ export default function ActivityHistoryPage() {
                       <tr key={i}>
                         <td className="p-2.5 font-mono text-stone-400">#{i + 1}</td>
                         <td className="p-2.5 font-bold text-stone-900">{st.exerciseName}</td>
-                        <td className="p-2.5 font-mono">{st.weightKg > 0 ? `${st.weightKg} kg` : 'Bodyweight'}</td>
+                        <td className="p-2.5 font-mono">
+                          {st.weightKg > 0 ? `${st.weightKg} kg` : 'Bodyweight'}
+                        </td>
                         <td className="p-2.5 font-mono">{st.reps}</td>
                         <td className="p-2.5 font-mono">{st.rpe ? `RPE ${st.rpe}` : '—'}</td>
                       </tr>
@@ -1041,7 +1130,9 @@ export default function ActivityHistoryPage() {
 
             {detailModalSession.notes && (
               <div className="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-1">
-                <div className="text-xs font-bold text-stone-800">Athlete Reflection & Observations</div>
+                <div className="text-xs font-bold text-stone-800">
+                  Athlete Reflection & Observations
+                </div>
                 <p className="text-xs text-stone-600 leading-relaxed">{detailModalSession.notes}</p>
               </div>
             )}

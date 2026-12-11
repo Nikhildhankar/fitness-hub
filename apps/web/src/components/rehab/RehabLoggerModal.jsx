@@ -7,12 +7,7 @@ import React, { useState, useEffect } from 'react';
  * pain ratings before and after (0-10), exercise-specific stop cues,
  * and presenting step-back notices if pain breaches thresholds.
  */
-export default function RehabLoggerModal({
-  isOpen,
-  onClose,
-  todayData,
-  onSubmitLog,
-}) {
+export default function RehabLoggerModal({ isOpen, onClose, todayData, onSubmitLog }) {
   const [completedMap, setCompletedMap] = useState({});
   const [itemNotes, setItemNotes] = useState({});
   const [painBefore, setPainBefore] = useState(2);
@@ -30,7 +25,7 @@ export default function RehabLoggerModal({
       // Initialize completed map
       const initialCompleted = {};
       const initialNotes = {};
-      items.forEach(item => {
+      items.forEach((item) => {
         initialCompleted[item.exercise?.id || item.exerciseId] = true;
         initialNotes[item.exercise?.id || item.exerciseId] = '';
       });
@@ -47,16 +42,16 @@ export default function RehabLoggerModal({
   if (!isOpen) return null;
 
   const toggleItemDone = (exerciseId) => {
-    setCompletedMap(prev => ({
+    setCompletedMap((prev) => ({
       ...prev,
-      [exerciseId]: !prev[exerciseId],
+      [exerciseId]: !prev[exerciseId]
     }));
   };
 
   const setItemNote = (exerciseId, note) => {
-    setItemNotes(prev => ({
+    setItemNotes((prev) => ({
       ...prev,
-      [exerciseId]: note,
+      [exerciseId]: note
     }));
   };
 
@@ -74,14 +69,16 @@ export default function RehabLoggerModal({
 
     try {
       const todayStr = new Date().toISOString().slice(0, 10);
-      const clientId = crypto.randomUUID ? crypto.randomUUID() : 'c1111111-1111-1111-1111-111111111111';
+      const clientId = crypto.randomUUID
+        ? crypto.randomUUID()
+        : 'c1111111-1111-1111-1111-111111111111';
 
-      const completedItems = items.map(item => {
+      const completedItems = items.map((item) => {
         const id = item.exercise?.id || item.exerciseId;
         return {
           exerciseId: id,
           done: Boolean(completedMap[id]),
-          note: itemNotes[id] ? itemNotes[id].slice(0, 300) : undefined,
+          note: itemNotes[id] ? itemNotes[id].slice(0, 300) : undefined
         };
       });
 
@@ -91,7 +88,7 @@ export default function RehabLoggerModal({
         completedItems,
         painBefore: Number(painBefore),
         painAfter: Number(painAfter),
-        note: sessionNote.trim() || undefined,
+        note: sessionNote.trim() || undefined
       });
 
       setResultData(res);
@@ -109,9 +106,7 @@ export default function RehabLoggerModal({
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="badge-modify text-[10px]">
-                Daily Rehab Logger
-              </span>
+              <span className="badge-modify text-[10px]">Daily Rehab Logger</span>
               <span className="text-xs font-mono font-medium text-stone-500">
                 {todayData?.phaseName || 'Current Routine'}
               </span>
@@ -127,7 +122,12 @@ export default function RehabLoggerModal({
             aria-label="Close"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
@@ -138,13 +138,24 @@ export default function RehabLoggerModal({
             {resultData.stepBack ? (
               <div className="p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950">
                 <div className="flex items-center gap-2.5 text-amber-900 font-bold mb-2">
-                  <svg className="w-6 h-6 flex-shrink-0 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  <svg
+                    className="w-6 h-6 flex-shrink-0 text-amber-600"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                    />
                   </svg>
                   <span>Safety Step-Back Activated (Algorithm 5.2)</span>
                 </div>
                 <p className="text-xs leading-relaxed mb-3 text-stone-700">
-                  {resultData.message || 'Pain exceeded threshold in consecutive sessions. The system has automatically stepped back one phase to protect healing tissue.'}
+                  {resultData.message ||
+                    'Pain exceeded threshold in consecutive sessions. The system has automatically stepped back one phase to protect healing tissue.'}
                 </p>
                 <p className="text-xs text-amber-900 font-bold">
                   Focus on pain-free unloaded motor control until symptoms settle.
@@ -153,39 +164,56 @@ export default function RehabLoggerModal({
             ) : (
               <div className="p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-950">
                 <div className="flex items-center gap-2.5 text-emerald-800 font-bold mb-2">
-                  <svg className="w-6 h-6 flex-shrink-0 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  <svg
+                    className="w-6 h-6 flex-shrink-0 text-emerald-600"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M5 13l4 4L19 7"
+                    />
                   </svg>
                   <span>Session Successfully Logged</span>
                 </div>
                 <p className="text-xs leading-relaxed text-stone-700">
-                  Your symptoms were within the safe tolerance band. Consistent daily dosing promotes collagen synthesis and neuromuscular recovery.
+                  Your symptoms were within the safe tolerance band. Consistent daily dosing
+                  promotes collagen synthesis and neuromuscular recovery.
                 </p>
               </div>
             )}
 
             {/* Criteria Progress */}
-            {Array.isArray(resultData.criteriaProgress) && resultData.criteriaProgress.length > 0 && (
-              <div className="bg-[#FAF8F5] border-2 border-stone-200 rounded-2xl p-4">
-                <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-3">
-                  Updated Phase Criteria
-                </h4>
-                <ul className="space-y-2 text-xs">
-                  {resultData.criteriaProgress.map((crit, idx) => (
-                    <li key={idx} className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-stone-200">
-                      <span className={crit.met ? 'text-stone-900 font-semibold' : 'text-stone-500'}>
-                        {crit.label}
-                      </span>
-                      {crit.met ? (
-                        <span className="text-emerald-700 font-bold">Satisfied</span>
-                      ) : (
-                        <span className="text-stone-400 font-medium">In Progress</span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            {Array.isArray(resultData.criteriaProgress) &&
+              resultData.criteriaProgress.length > 0 && (
+                <div className="bg-[#FAF8F5] border-2 border-stone-200 rounded-2xl p-4">
+                  <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-3">
+                    Updated Phase Criteria
+                  </h4>
+                  <ul className="space-y-2 text-xs">
+                    {resultData.criteriaProgress.map((crit, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-stone-200"
+                      >
+                        <span
+                          className={crit.met ? 'text-stone-900 font-semibold' : 'text-stone-500'}
+                        >
+                          {crit.label}
+                        </span>
+                        {crit.met ? (
+                          <span className="text-emerald-700 font-bold">Satisfied</span>
+                        ) : (
+                          <span className="text-stone-400 font-medium">In Progress</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
             <button
               type="button"
@@ -199,11 +227,22 @@ export default function RehabLoggerModal({
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Safety Notice */}
             <div className="bg-[#FAF8F5] border-2 border-stone-200 rounded-2xl p-3.5 flex items-start gap-2.5">
-              <svg className="w-4 h-4 text-[#D95338] flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                className="w-4 h-4 text-[#D95338] flex-shrink-0 mt-0.5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               <p className="text-xs text-stone-600 leading-relaxed">
-                {todayData?.notice || 'Stop any movement immediately if pain rises above your threshold or sharp radiating sensations occur.'}
+                {todayData?.notice ||
+                  'Stop any movement immediately if pain rises above your threshold or sharp radiating sensations occur.'}
               </p>
             </div>
 
@@ -221,7 +260,9 @@ export default function RehabLoggerModal({
                   <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500">
                     Pain Before Session
                   </label>
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-bold border ${getPainColor(painBefore)}`}>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-xs font-bold border ${getPainColor(painBefore)}`}
+                  >
                     {painBefore} / 10
                   </span>
                 </div>
@@ -246,7 +287,9 @@ export default function RehabLoggerModal({
                   <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500">
                     Pain After Session
                   </label>
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-bold border ${getPainColor(painAfter)}`}>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-xs font-bold border ${getPainColor(painAfter)}`}
+                  >
                     {painAfter} / 10
                   </span>
                 </div>
@@ -310,9 +353,7 @@ export default function RehabLoggerModal({
                             )}
                           </div>
                         </label>
-                        <span className="badge-allow text-[10px]">
-                          {item.kind || 'rehab'}
-                        </span>
+                        <span className="badge-allow text-[10px]">{item.kind || 'rehab'}</span>
                       </div>
 
                       {/* Per-item note input */}

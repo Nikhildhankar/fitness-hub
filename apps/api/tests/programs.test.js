@@ -69,8 +69,8 @@ describe('Program Library & Personal Copies API (WORK-12, WORK-13)', () => {
     const progRes = await client.query(
       `SELECT * FROM programs WHERE slug IN ('full-body-foundation', 'upper-lower-split')`
     );
-    fullBodyProgram = progRes.rows.find(p => p.slug === 'full-body-foundation');
-    _upperLowerProgram = progRes.rows.find(p => p.slug === 'upper-lower-split');
+    fullBodyProgram = progRes.rows.find((p) => p.slug === 'full-body-foundation');
+    _upperLowerProgram = progRes.rows.find((p) => p.slug === 'upper-lower-split');
   });
 
   afterAll(async () => {
@@ -84,15 +84,13 @@ describe('Program Library & Personal Copies API (WORK-12, WORK-13)', () => {
 
   describe('Program Catalog Listing (WORK-12)', () => {
     it('lists published programs with equipment and level filtering', async () => {
-      const res = await request(app)
-        .get('/api/v1/programs?level=beginner')
-        .set('Cookie', cookieA);
+      const res = await request(app).get('/api/v1/programs?level=beginner').set('Cookie', cookieA);
 
       expect(res.status).toBe(200);
       expect(res.body.items).toBeInstanceOf(Array);
       expect(res.body.items.length).toBeGreaterThanOrEqual(1);
 
-      const found = res.body.items.find(p => p.slug === 'full-body-foundation');
+      const found = res.body.items.find((p) => p.slug === 'full-body-foundation');
       expect(found).toBeDefined();
       expect(found.level).toBe('beginner');
       expect(found.weeks).toBe(4);
@@ -105,7 +103,7 @@ describe('Program Library & Personal Copies API (WORK-12, WORK-13)', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.items.length).toBeGreaterThanOrEqual(2);
-      expect(res.body.items.every(p => p.equipment.includes('barbell'))).toBe(true);
+      expect(res.body.items.every((p) => p.equipment.includes('barbell'))).toBe(true);
     });
   });
 
@@ -125,7 +123,7 @@ describe('Program Library & Personal Copies API (WORK-12, WORK-13)', () => {
       expect(week1.days.length).toBeGreaterThanOrEqual(3);
 
       const day1 = week1.days[0];
-      const squatItem = day1.items.find(i => i.exerciseSlug === 'barbell-back-squat');
+      const squatItem = day1.items.find((i) => i.exerciseSlug === 'barbell-back-squat');
       expect(squatItem).toBeDefined();
       expect(squatItem.tempo).toBe('3-1-1-0');
       expect(squatItem.cues).toBeInstanceOf(Array);
@@ -151,9 +149,7 @@ describe('Program Library & Personal Copies API (WORK-12, WORK-13)', () => {
     });
 
     it('retrieves active enrolled program for User A', async () => {
-      const res = await request(app)
-        .get('/api/v1/programs/active')
-        .set('Cookie', cookieA);
+      const res = await request(app).get('/api/v1/programs/active').set('Cookie', cookieA);
 
       expect(res.status).toBe(200);
       expect(res.body.activeProgram).toBeDefined();
@@ -162,16 +158,15 @@ describe('Program Library & Personal Copies API (WORK-12, WORK-13)', () => {
     });
 
     it('customizes personal_definition without mutating master program definition', async () => {
-      const originalProgRes = await pool.query(
-        `SELECT definition FROM programs WHERE id = $1`,
-        [fullBodyProgram.id]
-      );
+      const originalProgRes = await pool.query(`SELECT definition FROM programs WHERE id = $1`, [
+        fullBodyProgram.id
+      ]);
       const originalMasterDef = originalProgRes.rows[0].definition;
 
       // Update personal copy (e.g. advance to week 2 and modify custom note)
       const customizedDef = {
         ...originalMasterDef,
-        customNotes: 'Customized for knee recovery',
+        customNotes: 'Customized for knee recovery'
       };
 
       const patchRes = await request(app)
@@ -180,7 +175,7 @@ describe('Program Library & Personal Copies API (WORK-12, WORK-13)', () => {
         .set('x-csrf-token', csrfA)
         .send({
           currentWeek: 2,
-          personalDefinition: customizedDef,
+          personalDefinition: customizedDef
         });
 
       expect(patchRes.status).toBe(200);
@@ -188,10 +183,9 @@ describe('Program Library & Personal Copies API (WORK-12, WORK-13)', () => {
       expect(patchRes.body.personalDefinition.customNotes).toBe('Customized for knee recovery');
 
       // Verify master program remains pristine
-      const masterCheck = await pool.query(
-        `SELECT definition FROM programs WHERE id = $1`,
-        [fullBodyProgram.id]
-      );
+      const masterCheck = await pool.query(`SELECT definition FROM programs WHERE id = $1`, [
+        fullBodyProgram.id
+      ]);
       expect(masterCheck.rows[0].definition.customNotes).toBeUndefined();
     });
 
@@ -207,9 +201,7 @@ describe('Program Library & Personal Copies API (WORK-12, WORK-13)', () => {
       expect(pauseRes.body.paused).toBe(true);
 
       // Verify active program query returns null when paused
-      const activeRes = await request(app)
-        .get('/api/v1/programs/active')
-        .set('Cookie', cookieA);
+      const activeRes = await request(app).get('/api/v1/programs/active').set('Cookie', cookieA);
 
       expect(activeRes.status).toBe(200);
       expect(activeRes.body.activeProgram).toBeNull();

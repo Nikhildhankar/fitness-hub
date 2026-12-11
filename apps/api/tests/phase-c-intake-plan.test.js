@@ -52,7 +52,7 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
       .set('x-csrf-token', csrfToken)
       .send({
         email: testUser.email,
-        password: 'PhaseCPass123!',
+        password: 'PhaseCPass123!'
       });
 
     userCookie = loginRes.headers['set-cookie'];
@@ -82,7 +82,7 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
       const kneeInjury = {
         area: 'knee_r',
         severity: 5,
-        status: 'active',
+        status: 'active'
       };
 
       const library = [
@@ -90,7 +90,7 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
         FIXTURE_EXERCISES.romanianDeadlift,
         FIXTURE_EXERCISES.inclineBenchPress,
         FIXTURE_EXERCISES.pullUp,
-        FIXTURE_EXERCISES.plank,
+        FIXTURE_EXERCISES.plank
       ];
 
       const plan = generateTimeBoxPlan({
@@ -98,20 +98,18 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
         equipment: ['barbell', 'dumbbells', 'pullup_bar'],
         injuries: [kneeInjury],
         libraryExercises: library,
-        rules: [],
+        rules: []
       });
 
       const allExercises = [
         ...plan.warmup.exercises.map((e) => e.exercise),
-        ...plan.main.exercises.map((e) => e.exercise),
+        ...plan.main.exercises.map((e) => e.exercise)
       ];
 
       const hasBackSquat = allExercises.some((e) => e.slug === 'barbell-back-squat');
       expect(hasBackSquat).toBe(false);
 
-      const hasDeepKnee = allExercises.some((e) =>
-        e.stress_tags?.includes('deep_knee_flexion')
-      );
+      const hasDeepKnee = allExercises.some((e) => e.stress_tags?.includes('deep_knee_flexion'));
       expect(hasDeepKnee).toBe(false);
     });
 
@@ -119,7 +117,7 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
       const unknownKneeInjury = {
         area: 'knee_l',
         severity: null, // unknown severity!
-        status: 'active',
+        status: 'active'
       };
 
       const library = [
@@ -127,7 +125,7 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
         FIXTURE_EXERCISES.romanianDeadlift,
         FIXTURE_EXERCISES.inclineBenchPress,
         FIXTURE_EXERCISES.pullUp,
-        FIXTURE_EXERCISES.plank,
+        FIXTURE_EXERCISES.plank
       ];
 
       const plan = generateTimeBoxPlan({
@@ -135,17 +133,15 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
         equipment: ['barbell', 'dumbbells', 'pullup_bar'],
         injuries: [unknownKneeInjury],
         libraryExercises: library,
-        rules: [],
+        rules: []
       });
 
       const allExercises = [
         ...plan.warmup.exercises.map((e) => e.exercise),
-        ...plan.main.exercises.map((e) => e.exercise),
+        ...plan.main.exercises.map((e) => e.exercise)
       ];
 
-      const hasDeepKnee = allExercises.some((e) =>
-        e.stress_tags?.includes('deep_knee_flexion')
-      );
+      const hasDeepKnee = allExercises.some((e) => e.stress_tags?.includes('deep_knee_flexion'));
       expect(hasDeepKnee).toBe(false);
     });
   });
@@ -154,7 +150,7 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
     it('evaluates and protects two concurrent injured regions (knee + shoulder)', async () => {
       const multiInjuries = [
         { area: 'knee_r', severity: 6, status: 'active' },
-        { area: 'shoulder_l', severity: 6, status: 'active' },
+        { area: 'shoulder_l', severity: 6, status: 'active' }
       ];
 
       const shoulderRule = {
@@ -164,14 +160,14 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
         match_stress_tag: 'overhead',
         action: 'block',
         reason_user: 'Shoulder injury: overhead vertical press is blocked.',
-        status: 'published',
+        status: 'published'
       };
 
       const library = [
-        FIXTURE_EXERCISES.backSquat,      // blocked by knee
-        FIXTURE_EXERCISES.overheadPress,  // blocked by shoulder rule
+        FIXTURE_EXERCISES.backSquat, // blocked by knee
+        FIXTURE_EXERCISES.overheadPress, // blocked by shoulder rule
         FIXTURE_EXERCISES.romanianDeadlift, // safe
-        FIXTURE_EXERCISES.plank,            // safe
+        FIXTURE_EXERCISES.plank // safe
       ];
 
       const plan = generateTimeBoxPlan({
@@ -179,12 +175,12 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
         equipment: ['barbell'],
         injuries: multiInjuries,
         libraryExercises: library,
-        rules: [shoulderRule],
+        rules: [shoulderRule]
       });
 
       const allExercises = [
         ...plan.warmup.exercises.map((e) => e.exercise),
-        ...plan.main.exercises.map((e) => e.exercise),
+        ...plan.main.exercises.map((e) => e.exercise)
       ];
 
       const exerciseIds = allExercises.map((e) => e.id);
@@ -198,7 +194,7 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
     it('flags hasTooFewSafeExercises and includes clinical restorative notice when too few safe exercises exist', async () => {
       const severeInjuries = [
         { area: 'knee_r', severity: 9, status: 'active' },
-        { area: 'lower_back', severity: 9, status: 'active' },
+        { area: 'lower_back', severity: 9, status: 'active' }
       ];
 
       const blockingRules = [
@@ -209,14 +205,14 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
           match_stress_tag: 'axial_load',
           action: 'block',
           reason_user: 'Severe lower back injury: axial load blocked.',
-          status: 'published',
-        },
+          status: 'published'
+        }
       ];
 
       // Only exercises with axial load or deep knee flexion
       const restrictedLibrary = [
-        FIXTURE_EXERCISES.backSquat,      // axial load + deep knee
-        FIXTURE_EXERCISES.romanianDeadlift, // axial load
+        FIXTURE_EXERCISES.backSquat, // axial load + deep knee
+        FIXTURE_EXERCISES.romanianDeadlift // axial load
       ];
 
       const plan = generateTimeBoxPlan({
@@ -224,7 +220,7 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
         equipment: ['barbell'],
         injuries: severeInjuries,
         libraryExercises: restrictedLibrary,
-        rules: blockingRules,
+        rules: blockingRules
       });
 
       expect(plan.safeExerciseCount).toBe(0);
@@ -246,7 +242,7 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
           consents: { health_data: true },
           goal: 'general_fitness',
           equipment: ['bodyweight'],
-          minutes: 30,
+          minutes: 30
         });
 
       // When database has published exercises, it succeeds; if empty, it returns 503 FAIL_CLOSED
@@ -275,10 +271,9 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
       severeInjuryId = injRes.rows[0].id;
 
       // Increment user's profile_version
-      await client.query(
-        `UPDATE users SET profile_version = profile_version + 1 WHERE id = $1`,
-        [testUser.id]
-      );
+      await client.query(`UPDATE users SET profile_version = profile_version + 1 WHERE id = $1`, [
+        testUser.id
+      ]);
 
       // Insert published rule blocking axial load
       const rRes = await client.query(
@@ -318,11 +313,11 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
                 {
                   exerciseId: backSquatId, // Back squat has axial_load -> BLOCKED!
                   position: 0,
-                  prescription: { sets: 3, reps: 5 },
-                },
-              ],
-            },
-          ],
+                  prescription: { sets: 3, reps: 5 }
+                }
+              ]
+            }
+          ]
         });
 
       expect(res.status).toBe(422);
@@ -344,7 +339,7 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
         .send({
           clientId: crypto.randomUUID(),
           startedAt: new Date().toISOString(),
-          localDate: '2026-10-29',
+          localDate: '2026-10-29'
         });
 
       expect(sessRes.status).toBe(201);
@@ -360,7 +355,7 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
           exerciseId: backSquatId,
           setIndex: 1,
           reps: 5,
-          weightKg: 100,
+          weightKg: 100
         });
 
       expect(setRes.status).toBe(422);
@@ -397,7 +392,7 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
           clientId: crypto.randomUUID(),
           planId: legacyPlanId,
           startedAt: new Date().toISOString(),
-          localDate: '2026-10-29',
+          localDate: '2026-10-29'
         });
 
       expect(res.status).toBe(422);
@@ -420,8 +415,8 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
           severity: 8,
           status: 'active',
           clinician_confirmed: true,
-          protocol_source: 'clinician',
-        },
+          protocol_source: 'clinician'
+        }
       ];
 
       const rules = [
@@ -432,8 +427,8 @@ describe('Phase C: Intake, Rules Engine Outcomes, Fail-Closed & 422 Rechecks', (
           match_stress_tag: 'axial_load',
           action: 'block',
           reason_user: 'Severe lower back injury: heavy axial loading blocked.',
-          status: 'published',
-        },
+          status: 'published'
+        }
       ];
 
       const cls = classify(FIXTURE_EXERCISES.backSquat, userInjuries, rules);

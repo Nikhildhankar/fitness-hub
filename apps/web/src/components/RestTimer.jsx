@@ -4,11 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
  * Rest Timer component with countdown display, quick presets (60s, 90s, 120s, 180s),
  * adjust +/- 30s buttons, and completion callback.
  */
-export function RestTimer({
-  initialSeconds = 90,
-  autoStart = false,
-  onComplete,
-}) {
+export function RestTimer({ initialSeconds = 90, autoStart = false, onComplete }) {
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
   const [isRunning, setIsRunning] = useState(autoStart);
   const timerRef = useRef(null);

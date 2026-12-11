@@ -21,18 +21,21 @@ Stack decisions (fixed): PostgreSQL 16, `node-pg-migrate` + Kysely, Zod, Vitest,
 ## R1: Foundation, Workout, Injury Log
 
 ### M0 Project skeleton (1-2 days)
+
 - T0.1 Monorepo, TypeScript strict, lint, format, commit hooks (gitleaks, lint). Docker compose for Postgres, Redis, MinIO, Mailpit. CI pipeline with the gates in SECURITY S-81 (stubs allowed for ZAP and Trivy at first). Spec: SECURITY 11.
 - T0.2 Config loader with schema validation; secrets only from env; refuse to start with missing or default secrets in production mode.
 - T0.3 Structured logger with an allowlist redactor; test that bodies and C3 fields cannot be logged. Spec: S-86.
 - **Exit:** `pnpm test` and CI green on an empty feature; health endpoints `GET /healthz`, `GET /readyz` work.
 
 ### M1 Database and migrations (2-3 days)
+
 - T1.1 Apply `db/schema.sql` as migration 001; add roles (`app`, `migrator`, `readonly_ai`) and RLS policies; seed script for taxonomy.
 - T1.2 Per-request transaction helper that does `SET LOCAL app.user_id`; repository base requiring `userId`.
 - T1.3 Envelope-encryption module (AES-256-GCM, per-user data key wrapped by a KMS interface; local dev uses a file-based stub behind the same interface). Spec: S-51.
 - **Exit:** RLS test proves user B cannot read user A rows even with a bug-injected query; encryption round-trip and key rotation tests pass.
 
 ### M2 Auth, sessions, consents (4-5 days)
+
 - T2.1 Register, verify email, login, logout, resend verification, forgot and reset password. Spec: A1, S-10 to S-14, S-16.
 - T2.2 Server-side sessions with cookies, CSRF, session list and revoke, idle and absolute timeouts. Spec: S-12, S-13, S-17.
 - T2.3 TOTP 2FA with recovery codes; re-authentication for sensitive actions. Spec: S-15, S-18.
@@ -41,6 +44,7 @@ Stack decisions (fixed): PostgreSQL 16, `node-pg-migrate` + Kysely, Zod, Vitest,
 - **Exit:** auth test suite incl. enumeration, timing, brute force, CSRF, session fixation; headers verified by a test; ZAP baseline clean on auth routes.
 
 ### M3 Exercise library and tagging (4-5 days)
+
 - T3.1 Exercise, alias, tag, media models; admin import from `content/exercises/*.yaml`; exercises without required fields are hidden. Spec: W1, W2, I2.
 - T3.2 Search and filters with indexes; p95 under 300 ms on 1,000 exercises. Spec: W1.
 - T3.3 Media upload pipeline (presign, complete, validate, re-encode). Spec: SECURITY section 8.
@@ -48,6 +52,7 @@ Stack decisions (fixed): PostgreSQL 16, `node-pg-migrate` + Kysely, Zod, Vitest,
 - **Exit:** library UI and API pass AC for W1-W3; media pipeline strips EXIF in tests; custom exercises never appear in generator or substitution results.
 
 ### M4 Rules engine package (4-5 days)
+
 - T4.1 `classify()` per PRD 5.1 with fixtures; conservative default; resolved-injury window. Spec: I3.
 - T4.2 Substitution ranking per PRD W6. Spec: W6.
 - T4.3 Time-box generator per PRD 5.3 with seeded randomness. Spec: W5.
@@ -56,18 +61,21 @@ Stack decisions (fixed): PostgreSQL 16, `node-pg-migrate` + Kysely, Zod, Vitest,
 - **Exit:** package coverage 90%+; property tests pass; no I/O in the package.
 
 ### M5 Injury log and engine integration (3-4 days)
+
 - T5.1 Injury CRUD, updates timeline, status lifecycle, weekly prompt, 4-week stale check. Fields encrypted. Spec: I1, I4.
 - T5.2 Apply `classify()` in library, builder, programs, generator, substitution; `GET /injuries/{id}/exercise-effects`. Spec: I3, H2.
 - T5.3 Health profile (optional). Spec: H1.
 - **Exit:** log an injury in under 2 minutes (usability script); blocked exercises hidden everywhere; override rules obey I3; IDOR tests pass.
 
 ### M6 Plans, programs, builder (4-5 days)
+
 - T6.1 Plans CRUD with sections, reorder, templates, weekly schedule. Spec: W4.
 - T6.2 Programs library, start, pause, resume, personal copy. Spec: W12.
 - T6.3 Blocked-item handling in saved plans. Spec: PRD 5.1.
 - **Exit:** AC for W4 and W12; keyboard reordering accessible test.
 
 ### M7 Sessions and offline sync (5-6 days)
+
 - T7.1 Session and set endpoints with `Idempotency-Key`, UUIDv7 `client_id`. Spec: W7, S-37, PRD 5.4.
 - T7.2 Client: IndexedDB queue, replay, retry, pending indicator, service worker. Spec: A6.
 - T7.3 Fast logging UI: previous values, repeat set, rest timer, plate calculator. Spec: W7.
@@ -76,6 +84,7 @@ Stack decisions (fixed): PostgreSQL 16, `node-pg-migrate` + Kysely, Zod, Vitest,
 - **Exit:** chaos test: kill network and tab mid-session 50 times; zero lost or duplicated sets.
 
 ### M8 Weekly check-in and photos (4-5 days)
+
 - T8.1 Check-in CRUD and UI. Spec: P1, P6.
 - T8.2 Photo consent, capture with pose guide, client crop and blur, upload pipeline, signed viewing, deletion. Spec: P2, P3, SECURITY 8.
 - T8.3 Timeline and compare (side by side, slider, overlay). Spec: P4.
@@ -83,6 +92,7 @@ Stack decisions (fixed): PostgreSQL 16, `node-pg-migrate` + Kysely, Zod, Vitest,
 - **Exit:** photo security checklist (SECURITY 13) passes; deleted photos unreachable immediately; no photo data in logs.
 
 ### M9 Account, export, deletion, reminders, i18n (3-4 days)
+
 - T9.1 Export job (JSON, CSV, photos zip) and deletion job with grace window and crypto-shredding. Spec: A4, S-63, S-64.
 - T9.2 Reminders (web push or email), quiet hours. Spec: A7.
 - T9.3 i18n scaffolding, accessibility pass, PWA manifest. Spec: A5, A6.
@@ -90,6 +100,7 @@ Stack decisions (fixed): PostgreSQL 16, `node-pg-migrate` + Kysely, Zod, Vitest,
 - **Exit:** export and delete verified end to end; WCAG checks on core flows.
 
 ### M10 Hardening and beta (1 week)
+
 - T10.1 Full security checklist (SECURITY 13) except items belonging to R2/R3; fix findings.
 - T10.2 Performance budget checks; backup and restore drill.
 - T10.3 Content: 150 exercises with tags and media (human-provided); 3 programs.
@@ -100,16 +111,19 @@ Stack decisions (fixed): PostgreSQL 16, `node-pg-migrate` + Kysely, Zod, Vitest,
 ## R2: Rehab and Recovery
 
 ### M11 Content tooling & Physio Review Workflow
+
 - T11.1 Admin tools for rules, protocols, reviewers; draft, review, publish workflow; immutable versions; instant unpublish. Spec: SAFETY_RULES 7, SECURITY 12.
 - T11.2 Import validators for the protocol template. Spec: SAFETY_RULES 3.
 
 ### M12 Rehab engine & Return-to-Sport Ladder
+
 - T12.1 Rehab plan state machine per PRD 5.2; criteria evaluators; step-back logic. Spec: I6, I7.
 - T12.2 Today's rehab, logging, pain before/after, stretching and mobility, prehab block insertion into sessions. Spec: I8, I9, H11.
 - T12.3 Flare-up flow and trigger recording. Spec: I10.
 - T12.4 Clinician-entered protocols and return ladder. Spec: H7, H10.
 
 ### M13 Reports & Clinician PDF Export
+
 - T13.1 Deterministic symptom log, pain check-in, share-with-physio PDF with expiring link and tamper-evident signatures. Spec: H4, H5, H8.
 - T13.2 Security audit, legal review items, 24-month content expiry automated job. Spec: H9, SECURITY 13.
 - **Exit (R2 gate):** Every published protocol has named reviewer, credential, source, date; red-flag pathways verified; PRD R2 gate metrics met.
@@ -117,6 +131,7 @@ Stack decisions (fixed): PostgreSQL 16, `node-pg-migrate` + Kysely, Zod, Vitest,
 ---
 
 ## Definition of done (every task)
+
 1. Code and tests merged with CI green.
 2. Matching OpenAPI operations implemented and contract-tested.
 3. Authorisation (IDOR) test for every id-bearing endpoint.

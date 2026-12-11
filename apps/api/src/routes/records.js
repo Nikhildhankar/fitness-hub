@@ -28,14 +28,15 @@ router.get('/', async (req, res, next) => {
       [req.user.id]
     );
 
-    const items = rows.map(r => ({
+    const items = rows.map((r) => ({
       exerciseId: r.exerciseId,
       name: r.name,
       weightKg: r.weightKg !== null ? Math.round(parseFloat(r.weightKg) * 100) / 100 : null,
       reps: r.reps !== null ? parseInt(r.reps, 10) : null,
-      estimated1RmKg: r.estimated1RmKg !== null ? Math.round(parseFloat(r.estimated1RmKg) * 100) / 100 : null,
+      estimated1RmKg:
+        r.estimated1RmKg !== null ? Math.round(parseFloat(r.estimated1RmKg) * 100) / 100 : null,
       volumeKg: r.volumeKg !== null ? Math.round(parseFloat(r.volumeKg) * 100) / 100 : null,
-      achievedOn: r.achievedOn ? r.achievedOn.toISOString().split('T')[0] : null,
+      achievedOn: r.achievedOn ? r.achievedOn.toISOString().split('T')[0] : null
     }));
 
     return res.status(200).json(items);
@@ -63,9 +64,9 @@ router.get('/consistency', async (req, res, next) => {
       [req.user.id, weeksCount]
     );
 
-    const formattedWeeks = rows.map(r => ({
+    const formattedWeeks = rows.map((r) => ({
       weekStart: r.weekStart ? r.weekStart.toISOString().split('T')[0] : null,
-      sessions: r.sessions,
+      sessions: r.sessions
     }));
 
     // Calculate streak (consecutive weeks from current week)
@@ -80,7 +81,7 @@ router.get('/consistency', async (req, res, next) => {
 
     return res.status(200).json({
       weeks: formattedWeeks,
-      streakWeeks,
+      streakWeeks
     });
   } catch (err) {
     next(err);

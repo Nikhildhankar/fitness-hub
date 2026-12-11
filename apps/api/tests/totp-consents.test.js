@@ -92,7 +92,9 @@ describe('TOTP 2FA & Append-Only Consent Ledger (PLAT-02, PLAT-03, SECURITY S-15
       recoveryCodes = res.body.recoveryCodes;
 
       // Verify database flags and encrypted secret
-      const user = (await sql`SELECT totp_enabled, totp_secret_enc FROM users WHERE id = ${userId}`.execute(db)).rows[0];
+      const user = (
+        await sql`SELECT totp_enabled, totp_secret_enc FROM users WHERE id = ${userId}`.execute(db)
+      ).rows[0];
       expect(user.totp_enabled).toBe(true);
       expect(Buffer.isBuffer(user.totp_secret_enc)).toBe(true);
     });
@@ -111,9 +113,7 @@ describe('TOTP 2FA & Append-Only Consent Ledger (PLAT-02, PLAT-03, SECURITY S-15
     it('successfully completes login via valid TOTP code', async () => {
       const validCode = generateTotpCode(totpSecret);
 
-      const res = await request(app)
-        .post('/api/v1/totp/verify')
-        .send({ userId, code: validCode });
+      const res = await request(app).post('/api/v1/totp/verify').send({ userId, code: validCode });
 
       expect(res.status).toBe(200);
       expect(res.body.code).toBe('AUTHENTICATED');
@@ -124,9 +124,7 @@ describe('TOTP 2FA & Append-Only Consent Ledger (PLAT-02, PLAT-03, SECURITY S-15
       const recoveryCode = recoveryCodes[0];
 
       // 1. Consume recovery code
-      const res = await request(app)
-        .post('/api/v1/totp/verify')
-        .send({ userId, recoveryCode });
+      const res = await request(app).post('/api/v1/totp/verify').send({ userId, recoveryCode });
 
       expect(res.status).toBe(200);
       expect(res.body.code).toBe('AUTHENTICATED');
@@ -153,7 +151,9 @@ describe('TOTP 2FA & Append-Only Consent Ledger (PLAT-02, PLAT-03, SECURITY S-15
       expect(res.body.code).toBe('TOTP_DISABLED');
 
       // Confirm user record updated
-      const user = (await sql`SELECT totp_enabled, totp_secret_enc FROM users WHERE id = ${userId}`.execute(db)).rows[0];
+      const user = (
+        await sql`SELECT totp_enabled, totp_secret_enc FROM users WHERE id = ${userId}`.execute(db)
+      ).rows[0];
       expect(user.totp_enabled).toBe(false);
       expect(user.totp_secret_enc).toBeNull();
     });
@@ -161,9 +161,7 @@ describe('TOTP 2FA & Append-Only Consent Ledger (PLAT-02, PLAT-03, SECURITY S-15
 
   describe('Append-Only Consent Ledger', () => {
     it('returns default false for all consent types initially', async () => {
-      const res = await request(app)
-        .get('/api/v1/consents')
-        .set('Cookie', [sessionCookie]);
+      const res = await request(app).get('/api/v1/consents').set('Cookie', [sessionCookie]);
 
       expect(res.status).toBe(200);
       expect(res.body.consents).toBeDefined();
@@ -191,9 +189,7 @@ describe('TOTP 2FA & Append-Only Consent Ledger (PLAT-02, PLAT-03, SECURITY S-15
         .send({ type: 'reminders', granted: true });
 
       // 3. Query back - must immediately reflect latest consents
-      const queryRes = await request(app)
-        .get('/api/v1/consents')
-        .set('Cookie', [sessionCookie]);
+      const queryRes = await request(app).get('/api/v1/consents').set('Cookie', [sessionCookie]);
 
       expect(queryRes.status).toBe(200);
       expect(queryRes.body.consents.health_data).toBe(true);
@@ -212,9 +208,7 @@ describe('TOTP 2FA & Append-Only Consent Ledger (PLAT-02, PLAT-03, SECURITY S-15
       expect(revokeRes.status).toBe(200);
 
       // 2. Immediate next request must reflect false
-      const queryRes = await request(app)
-        .get('/api/v1/consents')
-        .set('Cookie', [sessionCookie]);
+      const queryRes = await request(app).get('/api/v1/consents').set('Cookie', [sessionCookie]);
 
       expect(queryRes.status).toBe(200);
       expect(queryRes.body.consents.health_data).toBe(false);

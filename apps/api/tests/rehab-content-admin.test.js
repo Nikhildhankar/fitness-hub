@@ -18,7 +18,9 @@ describe('Clinical Content Admin API, Versioning & Ingest (REHAB-10, REHAB-13, S
 
   beforeAll(async () => {
     client = await pool.connect();
-    await client.query("DELETE FROM rehab_protocols WHERE slug IN ('test-wrist-tendon-draft', 'old-expired-protocol')");
+    await client.query(
+      "DELETE FROM rehab_protocols WHERE slug IN ('test-wrist-tendon-draft', 'old-expired-protocol')"
+    );
 
     // Ensure sample published exercise exists
     await ingestExercises();
@@ -87,7 +89,9 @@ describe('Clinical Content Admin API, Versioning & Ingest (REHAB-10, REHAB-13, S
 
   afterAll(async () => {
     if (client) {
-      await client.query("DELETE FROM rehab_protocols WHERE slug IN ('test-wrist-tendon-draft', 'old-expired-protocol')");
+      await client.query(
+        "DELETE FROM rehab_protocols WHERE slug IN ('test-wrist-tendon-draft', 'old-expired-protocol')"
+      );
       if (adminUser) await client.query('DELETE FROM users WHERE id = $1', [adminUser.id]);
       if (editorUser) await client.query('DELETE FROM users WHERE id = $1', [editorUser.id]);
       if (reviewerUser) await client.query('DELETE FROM users WHERE id = $1', [reviewerUser.id]);
@@ -232,7 +236,8 @@ describe('Clinical Content Admin API, Versioning & Ingest (REHAB-10, REHAB-13, S
         slug: 'test-wrist-tendon-draft',
         area: 'wrist_hand_r',
         title: 'Wrist Extensor Tendinopathy Rehabilitation',
-        audience: 'Individuals with repetitive strain wrist extensor pain suitable for loaded isometric and eccentric progression',
+        audience:
+          'Individuals with repetitive strain wrist extensor pain suitable for loaded isometric and eccentric progression',
         exclusions: ['Acute scaphoid fracture', 'Carpal tunnel syndrome with muscle atrophy'],
         red_flags: ['Loss of radial pulse', 'Rapid swelling with fever'],
         phases: [
@@ -366,9 +371,7 @@ describe('Clinical Content Admin API, Versioning & Ingest (REHAB-10, REHAB-13, S
     });
 
     it('lists registered clinical reviewers', async () => {
-      const res = await request(app)
-        .get('/api/v1/admin/reviewers')
-        .set('Cookie', editorCookie);
+      const res = await request(app).get('/api/v1/admin/reviewers').set('Cookie', editorCookie);
 
       expect(res.status).toBe(200);
       expect(Array.isArray(res.body)).toBe(true);

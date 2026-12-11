@@ -31,7 +31,12 @@ async function ensureReviewer(client, reviewer) {
     `INSERT INTO reviewers (name, credential, registration_no, scope, active)
      VALUES ($1, $2, $3, $4, true)
      RETURNING id`,
-    [reviewer.name, reviewer.credential, reviewer.registration_no || null, ['physiotherapy', 'orthopedics']]
+    [
+      reviewer.name,
+      reviewer.credential,
+      reviewer.registration_no || null,
+      ['physiotherapy', 'orthopedics']
+    ]
   );
 
   return result.rows[0].id;
@@ -57,7 +62,9 @@ export async function ingestExercises(options = {}) {
       throw new Error(`Directory not found: ${directoryPath}`);
     }
 
-    const files = fs.readdirSync(directoryPath).filter((f) => f.endsWith('.yaml') || f.endsWith('.yml'));
+    const files = fs
+      .readdirSync(directoryPath)
+      .filter((f) => f.endsWith('.yaml') || f.endsWith('.yml'));
     results.total = files.length;
 
     await client.query('BEGIN');

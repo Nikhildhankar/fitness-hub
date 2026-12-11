@@ -26,7 +26,7 @@ export function detectNewRecords({
   historicalRecords = {},
   sets = [],
   exerciseId,
-  date = new Date().toISOString().split('T')[0],
+  date = new Date().toISOString().split('T')[0]
 }) {
   const newRecords = [];
 
@@ -62,7 +62,7 @@ export function detectNewRecords({
       value: sessionBestWeight,
       previousValue: initialWeight,
       exerciseId,
-      date,
+      date
     });
   }
 
@@ -72,7 +72,7 @@ export function detectNewRecords({
       value: sessionBestReps,
       previousValue: initialReps,
       exerciseId,
-      date,
+      date
     });
   }
 
@@ -82,7 +82,7 @@ export function detectNewRecords({
       value: sessionBest1RM,
       previousValue: initial1RM,
       exerciseId,
-      date,
+      date
     });
   }
 
@@ -92,7 +92,7 @@ export function detectNewRecords({
       value: sessionBestVolume,
       previousValue: initialVolume,
       exerciseId,
-      date,
+      date
     });
   }
 
@@ -102,7 +102,7 @@ export function detectNewRecords({
       maxWeightKg: Math.max(initialWeight, sessionBestWeight),
       maxReps: Math.max(initialReps, sessionBestReps),
       estimated1RM: Math.max(initial1RM, sessionBest1RM),
-      maxVolume: Math.max(initialVolume, sessionBestVolume),
-    },
+      maxVolume: Math.max(initialVolume, sessionBestVolume)
+    }
   };
 }

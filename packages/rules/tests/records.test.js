@@ -4,7 +4,7 @@ import {
   calculateVolume,
   detectNewRecords,
   calculatePlates,
-  evaluatePainGuidance,
+  evaluatePainGuidance
 } from '../src/index.js';
 
 describe('Records, Plates & Pain Triage Rules (WORK-07, WORK-08, WORK-09)', () => {
@@ -36,14 +36,14 @@ describe('Records, Plates & Pain Triage Rules (WORK-07, WORK-08, WORK-09)', () =
       const sets = [
         { isWarmup: true, weightKg: 60, reps: 10 },
         { isWarmup: false, weightKg: 80, reps: 8 },
-        { isWarmup: false, weightKg: 100, reps: 5 },
+        { isWarmup: false, weightKg: 100, reps: 5 }
       ];
 
       const res = detectNewRecords({
         historicalRecords: {},
         sets,
         exerciseId: 'test-squat',
-        date: '2026-10-26',
+        date: '2026-10-26'
       });
 
       expect(res.newRecords.length).toBe(4);
@@ -58,22 +58,20 @@ describe('Records, Plates & Pain Triage Rules (WORK-07, WORK-08, WORK-09)', () =
         maxWeightKg: 100,
         maxReps: 8,
         estimated1RM: 116.67,
-        maxVolume: 640,
+        maxVolume: 640
       };
 
       // Heavier set: 105kg x 5 reps (estimated 1RM: 122.5, volume: 525)
-      const sets = [
-        { isWarmup: false, weightKg: 105, reps: 5 },
-      ];
+      const sets = [{ isWarmup: false, weightKg: 105, reps: 5 }];
 
       const res = detectNewRecords({
         historicalRecords,
         sets,
-        exerciseId: 'test-squat',
+        exerciseId: 'test-squat'
       });
 
       // max_weight and estimated_1rm should be new, max_reps and max_volume should not
-      const recordTypes = res.newRecords.map(r => r.type);
+      const recordTypes = res.newRecords.map((r) => r.type);
       expect(recordTypes).toContain('max_weight');
       expect(recordTypes).toContain('estimated_1rm');
       expect(recordTypes).not.toContain('max_reps');
@@ -93,18 +91,16 @@ describe('Records, Plates & Pain Triage Rules (WORK-07, WORK-08, WORK-09)', () =
       expect(res.remainderKg).toBe(0);
       expect(res.perSide).toEqual([
         { plate: 25, count: 1 },
-        { plate: 15, count: 1 },
+        { plate: 15, count: 1 }
       ]);
 
       // With max 20kg plates [20, 15, 10, ...]: 40kg = 2x20
       const res20 = calculatePlates({
         targetWeightKg: 100,
         barWeightKg: 20,
-        availablePlates: [20, 15, 10, 5, 2.5, 1.25],
+        availablePlates: [20, 15, 10, 5, 2.5, 1.25]
       });
-      expect(res20.perSide).toEqual([
-        { plate: 20, count: 2 },
-      ]);
+      expect(res20.perSide).toEqual([{ plate: 20, count: 2 }]);
     });
 
     it('calculates symmetrical plates for 62.5kg on 20kg bar', () => {
@@ -114,7 +110,7 @@ describe('Records, Plates & Pain Triage Rules (WORK-07, WORK-08, WORK-09)', () =
       // 21.25kg per side: one 20kg plate, one 1.25kg plate
       expect(res.perSide).toEqual([
         { plate: 20, count: 1 },
-        { plate: 1.25, count: 1 },
+        { plate: 1.25, count: 1 }
       ]);
     });
 
@@ -135,7 +131,11 @@ describe('Records, Plates & Pain Triage Rules (WORK-07, WORK-08, WORK-09)', () =
     });
 
     it('triages nerve symptoms with moderate pain (>= 5) to see_clinician', () => {
-      const res = evaluatePainGuidance({ pain: 5, region: 'shoulder_l', sensation: ['tingling', 'sharp'] });
+      const res = evaluatePainGuidance({
+        pain: 5,
+        region: 'shoulder_l',
+        sensation: ['tingling', 'sharp']
+      });
       expect(res.guidance).toBe('see_clinician');
       expect(res.action).toBe('stop');
     });
@@ -148,7 +148,11 @@ describe('Records, Plates & Pain Triage Rules (WORK-07, WORK-08, WORK-09)', () =
     });
 
     it('triages mild pain (1-3) to proceed with caution', () => {
-      const res = evaluatePainGuidance({ pain: 2, region: 'hamstring_l', sensation: ['tightness'] });
+      const res = evaluatePainGuidance({
+        pain: 2,
+        region: 'hamstring_l',
+        sensation: ['tightness']
+      });
       expect(res.guidance).toBe('stop');
       expect(res.action).toBe('proceed_with_caution');
     });

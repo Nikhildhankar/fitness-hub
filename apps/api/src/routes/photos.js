@@ -63,213 +63,229 @@ function formatDateOnly(val) {
  * Returns short-lived presigned upload URL for a progress photo.
  * Rate limit: 30/day/user (SECURITY S-40).
  */
-router.post(['/upload-url', '/photos/upload-url'], requireAuth, photoUploadLimiter, requireConsent('photos'), async (req, res, next) => {
-  try {
-    const body = photoUploadRequestSchema.parse(req.body);
+router.post(
+  ['/upload-url', '/photos/upload-url'],
+  requireAuth,
+  photoUploadLimiter,
+  requireConsent('photos'),
+  async (req, res, next) => {
+    try {
+      const body = photoUploadRequestSchema.parse(req.body);
 
-    const mediaId = crypto.randomUUID();
-    const ext = body.contentType.split('/')[1] || 'bin';
-    const objectKey = `photos/${req.user.id}/${mediaId}.${ext}`;
+      const mediaId = crypto.randomUUID();
+      const ext = body.contentType.split('/')[1] || 'bin';
+      const objectKey = `photos/${req.user.id}/${mediaId}.${ext}`;
 
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
-    const uploadUrl = await getPresignedUploadUrl({
-      objectKey,
-      contentType: body.contentType,
-      expiresIn: 600
-    });
-
-    const metadata = JSON.stringify({
-      weekStart: body.weekStart,
-      angle: body.angle
-    });
-
-    await pool.query(
-      `INSERT INTO media_asset (id, owner_id, kind, status, object_key, content_type, bytes, source)
-       VALUES ($1, $2, 'progress_photo', 'pending', $3, $4, $5, $6)`,
-      [mediaId, req.user.id, objectKey, body.contentType, body.bytes, metadata]
-    );
-
-    return res.status(201).json({
-      id: mediaId,
-      uploadUrl,
-      headers: {
-        'Content-Type': body.contentType
-      },
-      expiresAt: expiresAt.toISOString()
-    });
-  } catch (err) {
-    if (err instanceof z.ZodError) {
-      return res.status(400).json({
-        code: 'VALIDATION_FAILED',
-        message: 'Invalid photo upload request',
-        errors: err.errors
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+      const uploadUrl = await getPresignedUploadUrl({
+        objectKey,
+        contentType: body.contentType,
+        expiresIn: 600
       });
+
+      const metadata = JSON.stringify({
+        weekStart: body.weekStart,
+        angle: body.angle
+      });
+
+      await pool.query(
+        `INSERT INTO media_asset (id, owner_id, kind, status, object_key, content_type, bytes, source)
+       VALUES ($1, $2, 'progress_photo', 'pending', $3, $4, $5, $6)`,
+        [mediaId, req.user.id, objectKey, body.contentType, body.bytes, metadata]
+      );
+
+      return res.status(201).json({
+        id: mediaId,
+        uploadUrl,
+        headers: {
+          'Content-Type': body.contentType
+        },
+        expiresAt: expiresAt.toISOString()
+      });
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          code: 'VALIDATION_FAILED',
+          message: 'Invalid photo upload request',
+          errors: err.errors
+        });
+      }
+      next(err);
     }
-    next(err);
   }
-});
+);
 
 /**
  * POST /photos/:id/complete
  * Strips EXIF/GPS, resizes, re-encodes to WebP, and records progress photo.
  */
-router.post(['/:id/complete', '/photos/:id/complete'], requireAuth, requireConsent('photos'), async (req, res, next) => {
-  const mediaId = req.params.id;
+router.post(
+  ['/:id/complete', '/photos/:id/complete'],
+  requireAuth,
+  requireConsent('photos'),
+  async (req, res, next) => {
+    const mediaId = req.params.id;
 
-  try {
-    const { rows } = await pool.query(
-      `SELECT id, owner_id, kind, status, object_key, content_type, source
+    try {
+      const { rows } = await pool.query(
+        `SELECT id, owner_id, kind, status, object_key, content_type, source
        FROM media_asset
        WHERE id = $1 AND owner_id = $2`,
-      [mediaId, req.user.id]
-    );
+        [mediaId, req.user.id]
+      );
 
-    if (rows.length === 0) {
-      return res.status(404).json({
-        code: 'NOT_FOUND',
-        message: 'Media asset not found or not owned by user'
-      });
-    }
+      if (rows.length === 0) {
+        return res.status(404).json({
+          code: 'NOT_FOUND',
+          message: 'Media asset not found or not owned by user'
+        });
+      }
 
-    const asset = rows[0];
+      const asset = rows[0];
 
-    // Read uploaded raw object
-    let rawBuffer;
-    try {
-      rawBuffer = await getObjectBuffer(asset.object_key);
-    } catch {
-      return res.status(400).json({
-        code: 'OBJECT_NOT_FOUND',
-        message: 'Uploaded photo not found in storage'
-      });
-    }
+      // Read uploaded raw object
+      let rawBuffer;
+      try {
+        rawBuffer = await getObjectBuffer(asset.object_key);
+      } catch {
+        return res.status(400).json({
+          code: 'OBJECT_NOT_FOUND',
+          message: 'Uploaded photo not found in storage'
+        });
+      }
 
-    // Process and sanitize image via Sharp (EXIF stripped, WebP re-encoded)
-    try {
-      const processed = await processAndSanitizeImage(rawBuffer);
+      // Process and sanitize image via Sharp (EXIF stripped, WebP re-encoded)
+      try {
+        const processed = await processAndSanitizeImage(rawBuffer);
 
-      // Save sanitized image
-      await putObjectBuffer({
-        objectKey: asset.object_key,
-        buffer: processed.sanitizedBuffer,
-        contentType: 'image/webp'
-      });
+        // Save sanitized image
+        await putObjectBuffer({
+          objectKey: asset.object_key,
+          buffer: processed.sanitizedBuffer,
+          contentType: 'image/webp'
+        });
 
-      // Save thumbnail
-      const thumbKey = `photos/${req.user.id}/${mediaId}_thumb.webp`;
-      await putObjectBuffer({
-        objectKey: thumbKey,
-        buffer: processed.thumbBuffer,
-        contentType: 'image/webp'
-      });
+        // Save thumbnail
+        const thumbKey = `photos/${req.user.id}/${mediaId}_thumb.webp`;
+        await putObjectBuffer({
+          objectKey: thumbKey,
+          buffer: processed.thumbBuffer,
+          contentType: 'image/webp'
+        });
 
-      await pool.query(
-        `UPDATE media_asset
+        await pool.query(
+          `UPDATE media_asset
          SET status = 'ready',
              bytes = $1,
              width = $2,
              height = $3,
              content_type = 'image/webp'
          WHERE id = $4`,
-        [processed.bytes, processed.width, processed.height, mediaId]
-      );
+          [processed.bytes, processed.width, processed.height, mediaId]
+        );
 
-      // Link to check_ins and progress_photos
-      let meta = {};
-      try {
-        meta = JSON.parse(asset.source || '{}');
-      } catch {
-        meta = {};
-      }
+        // Link to check_ins and progress_photos
+        let meta = {};
+        try {
+          meta = JSON.parse(asset.source || '{}');
+        } catch {
+          meta = {};
+        }
 
-      if (meta.weekStart && meta.angle) {
-        // Ensure check_in exists for user and weekStart
-        const checkInRes = await pool.query(
-          `INSERT INTO check_ins (user_id, week_start)
+        if (meta.weekStart && meta.angle) {
+          // Ensure check_in exists for user and weekStart
+          const checkInRes = await pool.query(
+            `INSERT INTO check_ins (user_id, week_start)
            VALUES ($1, $2)
            ON CONFLICT (user_id, week_start) DO UPDATE SET week_start = EXCLUDED.week_start
            RETURNING id`,
-          [req.user.id, meta.weekStart]
-        );
-        const checkInId = checkInRes.rows[0].id;
+            [req.user.id, meta.weekStart]
+          );
+          const checkInId = checkInRes.rows[0].id;
 
-        // Upsert into progress_photos
-        await pool.query(
-          `INSERT INTO progress_photos (user_id, check_in_id, media_id, week_start, angle)
+          // Upsert into progress_photos
+          await pool.query(
+            `INSERT INTO progress_photos (user_id, check_in_id, media_id, week_start, angle)
            VALUES ($1, $2, $3, $4, $5)
            ON CONFLICT (user_id, week_start, angle)
            DO UPDATE SET media_id = EXCLUDED.media_id, created_at = now()`,
-          [req.user.id, checkInId, mediaId, meta.weekStart, meta.angle]
-        );
+            [req.user.id, checkInId, mediaId, meta.weekStart, meta.angle]
+          );
+        }
+
+        return res.status(202).json({
+          id: mediaId,
+          status: 'ready'
+        });
+      } catch (processError) {
+        await deleteObject(asset.object_key);
+        await pool.query(`UPDATE media_asset SET status = 'rejected' WHERE id = $1`, [mediaId]);
+
+        return res.status(400).json({
+          code: 'PROCESSING_FAILED',
+          message: processError.message || 'Photo processing and metadata sanitization failed'
+        });
       }
-
-      return res.status(202).json({
-        id: mediaId,
-        status: 'ready'
-      });
-    } catch (processError) {
-      await deleteObject(asset.object_key);
-      await pool.query(`UPDATE media_asset SET status = 'rejected' WHERE id = $1`, [mediaId]);
-
-      return res.status(400).json({
-        code: 'PROCESSING_FAILED',
-        message: processError.message || 'Photo processing and metadata sanitization failed'
-      });
+    } catch (err) {
+      next(err);
     }
-  } catch (err) {
-    next(err);
   }
-});
+);
 
 /**
  * GET /photos/:id/url
  * Returns short-lived signed viewing URL (strictly <= 10m).
  * Response header: Cache-Control: private, no-store (SECURITY S-52, S-21).
  */
-router.get(['/:id/url', '/photos/:id/url'], requireAuth, requireConsent('photos'), async (req, res, next) => {
-  const photoOrMediaId = req.params.id;
+router.get(
+  ['/:id/url', '/photos/:id/url'],
+  requireAuth,
+  requireConsent('photos'),
+  async (req, res, next) => {
+    const photoOrMediaId = req.params.id;
 
-  try {
-    // Check if ID is in progress_photos or media_asset
-    const { rows } = await pool.query(
-      `SELECT m.id, m.object_key, m.status
+    try {
+      // Check if ID is in progress_photos or media_asset
+      const { rows } = await pool.query(
+        `SELECT m.id, m.object_key, m.status
        FROM media_asset m
        LEFT JOIN progress_photos p ON p.media_id = m.id
        WHERE (m.id = $1 OR p.id = $1) AND m.owner_id = $2`,
-      [photoOrMediaId, req.user.id]
-    );
+        [photoOrMediaId, req.user.id]
+      );
 
-    if (rows.length === 0) {
-      return res.status(404).json({
-        code: 'NOT_FOUND',
-        message: 'Photo not found or not owned by user'
+      if (rows.length === 0) {
+        return res.status(404).json({
+          code: 'NOT_FOUND',
+          message: 'Photo not found or not owned by user'
+        });
+      }
+
+      const asset = rows[0];
+      if (asset.status !== 'ready') {
+        return res.status(400).json({
+          code: 'MEDIA_NOT_READY',
+          message: `Photo is currently in ${asset.status} state`
+        });
+      }
+
+      const signedUrl = await getPresignedDownloadUrl({
+        objectKey: asset.object_key,
+        expiresIn: 600 // 10 minutes max
       });
-    }
 
-    const asset = rows[0];
-    if (asset.status !== 'ready') {
-      return res.status(400).json({
-        code: 'MEDIA_NOT_READY',
-        message: `Photo is currently in ${asset.status} state`
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+
+      res.setHeader('Cache-Control', 'private, no-store');
+      return res.status(200).json({
+        url: signedUrl,
+        expiresAt
       });
+    } catch (err) {
+      next(err);
     }
-
-    const signedUrl = await getPresignedDownloadUrl({
-      objectKey: asset.object_key,
-      expiresIn: 600 // 10 minutes max
-    });
-
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
-
-    res.setHeader('Cache-Control', 'private, no-store');
-    return res.status(200).json({
-      url: signedUrl,
-      expiresAt
-    });
-  } catch (err) {
-    next(err);
   }
-});
+);
 
 /**
  * DELETE /photos/:id
@@ -384,7 +400,7 @@ router.get(['/', '/photos'], requireAuth, requireConsent('photos'), async (req, 
 
     const { rows } = await pool.query(query, params);
 
-    const result = rows.map(r => ({
+    const result = rows.map((r) => ({
       id: r.id,
       weekStart: formatDateOnly(r.week_start),
       angle: r.angle,
@@ -401,81 +417,86 @@ router.get(['/', '/photos'], requireAuth, requireConsent('photos'), async (req, 
  * GET /compare
  * Compare two weeks side-by-side with notes.
  */
-router.get(['/compare', '/photos/compare'], requireAuth, requireConsent('photos'), async (req, res, next) => {
-  const { weekA, weekB } = req.query;
+router.get(
+  ['/compare', '/photos/compare'],
+  requireAuth,
+  requireConsent('photos'),
+  async (req, res, next) => {
+    const { weekA, weekB } = req.query;
 
-  if (!weekA || !weekB) {
-    return res.status(400).json({
-      code: 'VALIDATION_FAILED',
-      message: 'Both weekA and weekB query parameters are required'
-    });
-  }
+    if (!weekA || !weekB) {
+      return res.status(400).json({
+        code: 'VALIDATION_FAILED',
+        message: 'Both weekA and weekB query parameters are required'
+      });
+    }
 
-  try {
-    const { dek } = await getOrInitUserKey(req.user.id);
+    try {
+      const { dek } = await getOrInitUserKey(req.user.id);
 
-    // Fetch photos for weekA and weekB
-    const { rows: photoRows } = await pool.query(
-      `SELECT id, week_start::text AS week_start, angle, created_at
+      // Fetch photos for weekA and weekB
+      const { rows: photoRows } = await pool.query(
+        `SELECT id, week_start::text AS week_start, angle, created_at
        FROM progress_photos
        WHERE user_id = $1 AND week_start IN ($2, $3)
        ORDER BY angle ASC`,
-      [req.user.id, weekA, weekB]
-    );
+        [req.user.id, weekA, weekB]
+      );
 
-    const photosA = photoRows
-      .filter(p => p.week_start === weekA)
-      .map(p => ({
-        id: p.id,
-        weekStart: weekA,
-        angle: p.angle,
-        createdAt: p.created_at instanceof Date ? p.created_at.toISOString() : p.created_at
-      }));
+      const photosA = photoRows
+        .filter((p) => p.week_start === weekA)
+        .map((p) => ({
+          id: p.id,
+          weekStart: weekA,
+          angle: p.angle,
+          createdAt: p.created_at instanceof Date ? p.created_at.toISOString() : p.created_at
+        }));
 
-    const photosB = photoRows
-      .filter(p => p.week_start === weekB)
-      .map(p => ({
-        id: p.id,
-        weekStart: weekB,
-        angle: p.angle,
-        createdAt: p.created_at instanceof Date ? p.created_at.toISOString() : p.created_at
-      }));
+      const photosB = photoRows
+        .filter((p) => p.week_start === weekB)
+        .map((p) => ({
+          id: p.id,
+          weekStart: weekB,
+          angle: p.angle,
+          createdAt: p.created_at instanceof Date ? p.created_at.toISOString() : p.created_at
+        }));
 
-    // Fetch check-in notes for weekA and weekB
-    const { rows: checkInRows } = await pool.query(
-      `SELECT week_start::text AS week_start, note_enc
+      // Fetch check-in notes for weekA and weekB
+      const { rows: checkInRows } = await pool.query(
+        `SELECT week_start::text AS week_start, note_enc
        FROM check_ins
        WHERE user_id = $1 AND week_start IN ($2, $3)`,
-      [req.user.id, weekA, weekB]
-    );
+        [req.user.id, weekA, weekB]
+      );
 
-    let noteA = null;
-    let noteB = null;
-    for (const c of checkInRows) {
-      if (c.week_start === weekA) {
-        noteA = safeDecryptString(c.note_enc, dek);
-      } else if (c.week_start === weekB) {
-        noteB = safeDecryptString(c.note_enc, dek);
+      let noteA = null;
+      let noteB = null;
+      for (const c of checkInRows) {
+        if (c.week_start === weekA) {
+          noteA = safeDecryptString(c.note_enc, dek);
+        } else if (c.week_start === weekB) {
+          noteB = safeDecryptString(c.note_enc, dek);
+        }
       }
+
+      return res.status(200).json({
+        a: {
+          weekStart: weekA,
+          photos: photosA
+        },
+        b: {
+          weekStart: weekB,
+          photos: photosB
+        },
+        notes: {
+          a: noteA,
+          b: noteB
+        }
+      });
+    } catch (err) {
+      next(err);
     }
-
-    return res.status(200).json({
-      a: {
-        weekStart: weekA,
-        photos: photosA
-      },
-      b: {
-        weekStart: weekB,
-        photos: photosB
-      },
-      notes: {
-        a: noteA,
-        b: noteB
-      }
-    });
-  } catch (err) {
-    next(err);
   }
-});
+);
 
 export default router;

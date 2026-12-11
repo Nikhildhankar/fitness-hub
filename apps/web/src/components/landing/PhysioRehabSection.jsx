@@ -13,9 +13,8 @@ export default function PhysioRehabSection({ onOpenRehabModal }) {
           Not “do some stretches”. A <br className="hidden sm:inline" /> phased way back.
         </h2>
         <p className="text-stone-600 text-base sm:text-lg max-w-2xl leading-relaxed">
-          Each injury follows four phases. You move up only when every criterion is met
-          and you say so. Pain climbs or a flare-up hits, and you step back one phase, no
-          guilt attached.
+          Each injury follows four phases. You move up only when every criterion is met and you say
+          so. Pain climbs or a flare-up hits, and you step back one phase, no guilt attached.
         </p>
       </div>
 
@@ -26,7 +25,9 @@ export default function PhysioRehabSection({ onOpenRehabModal }) {
           <div>
             <div className="flex items-center justify-between text-xs font-bold mb-3">
               <span className="text-emerald-700 tracking-wider">DONE</span>
-              <span className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">1</span>
+              <span className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+                1
+              </span>
             </div>
             <h3 className="text-xl font-extrabold text-stone-900 mb-2">Calm</h3>
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed mb-4">
@@ -46,7 +47,9 @@ export default function PhysioRehabSection({ onOpenRehabModal }) {
           <div>
             <div className="flex items-center justify-between text-xs font-bold mb-3 pt-1">
               <span className="text-[#D95338] tracking-wider">YOU ARE HERE</span>
-              <span className="w-6 h-6 rounded-full bg-orange-100 text-[#D95338] flex items-center justify-center font-bold">2</span>
+              <span className="w-6 h-6 rounded-full bg-orange-100 text-[#D95338] flex items-center justify-center font-bold">
+                2
+              </span>
             </div>
             <h3 className="text-xl font-extrabold text-stone-900 mb-2">Rebuild</h3>
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed mb-4">
@@ -63,7 +66,9 @@ export default function PhysioRehabSection({ onOpenRehabModal }) {
           <div>
             <div className="flex items-center justify-between text-xs font-bold text-stone-400 mb-3">
               <span className="tracking-wider">LOCKED</span>
-              <span className="w-6 h-6 rounded-full bg-stone-200 text-stone-600 flex items-center justify-center font-bold">3</span>
+              <span className="w-6 h-6 rounded-full bg-stone-200 text-stone-600 flex items-center justify-center font-bold">
+                3
+              </span>
             </div>
             <h3 className="text-xl font-extrabold text-stone-700 mb-2">Load</h3>
             <p className="text-xs sm:text-sm text-stone-500 leading-relaxed mb-4">
@@ -80,7 +85,9 @@ export default function PhysioRehabSection({ onOpenRehabModal }) {
           <div>
             <div className="flex items-center justify-between text-xs font-bold text-stone-400 mb-3">
               <span className="tracking-wider">LOCKED</span>
-              <span className="w-6 h-6 rounded-full bg-stone-200 text-stone-600 flex items-center justify-center font-bold">4</span>
+              <span className="w-6 h-6 rounded-full bg-stone-200 text-stone-600 flex items-center justify-center font-bold">
+                4
+              </span>
             </div>
             <h3 className="text-xl font-extrabold text-stone-700 mb-2">Return</h3>
             <p className="text-xs sm:text-sm text-stone-500 leading-relaxed mb-4">
@@ -102,7 +109,9 @@ export default function PhysioRehabSection({ onOpenRehabModal }) {
 
           <div className="space-y-3.5 mb-6">
             <div className="flex items-center justify-between p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/60 text-xs">
-              <span className="font-medium text-emerald-900">✓ Pain at or under 3/10 for 5 consecutive sessions</span>
+              <span className="font-medium text-emerald-900">
+                ✓ Pain at or under 3/10 for 5 consecutive sessions
+              </span>
               <span className="font-bold text-emerald-700">Met</span>
             </div>
 
@@ -119,9 +128,15 @@ export default function PhysioRehabSection({ onOpenRehabModal }) {
                   onChange={(e) => setMotionChecked(e.target.checked)}
                   className="rounded text-[#D95338] focus:ring-[#D95338]"
                 />
-                <span className="font-medium text-stone-800">Self-check of pain-free range of motion</span>
+                <span className="font-medium text-stone-800">
+                  Self-check of pain-free range of motion
+                </span>
               </div>
-              <span className={motionChecked ? 'font-bold text-emerald-700' : 'font-bold text-amber-700'}>
+              <span
+                className={
+                  motionChecked ? 'font-bold text-emerald-700' : 'font-bold text-amber-700'
+                }
+              >
                 {motionChecked ? 'Met' : 'Open'}
               </span>
             </label>
@@ -145,23 +160,34 @@ export default function PhysioRehabSection({ onOpenRehabModal }) {
           <ul className="space-y-3.5 text-xs sm:text-sm text-stone-700">
             <li className="flex items-start space-x-2.5">
               <span className="text-[#D95338] font-bold">•</span>
-              <span><strong>Prehab blocks</strong> that guard the area after you are healed, for 8 weeks</span>
+              <span>
+                <strong>Prehab blocks</strong> that guard the area after you are healed, for 8 weeks
+              </span>
             </li>
             <li className="flex items-start space-x-2.5">
               <span className="text-[#D95338] font-bold">•</span>
-              <span><strong>Flare-up plan</strong> with a one-tap step back and what to do today</span>
+              <span>
+                <strong>Flare-up plan</strong> with a one-tap step back and what to do today
+              </span>
             </li>
             <li className="flex items-start space-x-2.5">
               <span className="text-[#D95338] font-bold">•</span>
-              <span><strong>Trigger patterns</strong> once three flare-ups give it something to learn from</span>
+              <span>
+                <strong>Trigger patterns</strong> once three flare-ups give it something to learn
+                from
+              </span>
             </li>
             <li className="flex items-start space-x-2.5">
               <span className="text-[#D95338] font-bold">•</span>
-              <span><strong>Clinician mode</strong>: enter your physio’s protocol and it overrides ours</span>
+              <span>
+                <strong>Clinician mode</strong>: enter your physio’s protocol and it overrides ours
+              </span>
             </li>
             <li className="flex items-start space-x-2.5">
               <span className="text-[#D95338] font-bold">•</span>
-              <span><strong>Physio report as a PDF</strong> to take to your next appointment</span>
+              <span>
+                <strong>Physio report as a PDF</strong> to take to your next appointment
+              </span>
             </li>
           </ul>
         </div>

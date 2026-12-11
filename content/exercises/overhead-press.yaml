@@ -27,7 +27,7 @@ cues:
   - Squeeze glutes hard to protect lower back.
   - Punch ceiling and shrug gently at lockout.
   - Head through the window at the top.
-tempo: "2-0-1-1"
+tempo: '2-0-1-1'
 default_prescription:
   sets: 3
   reps: 6
@@ -38,7 +38,7 @@ reviewer:
   name: Dr. Marcus Vance
   credential: PT, DPT, OCS
   registration_no: PT-90421
-reviewed_on: "2026-01-15"
+reviewed_on: '2026-01-15'
 aliases:
   - Military Press
   - OHP

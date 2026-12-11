@@ -1,7 +1,16 @@
 // Pure rehab criteria evaluator & phase transitions (zero I/O, deterministic)
 
 export const REHAB_PHASES_ORDER = ['phase_1', 'phase_2', 'phase_3', 'return', 'completed'];
-export const ALL_REHAB_STATES = ['not_started', 'phase_1', 'phase_2', 'phase_3', 'return', 'completed', 'paused', 'needs_review'];
+export const ALL_REHAB_STATES = [
+  'not_started',
+  'phase_1',
+  'phase_2',
+  'phase_3',
+  'return',
+  'completed',
+  'paused',
+  'needs_review'
+];
 
 /**
  * Gets the next phase in progression
@@ -58,22 +67,31 @@ export function evaluateGraduationCriteria({
   logs = [],
   phaseStartedOn = null,
   currentDate = new Date(),
-  userAnswers = {},
+  userAnswers = {}
 }) {
   if (!Array.isArray(criteria) || criteria.length === 0) {
     return { eligible: true, criteriaStatus: [] };
   }
 
   const today = currentDate instanceof Date ? currentDate : new Date(currentDate);
-  const startDate = phaseStartedOn ? new Date(phaseStartedOn) : (logs.length > 0 ? new Date(logs[logs.length - 1].on_date) : today);
-  const diffDays = Math.max(0, Math.floor((today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)));
+  const startDate = phaseStartedOn
+    ? new Date(phaseStartedOn)
+    : logs.length > 0
+      ? new Date(logs[logs.length - 1].on_date)
+      : today;
+  const diffDays = Math.max(
+    0,
+    Math.floor((today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24))
+  );
 
-  const validLogs = logs.filter(l => l && typeof l === 'object');
-  const completedSessions = validLogs.filter(l => Array.isArray(l.completed_items) ? l.completed_items.some(i => i.done) : true).length;
+  const validLogs = logs.filter((l) => l && typeof l === 'object');
+  const completedSessions = validLogs.filter((l) =>
+    Array.isArray(l.completed_items) ? l.completed_items.some((i) => i.done) : true
+  ).length;
   const latestLog = validLogs.length > 0 ? validLogs[0] : null;
 
   let allMet = true;
-  const criteriaStatus = criteria.map(crit => {
+  const criteriaStatus = criteria.map((crit) => {
     const type = crit.type;
     const requiredVal = crit.value;
     let met = false;
@@ -113,9 +131,7 @@ export function evaluateGraduationCriteria({
       case 'rom_self_report': {
         defaultLabel = 'Full pain-free range of motion';
         const answered = Boolean(
-          userAnswers?.rom_self_report ||
-          userAnswers?.romReport ||
-          userAnswers?.rom_achieved
+          userAnswers?.rom_self_report || userAnswers?.romReport || userAnswers?.rom_achieved
         );
         current = answered;
         met = answered === true;
@@ -150,13 +166,13 @@ export function evaluateGraduationCriteria({
       label: crit.label || defaultLabel,
       required: requiredVal ?? null,
       current,
-      met,
+      met
     };
   });
 
   return {
     eligible: allMet,
-    criteriaStatus,
+    criteriaStatus
   };
 }
 
@@ -194,7 +210,7 @@ export function checkPainStepBack({ logs = [], stopThreshold = {} }) {
       shouldStepBack: true,
       reason: isEscalating
         ? `Pain escalated from ${p1}/10 to ${p0}/10 across 2 consecutive sessions above safe threshold (${maxThreshold}/10)`
-        : `Pain exceeded threshold (${maxThreshold}/10) in 2 consecutive sessions (${p1}/10 then ${p0}/10)`,
+        : `Pain exceeded threshold (${maxThreshold}/10) in 2 consecutive sessions (${p1}/10 then ${p0}/10)`
     };
   }
 

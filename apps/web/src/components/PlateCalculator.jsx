@@ -8,7 +8,7 @@ const PLATE_COLORS = {
   10: 'bg-emerald-600 text-white border-emerald-700',
   5: 'bg-stone-100 text-stone-900 border-stone-300',
   2.5: 'bg-stone-800 text-stone-100 border-stone-700',
-  1.25: 'bg-stone-400 text-stone-950 border-stone-500',
+  1.25: 'bg-stone-400 text-stone-950 border-stone-500'
 };
 
 /**
@@ -20,14 +20,16 @@ export function PlateCalculator({ initialWeight = 100 }) {
 
   const result = calculatePlates({
     targetWeightKg: targetWeight,
-    barWeightKg: barWeight,
+    barWeightKg: barWeight
   });
 
   return (
     <div className="bg-white border-2 border-stone-900 rounded-[24px] p-5 text-stone-900 shadow-sm">
       <div className="flex justify-between items-center mb-3">
         <div>
-          <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">Studio Tool</span>
+          <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
+            Studio Tool
+          </span>
           <h3 className="font-extrabold text-base text-stone-900">Plate Calculator</h3>
         </div>
         {/* Bar selection */}
@@ -36,7 +38,9 @@ export function PlateCalculator({ initialWeight = 100 }) {
             type="button"
             onClick={() => setBarWeight(20)}
             className={`px-3 py-1 text-xs font-bold rounded-lg transition ${
-              barWeight === 20 ? 'bg-stone-900 text-white shadow-sm' : 'text-stone-600 hover:text-stone-900'
+              barWeight === 20
+                ? 'bg-stone-900 text-white shadow-sm'
+                : 'text-stone-600 hover:text-stone-900'
             }`}
           >
             20kg Bar
@@ -45,7 +49,9 @@ export function PlateCalculator({ initialWeight = 100 }) {
             type="button"
             onClick={() => setBarWeight(15)}
             className={`px-3 py-1 text-xs font-bold rounded-lg transition ${
-              barWeight === 15 ? 'bg-stone-900 text-white shadow-sm' : 'text-stone-600 hover:text-stone-900'
+              barWeight === 15
+                ? 'bg-stone-900 text-white shadow-sm'
+                : 'text-stone-600 hover:text-stone-900'
             }`}
           >
             15kg Bar
@@ -55,7 +61,9 @@ export function PlateCalculator({ initialWeight = 100 }) {
 
       {/* Target weight input */}
       <div className="mb-4">
-        <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Target Barbell Load (kg)</label>
+        <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+          Target Barbell Load (kg)
+        </label>
         <div className="flex items-center space-x-1.5">
           <button
             type="button"
@@ -83,7 +91,9 @@ export function PlateCalculator({ initialWeight = 100 }) {
 
       {/* Per side plates summary */}
       <div className="bg-[#FAF8F5] border border-stone-200 rounded-2xl p-4 mb-3">
-        <div className="text-[10px] uppercase font-mono font-bold tracking-wider text-stone-500 mb-2">Each Side Loading:</div>
+        <div className="text-[10px] uppercase font-mono font-bold tracking-wider text-stone-500 mb-2">
+          Each Side Loading:
+        </div>
         {result.perSide.length === 0 ? (
           <div className="text-xs text-stone-400 italic">Empty bar (no plates needed)</div>
         ) : (
@@ -109,7 +119,8 @@ export function PlateCalculator({ initialWeight = 100 }) {
       </div>
 
       <div className="text-xs text-stone-500 text-center font-mono">
-        Total Loaded: <strong className="text-stone-900 font-bold">{result.totalWeightKg}kg</strong> (Bar: {result.barWeightKg}kg + Plates: {result.totalWeightKg - result.barWeightKg}kg)
+        Total Loaded: <strong className="text-stone-900 font-bold">{result.totalWeightKg}kg</strong>{' '}
+        (Bar: {result.barWeightKg}kg + Plates: {result.totalWeightKg - result.barWeightKg}kg)
       </div>
     </div>
   );

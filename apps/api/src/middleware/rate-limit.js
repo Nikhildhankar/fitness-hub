@@ -39,7 +39,7 @@ class SlidingWindowRateLimiter {
         limited: true,
         retryAfter: Math.max(1, retryAfterSeconds),
         remaining: 0,
-        total: maxRequests,
+        total: maxRequests
       };
     }
 
@@ -49,7 +49,7 @@ class SlidingWindowRateLimiter {
       limited: false,
       retryAfter: 0,
       remaining: maxRequests - valid.length,
-      total: maxRequests,
+      total: maxRequests
     };
   }
 
@@ -80,7 +80,7 @@ export function createRateLimiter({
   name = 'default',
   max = 100,
   windowMs = 60 * 1000,
-  keyGenerator = (req) => req.ip || req.headers['x-forwarded-for'] || 'unknown',
+  keyGenerator = (req) => req.ip || req.headers['x-forwarded-for'] || 'unknown'
 }) {
   return (req, res, next) => {
     // Skip rate-limiting in test environment unless explicitly testing rate limits
@@ -100,7 +100,7 @@ export function createRateLimiter({
       return res.status(429).json({
         code: 'RATE_LIMITED',
         message: 'Too many requests. Please try again later.',
-        retryAfter: result.retryAfter,
+        retryAfter: result.retryAfter
       });
     }
 
@@ -113,54 +113,54 @@ export const loginLimiter = createRateLimiter({
   name: 'login',
   max: 10, // 10 attempts per IP/email combo per 15 min
   windowMs: 15 * 60 * 1000,
-  keyGenerator: (req) => `${req.body?.email || 'anonymous'}:${req.ip || 'ip'}`,
+  keyGenerator: (req) => `${req.body?.email || 'anonymous'}:${req.ip || 'ip'}`
 });
 
 export const registerLimiter = createRateLimiter({
   name: 'register',
   max: 5, // 5 sign-ups per hour per IP (S-40)
   windowMs: 60 * 60 * 1000,
-  keyGenerator: (req) => req.ip || 'ip',
+  keyGenerator: (req) => req.ip || 'ip'
 });
 
 export const forgotPasswordLimiter = createRateLimiter({
   name: 'forgot_password',
   max: 3, // 3 per hour per email (S-40)
   windowMs: 60 * 60 * 1000,
-  keyGenerator: (req) => `${req.body?.email || 'anon'}:${req.ip || 'ip'}`,
+  keyGenerator: (req) => `${req.body?.email || 'anon'}:${req.ip || 'ip'}`
 });
 
 export const resendVerificationLimiter = createRateLimiter({
   name: 'resend_verification',
   max: 3, // 3 per hour per email (S-40)
   windowMs: 60 * 60 * 1000,
-  keyGenerator: (req) => `${req.body?.email || 'anon'}:${req.ip || 'ip'}`,
+  keyGenerator: (req) => `${req.body?.email || 'anon'}:${req.ip || 'ip'}`
 });
 
 export const loginIpLimiter = createRateLimiter({
   name: 'login_ip',
   max: 30, // Prevent password spraying across many emails from one IP
   windowMs: 15 * 60 * 1000,
-  keyGenerator: (req) => req.ip || 'ip',
+  keyGenerator: (req) => req.ip || 'ip'
 });
 
 export const totpVerifyLimiter = createRateLimiter({
   name: 'totp_verify',
   max: 5, // 5 attempts per 15 min per userId:ip (S-15, S-40)
   windowMs: 15 * 60 * 1000,
-  keyGenerator: (req) => `${req.body?.userId || 'anon'}:${req.ip || 'ip'}`,
+  keyGenerator: (req) => `${req.body?.userId || 'anon'}:${req.ip || 'ip'}`
 });
 
 export const sensitiveAuthLimiter = createRateLimiter({
   name: 'sensitive_auth',
   max: 10, // 10 attempts per 15 min per user/IP for password/token checks
   windowMs: 15 * 60 * 1000,
-  keyGenerator: (req) => `${req.user?.id || req.ip || 'ip'}`,
+  keyGenerator: (req) => `${req.user?.id || req.ip || 'ip'}`
 });
 
 export const photoUploadLimiter = createRateLimiter({
   name: 'photo_upload',
   max: 30, // 30/day/user (SECURITY S-40)
   windowMs: 24 * 60 * 60 * 1000,
-  keyGenerator: (req) => req.user?.id || req.ip || 'ip',
+  keyGenerator: (req) => req.user?.id || req.ip || 'ip'
 });

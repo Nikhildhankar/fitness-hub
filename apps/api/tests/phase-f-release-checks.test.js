@@ -87,9 +87,7 @@ describe('Phase F: Master PRD Release Gates (R1 to R4)', () => {
       const injuryId = createRes.body.id;
 
       // 2. User B queries User A's injury ID directly -> MUST be 404 (S-23)
-      const idorRes = await request(app)
-        .get(`/api/v1/injuries/${injuryId}`)
-        .set('Cookie', cookieB);
+      const idorRes = await request(app).get(`/api/v1/injuries/${injuryId}`).set('Cookie', cookieB);
 
       expect(idorRes.status).toBe(404);
       expect(idorRes.body.injury).toBeUndefined();
@@ -142,9 +140,7 @@ describe('Phase F: Master PRD Release Gates (R1 to R4)', () => {
         .set('X-CSRF-Token', csrfA)
         .send({ message: 'Hello' });
 
-      const res2 = await request(app)
-        .get('/api/v1/coach/context')
-        .set('Cookie', cookieA);
+      const res2 = await request(app).get('/api/v1/coach/context').set('Cookie', cookieA);
 
       expect(res1.status).toBe(404);
       expect(res2.status).toBe(404);
@@ -208,9 +204,7 @@ describe('Phase F: Master PRD Release Gates (R1 to R4)', () => {
     });
 
     it('evaluates skip and modify engine deterministically for active injuries', () => {
-      const activeInjuries = [
-        { area: 'shoulder_r', severity: 6, status: 'active' }
-      ];
+      const activeInjuries = [{ area: 'shoulder_r', severity: 6, status: 'active' }];
 
       const overheadExercise = {
         id: 'ex_ohp_gate',
@@ -268,7 +262,9 @@ describe('Phase F: Master PRD Release Gates (R1 to R4)', () => {
         path.resolve(__dirname, '../../web/src/pages/PublicContentPage.jsx'),
         'utf-8'
       );
-      expect(publicPageCode).toContain('Photos are never used for training or analysis in this release');
+      expect(publicPageCode).toContain(
+        'Photos are never used for training or analysis in this release'
+      );
     });
   });
 });

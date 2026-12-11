@@ -13,9 +13,9 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       refetchOnWindowFocus: false,
-      staleTime: 60 * 1000,
-    },
-  },
+      staleTime: 60 * 1000
+    }
+  }
 });
 
 ReactDOM.createRoot(document.getElementById('root')).render(

@@ -2,11 +2,7 @@ import crypto from 'node:crypto';
 import { sql } from 'kysely';
 import { config } from '../config/env.js';
 import { db } from '../db/db.js';
-import {
-  generateDataKey,
-  wrapDataKey,
-  unwrapDataKey
-} from './envelope.js';
+import { generateDataKey, wrapDataKey, unwrapDataKey } from './envelope.js';
 
 export class KeyNotFoundError extends Error {
   constructor(userId) {
@@ -104,7 +100,9 @@ export async function cryptoShredUser(executor, userId) {
 export async function rotateMasterKey(executor, oldMasterKey, newMasterKey, userId = null) {
   const exec = resolveExecutor(executor);
   const rows = userId
-    ? await sql`SELECT user_id, key_id, wrapped_key FROM user_data_keys WHERE user_id = ${userId}`.execute(exec)
+    ? await sql`SELECT user_id, key_id, wrapped_key FROM user_data_keys WHERE user_id = ${userId}`.execute(
+        exec
+      )
     : await sql`SELECT user_id, key_id, wrapped_key FROM user_data_keys`.execute(exec);
 
   let updatedCount = 0;

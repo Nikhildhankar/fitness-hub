@@ -61,7 +61,7 @@ export default function SecuritySettingsCard() {
     try {
       const res = await fetch(`/api/v1/session/sessions/${sessionId}`, {
         method: 'DELETE',
-        credentials: 'include',
+        credentials: 'include'
       });
       if (res.ok) {
         showToast('Device session revoked successfully.');
@@ -78,7 +78,7 @@ export default function SecuritySettingsCard() {
     try {
       const res = await fetch('/api/v1/session/sessions', {
         method: 'DELETE',
-        credentials: 'include',
+        credentials: 'include'
       });
       if (res.ok) {
         showToast('All other active sessions have been revoked.');
@@ -109,7 +109,7 @@ export default function SecuritySettingsCard() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ currentPassword, newPassword }),
+        body: JSON.stringify({ currentPassword, newPassword })
       });
 
       const data = await res.json();
@@ -144,7 +144,7 @@ export default function SecuritySettingsCard() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ password: emailPassword }),
+        body: JSON.stringify({ password: emailPassword })
       });
       if (!reauthRes.ok) {
         const reauthData = await reauthRes.json().catch(() => ({}));
@@ -156,7 +156,7 @@ export default function SecuritySettingsCard() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ newEmail }),
+        body: JSON.stringify({ newEmail })
       });
 
       const data = await res.json();
@@ -189,7 +189,7 @@ export default function SecuritySettingsCard() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ password: dobPassword }),
+        body: JSON.stringify({ password: dobPassword })
       });
       if (!reauthRes.ok) {
         const reauthData = await reauthRes.json().catch(() => ({}));
@@ -200,7 +200,7 @@ export default function SecuritySettingsCard() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ newDob }),
+        body: JSON.stringify({ newDob })
       });
 
       const data = await res.json();
@@ -224,7 +224,7 @@ export default function SecuritySettingsCard() {
     try {
       const res = await fetch('/api/v1/totp/setup', {
         method: 'POST',
-        credentials: 'include',
+        credentials: 'include'
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Could not initiate 2FA');
@@ -252,8 +252,8 @@ export default function SecuritySettingsCard() {
         credentials: 'include',
         body: JSON.stringify({
           secret: totpSetupData.secret,
-          code: totpCode,
-        }),
+          code: totpCode
+        })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Invalid 2FA verification code');
@@ -275,8 +275,8 @@ export default function SecuritySettingsCard() {
         credentials: 'include',
         body: JSON.stringify({
           password: disablePassword,
-          code: disableCode,
-        }),
+          code: disableCode
+        })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Failed to disable 2FA');
@@ -302,7 +302,8 @@ export default function SecuritySettingsCard() {
           Credentials, 2FA & Active Sessions
         </h3>
         <p className="text-xs text-stone-500 mt-0.5">
-          High-entropy Argon2id credentials, RFC 6238 TOTP protection, and re-authenticated profile fields.
+          High-entropy Argon2id credentials, RFC 6238 TOTP protection, and re-authenticated profile
+          fields.
         </p>
       </div>
 
@@ -311,9 +312,7 @@ export default function SecuritySettingsCard() {
         <div className="space-y-1">
           <div className="flex items-center space-x-2">
             <span className="text-lg">🔐</span>
-            <h4 className="font-bold text-sm text-stone-900">
-              Two-Factor Authentication (TOTP)
-            </h4>
+            <h4 className="font-bold text-sm text-stone-900">Two-Factor Authentication (TOTP)</h4>
             <span
               className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold ${
                 user?.totpEnabled
@@ -325,7 +324,8 @@ export default function SecuritySettingsCard() {
             </span>
           </div>
           <p className="text-xs text-stone-500 max-w-md">
-            Requires a 6-digit code from Google Authenticator, Authy, or 1Password when logging in from new devices.
+            Requires a 6-digit code from Google Authenticator, Authy, or 1Password when logging in
+            from new devices.
           </p>
         </div>
 
@@ -407,7 +407,10 @@ export default function SecuritySettingsCard() {
       {/* Email & Date of Birth Updates (PRD F1.3 & F1.5 with re-auth) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2 border-t border-stone-100">
         {/* Email Change */}
-        <form onSubmit={handleChangeEmail} className="space-y-3 bg-stone-50/50 p-4 rounded-2xl border border-stone-200">
+        <form
+          onSubmit={handleChangeEmail}
+          className="space-y-3 bg-stone-50/50 p-4 rounded-2xl border border-stone-200"
+        >
           <h4 className="text-xs font-bold text-stone-900">Change Account Email (PRD F1.3)</h4>
           <p className="text-[11px] text-stone-500">
             Sends a verification link to your new address. Old email keeps working until verified.
@@ -440,7 +443,10 @@ export default function SecuritySettingsCard() {
         </form>
 
         {/* Date of Birth Update */}
-        <form onSubmit={handleChangeDob} className="space-y-3 bg-stone-50/50 p-4 rounded-2xl border border-stone-200">
+        <form
+          onSubmit={handleChangeDob}
+          className="space-y-3 bg-stone-50/50 p-4 rounded-2xl border border-stone-200"
+        >
           <h4 className="text-xs font-bold text-stone-900">Update Date of Birth (PRD F1.5)</h4>
           <p className="text-[11px] text-stone-500">
             Re-runs strict 18+ age verification. Encrypted at rest using your personal envelope key.
@@ -476,7 +482,9 @@ export default function SecuritySettingsCard() {
       <div className="pt-2 border-t border-stone-100 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h4 className="text-sm font-bold text-stone-900">Active Devices & Sessions (PRD F1.7)</h4>
+            <h4 className="text-sm font-bold text-stone-900">
+              Active Devices & Sessions (PRD F1.7)
+            </h4>
             <p className="text-xs text-stone-500">
               Manage your logged-in browsers and revoke suspicious or inactive devices.
             </p>
@@ -501,7 +509,10 @@ export default function SecuritySettingsCard() {
         ) : (
           <div className="divide-y divide-stone-100 border border-stone-200 rounded-2xl overflow-hidden bg-white text-xs">
             {sessions.map((sess) => (
-              <div key={sess.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div
+                key={sess.id}
+                className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+              >
                 <div className="space-y-0.5">
                   <div className="flex items-center space-x-2">
                     <span className="font-bold text-stone-900">
@@ -538,7 +549,9 @@ export default function SecuritySettingsCard() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-150">
           <div className="bg-white border-2 border-stone-900 rounded-[28px] max-w-md w-full p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-stone-100 pb-3">
-              <h3 className="font-extrabold text-stone-900 text-base">Setup 2-Factor Authentication</h3>
+              <h3 className="font-extrabold text-stone-900 text-base">
+                Setup 2-Factor Authentication
+              </h3>
               <button
                 onClick={() => {
                   setIsTotpModalOpen(false);
@@ -554,7 +567,8 @@ export default function SecuritySettingsCard() {
             {recoveryCodes.length === 0 ? (
               <form onSubmit={handleConfirmTotp} className="space-y-4">
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  1. Scan or manually enter this secret into your authenticator app (Google Authenticator, Authy, etc.):
+                  1. Scan or manually enter this secret into your authenticator app (Google
+                  Authenticator, Authy, etc.):
                 </p>
 
                 <div className="p-3 bg-stone-100 rounded-xl text-center font-mono text-xs font-bold tracking-widest text-stone-800 select-all border border-stone-200">
@@ -599,7 +613,8 @@ export default function SecuritySettingsCard() {
                 </div>
 
                 <p className="text-xs text-stone-600">
-                  Save these <strong>emergency recovery codes</strong>. Each can be used once if you lose access to your authenticator:
+                  Save these <strong>emergency recovery codes</strong>. Each can be used once if you
+                  lose access to your authenticator:
                 </p>
 
                 <div className="grid grid-cols-2 gap-2 p-3 bg-stone-50 rounded-xl border font-mono text-xs font-bold text-stone-800">
@@ -631,7 +646,9 @@ export default function SecuritySettingsCard() {
       {isDisableModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-150">
           <div className="bg-white border-2 border-stone-900 rounded-[28px] max-w-sm w-full p-6 space-y-4 shadow-2xl">
-            <h3 className="font-extrabold text-stone-900 text-base">Disable Two-Factor Authentication</h3>
+            <h3 className="font-extrabold text-stone-900 text-base">
+              Disable Two-Factor Authentication
+            </h3>
             <p className="text-xs text-stone-600 leading-relaxed">
               To disable 2FA, please enter your password and current 6-digit TOTP code.
             </p>

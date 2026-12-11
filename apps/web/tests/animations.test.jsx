@@ -31,7 +31,7 @@ describe('Animation Primitives & Accessibility (animations.jsx)', () => {
         matches: false,
         media: query,
         addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
+        removeEventListener: vi.fn()
       }));
 
       function TestComp() {
@@ -48,7 +48,7 @@ describe('Animation Primitives & Accessibility (animations.jsx)', () => {
         matches: true,
         media: query,
         addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
+        removeEventListener: vi.fn()
       }));
 
       function TestComp() {
@@ -86,7 +86,7 @@ describe('Animation Primitives & Accessibility (animations.jsx)', () => {
         observerCallback = callback;
         return {
           observe: vi.fn(),
-          disconnect: vi.fn(),
+          disconnect: vi.fn()
         };
       });
 
@@ -132,7 +132,7 @@ describe('Animation Primitives & Accessibility (animations.jsx)', () => {
         matches: true,
         media: query,
         addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
+        removeEventListener: vi.fn()
       }));
 
       render(
@@ -149,7 +149,7 @@ describe('Animation Primitives & Accessibility (animations.jsx)', () => {
         matches: true,
         media: query,
         addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
+        removeEventListener: vi.fn()
       }));
 
       render(
@@ -185,7 +185,9 @@ describe('Animation Primitives & Accessibility (animations.jsx)', () => {
         const ref = useReplayClass(trigger, 'fh-check-pop');
         return (
           <div>
-            <span ref={ref} data-testid="replay-el">Check</span>
+            <span ref={ref} data-testid="replay-el">
+              Check
+            </span>
             <button onClick={() => setTrigger(Date.now())}>Trigger</button>
           </div>
         );
@@ -212,11 +214,7 @@ describe('Animation Primitives & Accessibility (animations.jsx)', () => {
 
     it('ensures FlareUpModal red-flag screening has .fh-still applied', () => {
       const { container } = render(
-        <FlareUpModal
-          isOpen={true}
-          onClose={() => {}}
-          plan={{ injuryId: 'inj-1' }}
-        />
+        <FlareUpModal isOpen={true} onClose={() => {}} plan={{ injuryId: 'inj-1' }} />
       );
       const redFlagContainers = container.querySelectorAll('.fh-still');
       expect(redFlagContainers.length).toBeGreaterThan(0);

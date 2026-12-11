@@ -20,12 +20,14 @@ export function generateWarmUp({
   libraryExercises = [],
   rules = [],
   workoutMinutes = 45,
-  prng = null,
+  prng = null
 }) {
   const rng = prng || createPrng(12345);
 
   // Check if any main exercise is loaded
-  const hasLoadedExercise = mainExercises.some(e => e.is_loaded || (e.equipment && e.equipment.some(eq => eq !== 'bodyweight')));
+  const hasLoadedExercise = mainExercises.some(
+    (e) => e.is_loaded || (e.equipment && e.equipment.some((eq) => eq !== 'bodyweight'))
+  );
 
   // Target warm-up time: 10-15% of total time. Min 3 min (180s) if loaded.
   const baseMinutes = Math.max(3, Math.round(workoutMinutes * 0.12));
@@ -46,7 +48,8 @@ export function generateWarmUp({
   const candidates = [];
   for (const ex of libraryExercises) {
     const isMobility = ex.movement_pattern === 'mobility' || ex.movement_pattern === 'activation';
-    const isLightBodyweight = (!ex.equipment || ex.equipment.length === 0 || ex.equipment.includes('bodyweight')) &&
+    const isLightBodyweight =
+      (!ex.equipment || ex.equipment.length === 0 || ex.equipment.includes('bodyweight')) &&
       (ex.difficulty === 1 || ex.is_loaded === false);
 
     if (!isMobility && !isLightBodyweight) {
@@ -72,7 +75,7 @@ export function generateWarmUp({
     candidates.push({
       exercise: ex,
       classification,
-      relevanceScore,
+      relevanceScore
     });
   }
 
@@ -95,7 +98,7 @@ export function generateWarmUp({
       durationSeconds: itemDuration,
       action: item.classification.action,
       reasons: item.classification.reasons,
-      instructions: `Warm-up dynamic mobility: 1-2 sets of 8-10 controlled reps or 45-60s active mobilization.`,
+      instructions: `Warm-up dynamic mobility: 1-2 sets of 8-10 controlled reps or 45-60s active mobilization.`
     });
     currentSeconds += itemDuration;
   }
@@ -103,9 +106,24 @@ export function generateWarmUp({
   // Fallback: If no candidate was found from library, provide generic safe bodyweight mobility drills
   if (selected.length === 0) {
     const fallbackDrills = [
-      { id: 'cat-cow', name: 'Cat-Cow Mobilization', body_regions: ['lower_back', 'thoracic_spine'], is_loaded: false },
-      { id: 'arm-circles', name: 'Arm Circles & Hugs', body_regions: ['shoulder_l', 'shoulder_r'], is_loaded: false },
-      { id: 'hip-openers', name: 'Standing Hip Openers', body_regions: ['hip_l', 'hip_r'], is_loaded: false },
+      {
+        id: 'cat-cow',
+        name: 'Cat-Cow Mobilization',
+        body_regions: ['lower_back', 'thoracic_spine'],
+        is_loaded: false
+      },
+      {
+        id: 'arm-circles',
+        name: 'Arm Circles & Hugs',
+        body_regions: ['shoulder_l', 'shoulder_r'],
+        is_loaded: false
+      },
+      {
+        id: 'hip-openers',
+        name: 'Standing Hip Openers',
+        body_regions: ['hip_l', 'hip_r'],
+        is_loaded: false
+      }
     ];
 
     for (const drill of fallbackDrills) {
@@ -116,7 +134,7 @@ export function generateWarmUp({
           durationSeconds: 60,
           action: cls.action,
           reasons: cls.reasons,
-          instructions: 'Gentle mobility mobilization.',
+          instructions: 'Gentle mobility mobilization.'
         });
         currentSeconds += 60;
       }
@@ -130,6 +148,6 @@ export function generateWarmUp({
     hasLoadedExercise,
     targetDurationSeconds: targetSeconds,
     durationSeconds: finalDuration,
-    exercises: selected,
+    exercises: selected
   };
 }

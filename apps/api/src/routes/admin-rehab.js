@@ -16,9 +16,10 @@ const router = Router();
  */
 async function formatAdminContent(client, protocolRow) {
   const reviewerRes = protocolRow.reviewer_id
-    ? await client.query('SELECT id, name, credential, registration_no FROM reviewers WHERE id = $1', [
-        protocolRow.reviewer_id
-      ])
+    ? await client.query(
+        'SELECT id, name, credential, registration_no FROM reviewers WHERE id = $1',
+        [protocolRow.reviewer_id]
+      )
     : { rows: [] };
 
   const reviewer = reviewerRes.rows[0]
@@ -83,8 +84,8 @@ async function formatAdminContent(client, protocolRow) {
       ? typeof protocolRow.reviewed_on === 'string'
         ? protocolRow.reviewed_on.slice(0, 10)
         : protocolRow.reviewed_on instanceof Date
-        ? `${protocolRow.reviewed_on.getFullYear()}-${String(protocolRow.reviewed_on.getMonth() + 1).padStart(2, '0')}-${String(protocolRow.reviewed_on.getDate()).padStart(2, '0')}`
-        : String(protocolRow.reviewed_on).slice(0, 10)
+          ? `${protocolRow.reviewed_on.getFullYear()}-${String(protocolRow.reviewed_on.getMonth() + 1).padStart(2, '0')}-${String(protocolRow.reviewed_on.getDate()).padStart(2, '0')}`
+          : String(protocolRow.reviewed_on).slice(0, 10)
       : null,
     body: {
       slug: protocolRow.slug,
@@ -163,7 +164,9 @@ router.post(
         overrideStatus: 'draft'
       });
 
-      const protoRes = await client.query('SELECT * FROM rehab_protocols WHERE id = $1', [saved.id]);
+      const protoRes = await client.query('SELECT * FROM rehab_protocols WHERE id = $1', [
+        saved.id
+      ]);
       const result = await formatAdminContent(client, protoRes.rows[0]);
 
       await client.query('COMMIT');
@@ -176,7 +179,10 @@ router.post(
           message: err.errors[0]?.message || 'Protocol validation failed'
         });
       }
-      if (err.message && err.message.includes('unique constraint') || err.message.includes('slug')) {
+      if (
+        (err.message && err.message.includes('unique constraint')) ||
+        err.message.includes('slug')
+      ) {
         return res.status(409).json({
           code: 'CONFLICT',
           message: err.message
@@ -230,7 +236,10 @@ router.patch(
       await client.query('BEGIN');
       const { id } = req.params;
 
-      const checkRes = await client.query('SELECT * FROM rehab_protocols WHERE id = $1 FOR UPDATE', [id]);
+      const checkRes = await client.query(
+        'SELECT * FROM rehab_protocols WHERE id = $1 FOR UPDATE',
+        [id]
+      );
       if (checkRes.rows.length === 0) {
         await client.query('ROLLBACK');
         return res.status(404).json({
@@ -320,7 +329,10 @@ router.post(
       const { id } = req.params;
       const { reviewerId, source, reviewedOn } = publishRequestSchema.parse(req.body);
 
-      const protoRes = await client.query('SELECT * FROM rehab_protocols WHERE id = $1 FOR UPDATE', [id]);
+      const protoRes = await client.query(
+        'SELECT * FROM rehab_protocols WHERE id = $1 FOR UPDATE',
+        [id]
+      );
       if (protoRes.rows.length === 0) {
         await client.query('ROLLBACK');
         return res.status(404).json({
@@ -339,9 +351,10 @@ router.post(
       }
 
       // 1. Verify reviewer exists and is active
-      const revRes = await client.query('SELECT id, name, credential, active FROM reviewers WHERE id = $1', [
-        reviewerId
-      ]);
+      const revRes = await client.query(
+        'SELECT id, name, credential, active FROM reviewers WHERE id = $1',
+        [reviewerId]
+      );
       if (revRes.rows.length === 0 || !revRes.rows[0].active) {
         await client.query('ROLLBACK');
         return res.status(422).json({
@@ -466,40 +479,35 @@ router.get(
  * POST /admin/reviewers
  * Register a new clinical reviewer.
  */
-router.post(
-  '/reviewers',
-  requireAuth,
-  requireRole(['admin']),
-  async (req, res, next) => {
-    try {
-      const { name, credential, registrationNo, scope = ['physiotherapy'] } = req.body || {};
-      if (!name || !credential) {
-        return res.status(400).json({
-          code: 'VALIDATION_FAILED',
-          message: 'name and credential are required'
-        });
-      }
+router.post('/reviewers', requireAuth, requireRole(['admin']), async (req, res, next) => {
+  try {
+    const { name, credential, registrationNo, scope = ['physiotherapy'] } = req.body || {};
+    if (!name || !credential) {
+      return res.status(400).json({
+        code: 'VALIDATION_FAILED',
+        message: 'name and credential are required'
+      });
+    }
 
-      const resInsert = await pool.query(
-        `INSERT INTO reviewers (name, credential, registration_no, scope, active)
+    const resInsert = await pool.query(
+      `INSERT INTO reviewers (name, credential, registration_no, scope, active)
          VALUES ($1, $2, $3, $4, true)
          RETURNING id, name, credential, registration_no, scope, active`,
-        [name, credential, registrationNo || null, scope]
-      );
+      [name, credential, registrationNo || null, scope]
+    );
 
-      const r = resInsert.rows[0];
-      return res.status(201).json({
-        id: r.id,
-        name: r.name,
-        credential: r.credential,
-        registrationNo: r.registration_no,
-        scope: r.scope,
-        active: r.active
-      });
-    } catch (err) {
-      next(err);
-    }
+    const r = resInsert.rows[0];
+    return res.status(201).json({
+      id: r.id,
+      name: r.name,
+      credential: r.credential,
+      registrationNo: r.registration_no,
+      scope: r.scope,
+      active: r.active
+    });
+  } catch (err) {
+    next(err);
   }
-);
+});
 
 export default router;

@@ -138,8 +138,9 @@ export default function AccountDeletionModal({
             <div className="p-4 bg-rose-50 border-2 border-rose-200 rounded-2xl text-xs text-stone-800 space-y-2">
               <p className="font-bold text-rose-900">7-Day Grace Window & Crypto-Shredding:</p>
               <p className="text-stone-700 leading-relaxed">
-                When scheduled, you have <strong className="text-stone-950">7 days</strong> to change your mind and cancel.
-                After 7 days, your account data key (DEK) will be permanently destroyed.
+                When scheduled, you have <strong className="text-stone-950">7 days</strong> to
+                change your mind and cancel. After 7 days, your account data key (DEK) will be
+                permanently destroyed.
               </p>
               <p className="text-stone-500 leading-relaxed">
                 All encrypted health notes, pain logs, and check-ins will be rendered unrecoverable
@@ -148,7 +149,10 @@ export default function AccountDeletionModal({
             </div>
 
             <div>
-              <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1.5" htmlFor="delete-password">
+              <label
+                className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1.5"
+                htmlFor="delete-password"
+              >
                 Confirm Password
               </label>
               <input
@@ -164,7 +168,10 @@ export default function AccountDeletionModal({
 
             {totpEnabled && (
               <div>
-                <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1.5" htmlFor="delete-totp">
+                <label
+                  className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1.5"
+                  htmlFor="delete-totp"
+                >
                   Two-Factor Authentication Code (6 digits)
                 </label>
                 <input

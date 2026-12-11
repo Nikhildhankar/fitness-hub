@@ -21,7 +21,7 @@ definition:
                 reps: 8
                 restSeconds: 120
                 rpe: 7
-              tempo: "3-1-1-0"
+              tempo: '3-1-1-0'
               cues:
                 - Screw your feet into the floor to activate hips
                 - Keep chest proud and brace belly
@@ -32,7 +32,7 @@ definition:
                 reps: 10
                 restSeconds: 90
                 rpe: 7
-              tempo: "2-0-1-0"
+              tempo: '2-0-1-0'
               cues:
                 - Retract shoulder blades
                 - Control the descent
@@ -42,7 +42,7 @@ definition:
                 sets: 3
                 durationSeconds: 45
                 restSeconds: 60
-              tempo: "isometric"
+              tempo: 'isometric'
               cues:
                 - Squeeze glutes and brace core
         - day: 2
@@ -54,7 +54,7 @@ definition:
                 reps: 8
                 restSeconds: 120
                 rpe: 7
-              tempo: "3-1-1-0"
+              tempo: '3-1-1-0'
               cues:
                 - Hinge at hips with soft knees
                 - Keep lats engaged and bar close
@@ -65,7 +65,7 @@ definition:
                 reps: 8
                 restSeconds: 90
                 rpe: 7
-              tempo: "2-1-1-0"
+              tempo: '2-1-1-0'
               cues:
                 - Squeeze glutes and brace abs
                 - Press overhead into full lockout
@@ -78,7 +78,7 @@ definition:
                 reps: 6
                 restSeconds: 120
                 rpe: 8
-              tempo: "2-1-1-0"
+              tempo: '2-1-1-0'
               cues:
                 - Depress scapulae before pulling
                 - Drive elbows down toward pockets
@@ -89,7 +89,7 @@ definition:
                 reps: 12
                 restSeconds: 60
                 rpe: 7
-              tempo: "2-0-1-0"
+              tempo: '2-0-1-0'
               cues:
                 - Maintain straight plank alignment
                 - Lower chest to hover above floor

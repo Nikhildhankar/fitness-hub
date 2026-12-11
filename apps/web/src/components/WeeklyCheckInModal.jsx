@@ -31,7 +31,7 @@ export function WeeklyCheckInModal({
   const [energy, setEnergy] = useState(3);
   const [pain, setPain] = useState(0);
   const [injuryStatuses, setInjuryStatuses] = useState(
-    activeInjuries.map(i => ({
+    activeInjuries.map((i) => ({
       injuryId: i.id,
       area: i.area,
       status: i.status || 'active',
@@ -44,14 +44,14 @@ export function WeeklyCheckInModal({
   if (!isOpen) return null;
 
   const handleInjuryStatusChange = (injuryId, newStatus) => {
-    setInjuryStatuses(prev =>
-      prev.map(i => (i.injuryId === injuryId ? { ...i, status: newStatus } : i))
+    setInjuryStatuses((prev) =>
+      prev.map((i) => (i.injuryId === injuryId ? { ...i, status: newStatus } : i))
     );
   };
 
   const handleInjurySeverityChange = (injuryId, newSeverity) => {
-    setInjuryStatuses(prev =>
-      prev.map(i => (i.injuryId === injuryId ? { ...i, severity: newSeverity } : i))
+    setInjuryStatuses((prev) =>
+      prev.map((i) => (i.injuryId === injuryId ? { ...i, severity: newSeverity } : i))
     );
   };
 
@@ -79,7 +79,7 @@ export function WeeklyCheckInModal({
       payload.measurements = measurements;
     }
     if (injuryStatuses.length > 0) {
-      payload.injuryStatus = injuryStatuses.map(i => ({
+      payload.injuryStatus = injuryStatuses.map((i) => ({
         injuryId: i.injuryId,
         status: i.status,
         severity: i.severity
@@ -105,14 +105,13 @@ export function WeeklyCheckInModal({
         {/* Header */}
         <div className="p-6 border-b-2 border-stone-100 bg-[#FAF8F5] flex justify-between items-start">
           <div>
-            <div className="badge-allow text-[10px] mb-1">
-              Weekly Check-In
-            </div>
+            <div className="badge-allow text-[10px] mb-1">Weekly Check-In</div>
             <h2 id="checkin-title" className="text-xl font-extrabold text-stone-900">
               Week of {weekStart}
             </h2>
             <p className="text-xs text-stone-500 mt-1">
-              Optional & skippable anytime. All sensitive fields are envelope-encrypted with server-held user data encryption keys.
+              Optional & skippable anytime. All sensitive fields are envelope-encrypted with
+              server-held user data encryption keys.
             </p>
           </div>
           <button
@@ -129,7 +128,9 @@ export function WeeklyCheckInModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto flex-1">
           {mindsetMode && (
             <div className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 text-xs text-emerald-950">
-              🌱 <strong className="font-bold text-emerald-900">Mindset Mode Active:</strong> Scale weight and measurement inputs are hidden to keep your focus entirely on habits, energy, and safe recovery.
+              🌱 <strong className="font-bold text-emerald-900">Mindset Mode Active:</strong> Scale
+              weight and measurement inputs are hidden to keep your focus entirely on habits,
+              energy, and safe recovery.
             </div>
           )}
 
@@ -145,7 +146,7 @@ export function WeeklyCheckInModal({
                 { val: 3, label: 'Moderate' },
                 { val: 4, label: 'High' },
                 { val: 5, label: 'Peak' }
-              ].map(item => (
+              ].map((item) => (
                 <button
                   key={item.val}
                   type="button"
@@ -166,11 +167,23 @@ export function WeeklyCheckInModal({
           {/* Pain Score (0-10) */}
           <div>
             <div className="flex justify-between items-center mb-1.5">
-              <label htmlFor="checkin-pain" className="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500">
+              <label
+                htmlFor="checkin-pain"
+                className="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500"
+              >
                 Current Pain Level
               </label>
-              <span className={`text-xs font-bold ${pain === 0 ? 'text-emerald-700' : pain <= 3 ? 'text-amber-700' : 'text-rose-700'}`}>
-                {pain} / 10 {pain === 0 ? '(None)' : pain <= 3 ? '(Mild)' : pain <= 6 ? '(Moderate)' : '(Severe)'}
+              <span
+                className={`text-xs font-bold ${pain === 0 ? 'text-emerald-700' : pain <= 3 ? 'text-amber-700' : 'text-rose-700'}`}
+              >
+                {pain} / 10{' '}
+                {pain === 0
+                  ? '(None)'
+                  : pain <= 3
+                    ? '(Mild)'
+                    : pain <= 6
+                      ? '(Moderate)'
+                      : '(Severe)'}
               </span>
             </div>
             <input
@@ -190,14 +203,17 @@ export function WeeklyCheckInModal({
               <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500">
                 Injury Status & Pain by Region
               </label>
-              {injuryStatuses.map(inj => (
-                <div key={inj.injuryId} className="bg-[#FAF8F5] border-2 border-stone-200 rounded-2xl p-4 space-y-3">
+              {injuryStatuses.map((inj) => (
+                <div
+                  key={inj.injuryId}
+                  className="bg-[#FAF8F5] border-2 border-stone-200 rounded-2xl p-4 space-y-3"
+                >
                   <div className="flex justify-between items-center">
                     <span className="text-xs font-extrabold text-stone-900 capitalize">
                       {inj.area.replace('_', ' ')}
                     </span>
                     <div className="flex gap-1.5">
-                      {['active', 'recovering', 'resolved'].map(statusOption => (
+                      {['active', 'recovering', 'resolved'].map((statusOption) => (
                         <button
                           key={statusOption}
                           type="button"
@@ -207,8 +223,8 @@ export function WeeklyCheckInModal({
                               ? statusOption === 'resolved'
                                 ? 'bg-emerald-600 border-emerald-600 text-white'
                                 : statusOption === 'recovering'
-                                ? 'bg-amber-600 border-amber-600 text-white'
-                                : 'bg-rose-600 border-rose-600 text-white'
+                                  ? 'bg-amber-600 border-amber-600 text-white'
+                                  : 'bg-rose-600 border-rose-600 text-white'
                               : 'bg-white border-stone-200 text-stone-500 hover:border-stone-400'
                           }`}
                         >
@@ -221,8 +237,17 @@ export function WeeklyCheckInModal({
                   <div>
                     <div className="flex justify-between items-center mb-1 text-[11px]">
                       <span className="font-semibold text-stone-600">Pain Level:</span>
-                      <span className={`font-mono font-bold ${inj.severity === 0 ? 'text-emerald-700' : inj.severity <= 3 ? 'text-amber-700' : 'text-rose-700'}`}>
-                        {inj.severity} / 10 {inj.severity === 0 ? '(None)' : inj.severity <= 3 ? '(Mild)' : inj.severity <= 6 ? '(Moderate)' : '(Severe)'}
+                      <span
+                        className={`font-mono font-bold ${inj.severity === 0 ? 'text-emerald-700' : inj.severity <= 3 ? 'text-amber-700' : 'text-rose-700'}`}
+                      >
+                        {inj.severity} / 10{' '}
+                        {inj.severity === 0
+                          ? '(None)'
+                          : inj.severity <= 3
+                            ? '(Mild)'
+                            : inj.severity <= 6
+                              ? '(Moderate)'
+                              : '(Severe)'}
                       </span>
                     </div>
                     <input
@@ -230,7 +255,9 @@ export function WeeklyCheckInModal({
                       min="0"
                       max="10"
                       value={inj.severity ?? 3}
-                      onChange={(e) => handleInjurySeverityChange(inj.injuryId, parseInt(e.target.value, 10))}
+                      onChange={(e) =>
+                        handleInjurySeverityChange(inj.injuryId, parseInt(e.target.value, 10))
+                      }
                       className="w-full accent-[#D95338] bg-stone-200 rounded-lg cursor-pointer h-2"
                     />
                   </div>
@@ -243,7 +270,10 @@ export function WeeklyCheckInModal({
           {!mindsetMode && (
             <div className="space-y-4 pt-2 border-t border-stone-100">
               <div>
-                <label htmlFor="checkin-weight" className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1.5">
+                <label
+                  htmlFor="checkin-weight"
+                  className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1.5"
+                >
                   Body Weight (optional, kg)
                 </label>
                 <input
@@ -311,7 +341,10 @@ export function WeeklyCheckInModal({
 
           {/* Notes */}
           <div>
-            <label htmlFor="checkin-note" className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1.5">
+            <label
+              htmlFor="checkin-note"
+              className="block text-[10px] font-mono font-bold uppercase tracking-widest text-stone-500 mb-1.5"
+            >
               Private Notes (optional)
             </label>
             <textarea

@@ -39,9 +39,7 @@ describe('Reminders API with Quiet Hours & Consent Gate (PLAT-04)', () => {
   });
 
   it('GET /api/v1/reminders returns 403 when reminders consent is absent', async () => {
-    const res = await request(app)
-      .get('/api/v1/reminders')
-      .set('Cookie', cookie);
+    const res = await request(app).get('/api/v1/reminders').set('Cookie', cookie);
 
     expect(res.status).toBe(403);
     expect(res.body.code).toBe('CONSENT_REQUIRED');
@@ -62,9 +60,7 @@ describe('Reminders API with Quiet Hours & Consent Gate (PLAT-04)', () => {
   });
 
   it('GET /api/v1/reminders returns empty list after consent granted', async () => {
-    const res = await request(app)
-      .get('/api/v1/reminders')
-      .set('Cookie', cookie);
+    const res = await request(app).get('/api/v1/reminders').set('Cookie', cookie);
 
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
@@ -133,9 +129,7 @@ describe('Reminders API with Quiet Hours & Consent Gate (PLAT-04)', () => {
   });
 
   it('GET /api/v1/reminders persists and retrieves updated settings', async () => {
-    const res = await request(app)
-      .get('/api/v1/reminders')
-      .set('Cookie', cookie);
+    const res = await request(app).get('/api/v1/reminders').set('Cookie', cookie);
 
     expect(res.status).toBe(200);
     expect(res.body.length).toBe(2);

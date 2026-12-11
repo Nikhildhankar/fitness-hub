@@ -3,6 +3,7 @@
 You are building **Fitness Hub**, a free responsive website (PWA) for injury-aware training: a deterministic injury log that skips or modifies risky exercises, peer-reviewed physio rehab and stretching, fast offline session tracking, and private weekly weight and photo check-ins. **100% deterministic rules engine; zero AI/LLM components. No nutrition features.**
 
 ## Read first (in order)
+
 1. `docs/PRD.md` product requirements, algorithms, release gates
 2. `docs/SECURITY.md` binding security controls (S-xx)
 3. `docs/SAFETY_RULES.md` vocabularies, rule and protocol formats, evaluation sets
@@ -13,10 +14,12 @@ You are building **Fitness Hub**, a free responsive website (PWA) for injury-awa
 Detailed always-on rules are in `.agents/rules/`. If a rule here conflicts with a task, the rule wins; raise the conflict instead of working around it.
 
 ## Stack (fixed, do not swap without asking)
+
 React + TypeScript + Vite + Tailwind (PWA) | Node.js + Express + TypeScript | PostgreSQL 16 with row-level security | node-pg-migrate + Kysely | Zod | Vitest, Supertest, Playwright | argon2id | sharp | S3-compatible storage | Redis or Postgres for rate limits and jobs | pino logging.
 Monorepo: `apps/web`, `apps/api`, `packages/shared`, `packages/rules` (pure, no I/O), `db`, `content`, `evals`.
 
 ## Non-negotiables
+
 1. **Security:** every control in `docs/SECURITY.md` marked MUST. Never weaken one to make a test pass.
 2. **Authorisation:** every query on user data filters by the authenticated `user_id`; RLS is a second layer, not a replacement. Unknown ids return 404.
 3. **No clinical authoring:** never invent rehab exercises, doses, phase criteria, red-flag lists or injury rule rows. Build the engine and formats; leave `REVIEWER` placeholders. Content ships only with reviewer, source and date.
@@ -26,6 +29,7 @@ Monorepo: `apps/web`, `apps/api`, `packages/shared`, `packages/rules` (pure, no 
 7. **No guessing owner decisions:** see PRD section 9; ask.
 
 ## Working method
+
 - Follow `docs/TASKS.md` in order; finish a milestone's exit check before the next.
 - Write the test first for rules-engine logic and for every authorisation path.
 - Keep `api/openapi.yaml` and code in sync; contract tests must pass.
@@ -34,4 +38,5 @@ Monorepo: `apps/web`, `apps/api`, `packages/shared`, `packages/rules` (pure, no 
 - Before declaring a task done, run the Definition of done list at the end of `docs/TASKS.md`.
 
 ## Commands (create these scripts in M0)
+
 `pnpm dev`, `pnpm test`, `pnpm test:e2e`, `pnpm lint`, `pnpm typecheck`, `pnpm db:migrate`, `pnpm db:seed`, `pnpm eval:safety`, `pnpm contract`, `pnpm security:scan`.

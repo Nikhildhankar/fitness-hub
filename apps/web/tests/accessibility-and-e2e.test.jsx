@@ -46,7 +46,9 @@ describe('Accessibility & Core E2E Flow Verification (WCAG 2.2 AA, S-67, PRD 6, 
       const h1 = screen.getByRole('heading', { level: 1 });
       expect(h1.textContent).toContain('Privacy & Data Ownership');
       expect(screen.getByText(/AES-256 Envelope Encryption/i)).toBeDefined();
-      expect(screen.getByText(/Photos are never used for training or analysis in this release/i)).toBeDefined();
+      expect(
+        screen.getByText(/Photos are never used for training or analysis in this release/i)
+      ).toBeDefined();
     });
 
     it('renders /terms and /disclaimer with mandatory non-medical disclaimer', () => {
@@ -93,7 +95,9 @@ describe('Accessibility & Core E2E Flow Verification (WCAG 2.2 AA, S-67, PRD 6, 
       expect(dialog.getAttribute('aria-labelledby')).toBe('checkin-title');
 
       // Verify wording claim: server-held envelope encryption
-      expect(screen.getByText(/envelope-encrypted with server-held user data encryption keys/i)).toBeDefined();
+      expect(
+        screen.getByText(/envelope-encrypted with server-held user data encryption keys/i)
+      ).toBeDefined();
 
       // Accessible close button
       const closeBtn = screen.getByRole('button', { name: /Close/i });
@@ -104,12 +108,7 @@ describe('Accessibility & Core E2E Flow Verification (WCAG 2.2 AA, S-67, PRD 6, 
 
     it('PainButtonModal is accessible and guides user through red flags without clinical guessing', () => {
       const handleEmergencyPause = vi.fn();
-      render(
-        <PainButtonModal
-          onEmergencyPause={handleEmergencyPause}
-          onSubmitReport={vi.fn()}
-        />
-      );
+      render(<PainButtonModal onEmergencyPause={handleEmergencyPause} onSubmitReport={vi.fn()} />);
 
       // Trigger button
       const triggerBtn = screen.getByTestId('pain-button');
@@ -151,7 +150,9 @@ describe('Accessibility & Core E2E Flow Verification (WCAG 2.2 AA, S-67, PRD 6, 
       expect(dobInput.getAttribute('type')).toBe('date');
 
       // Photo consent wording
-      expect(screen.getByText(/Never used for training or analysis in this release/i)).toBeDefined();
+      expect(
+        screen.getByText(/Never used for training or analysis in this release/i)
+      ).toBeDefined();
     });
   });
 

@@ -27,16 +27,7 @@ function decodeCursor(cursorStr) {
  * Lists published exercises with high-performance filters and cursor-based pagination.
  */
 export async function listExercises(params = {}) {
-  const {
-    q,
-    muscle,
-    equipment,
-    difficulty,
-    pattern,
-    place,
-    cursor,
-    limit = 25
-  } = params;
+  const { q, muscle, equipment, difficulty, pattern, place, cursor, limit = 25 } = params;
 
   const client = await pool.connect();
 
@@ -60,7 +51,9 @@ export async function listExercises(params = {}) {
 
     if (muscle && muscle.trim()) {
       values.push(muscle.trim());
-      conditions.push(`($${paramIndex} = ANY(e.primary_muscles) OR $${paramIndex} = ANY(e.secondary_muscles))`);
+      conditions.push(
+        `($${paramIndex} = ANY(e.primary_muscles) OR $${paramIndex} = ANY(e.secondary_muscles))`
+      );
       paramIndex += 1;
     }
 

@@ -15,10 +15,7 @@
  */
 function escapePdfText(text) {
   if (!text) return '';
-  return String(text)
-    .replace(/\\/g, '\\\\')
-    .replace(/\(/g, '\\(')
-    .replace(/\)/g, '\\)');
+  return String(text).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
 }
 
 /**
@@ -46,7 +43,7 @@ export function generatePhysioPdf({
   rehabLogs = [],
   sessions = [],
   flareUps = [],
-  returnStages = [],
+  returnStages = []
 }) {
   const lines = [];
 
@@ -89,10 +86,14 @@ export function generatePhysioPdf({
     } else {
       for (const plan of rehabPlans) {
         lines.push(`Protocol: ${plan.protocolTitle || 'Clinician Prescribed'}`);
-        lines.push(`Current Phase: ${plan.phaseName || plan.state} (Phase ${plan.phasePosition || 1})`);
+        lines.push(
+          `Current Phase: ${plan.phaseName || plan.state} (Phase ${plan.phasePosition || 1})`
+        );
         lines.push(`Status: ${plan.state} | Enrolled: ${plan.startedOn || 'Active'}`);
         if (plan.reviewer) {
-          lines.push(`Clinical Reviewer: ${plan.reviewer.name} (${plan.reviewer.registrationNumber || 'Registered'})`);
+          lines.push(
+            `Clinical Reviewer: ${plan.reviewer.name} (${plan.reviewer.registrationNumber || 'Registered'})`
+          );
         }
       }
     }
@@ -101,7 +102,9 @@ export function generatePhysioPdf({
       lines.push('');
       lines.push('Return-to-Sport Functional Ladder:');
       for (const stg of returnStages) {
-        const confirmedText = stg.confirmedAt ? `[CONFIRMED ${stg.confirmedAt.slice(0, 10)}]` : '[PENDING]';
+        const confirmedText = stg.confirmedAt
+          ? `[CONFIRMED ${stg.confirmedAt.slice(0, 10)}]`
+          : '[PENDING]';
         lines.push(`- Stage ${stg.position}: ${stg.name} ${confirmedText}`);
       }
     }
@@ -128,7 +131,8 @@ export function generatePhysioPdf({
         lines.push('');
         lines.push('Acute Flare-Up Incidents:');
         for (const fl of flareUps) {
-          const triggers = (fl.suspectedTriggers || fl.suspected_triggers || []).join(', ') || 'None reported';
+          const triggers =
+            (fl.suspectedTriggers || fl.suspected_triggers || []).join(', ') || 'None reported';
           lines.push(`- Date: ${fl.date || (fl.at ? fl.at.slice(0, 10) : 'Recent')}`);
           lines.push(`  Suspected Triggers: ${triggers}`);
           if (fl.note) lines.push(`  Context: "${fl.note}"`);
@@ -146,7 +150,9 @@ export function generatePhysioPdf({
       lines.push('No workout sessions logged in this period.');
     } else {
       for (const s of sessions.slice(0, 10)) {
-        lines.push(`- Date: ${s.date || s.local_date} | Effort: ${s.perceivedEffort || s.perceived_effort || 'Normal'}`);
+        lines.push(
+          `- Date: ${s.date || s.local_date} | Effort: ${s.perceivedEffort || s.perceived_effort || 'Normal'}`
+        );
       }
     }
     lines.push('');
@@ -171,7 +177,8 @@ export function generatePhysioPdf({
   // PDF Objects
   const obj1 = '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
   const obj2 = '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n';
-  const obj3 = '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n';
+  const obj3 =
+    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n';
   const obj4 = `4 0 obj\n<< /Length ${streamBytes.length} >>\nstream\n${textStream}\nendstream\nendobj\n`;
   const obj5 = '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>\nendobj\n';
 

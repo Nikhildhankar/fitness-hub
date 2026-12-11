@@ -153,9 +153,7 @@ describe('Progress Photos Pipeline & Comparison API (PROG-02, PROG-03, SECURITY 
   });
 
   it('GET /api/v1/photos/:id/url returns signed download URL valid <= 600s with private Cache-Control', async () => {
-    const res = await request(app)
-      .get(`/api/v1/photos/${photoId}/url`)
-      .set('Cookie', cookie);
+    const res = await request(app).get(`/api/v1/photos/${photoId}/url`).set('Cookie', cookie);
 
     expect(res.status).toBe(200);
     expect(res.body.url).toBeDefined();
@@ -172,9 +170,7 @@ describe('Progress Photos Pipeline & Comparison API (PROG-02, PROG-03, SECURITY 
   });
 
   it('GET /api/v1/photos lists photo references for week', async () => {
-    const res = await request(app)
-      .get('/api/v1/photos?weekStart=2026-10-12')
-      .set('Cookie', cookie);
+    const res = await request(app).get('/api/v1/photos?weekStart=2026-10-12').set('Cookie', cookie);
 
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
@@ -207,7 +203,9 @@ describe('Progress Photos Pipeline & Comparison API (PROG-02, PROG-03, SECURITY 
         channels: 3,
         background: { r: 100, g: 200, b: 100 }
       }
-    }).png().toBuffer();
+    })
+      .png()
+      .toBuffer();
 
     await putObjectBuffer({
       objectKey: `photos/${user.id}/${mediaIdB}.png`,
@@ -242,10 +240,7 @@ describe('Progress Photos Pipeline & Comparison API (PROG-02, PROG-03, SECURITY 
     expect(delRes.status).toBe(204);
 
     // Verify row removed from progress_photos
-    const checkDb = await client.query(
-      `SELECT id FROM progress_photos WHERE id = $1`,
-      [photoId]
-    );
+    const checkDb = await client.query(`SELECT id FROM progress_photos WHERE id = $1`, [photoId]);
     expect(checkDb.rows.length).toBe(0);
   });
 
@@ -257,10 +252,9 @@ describe('Progress Photos Pipeline & Comparison API (PROG-02, PROG-03, SECURITY 
 
     expect(delAllRes.status).toBe(204);
 
-    const checkDb = await client.query(
-      `SELECT id FROM progress_photos WHERE user_id = $1`,
-      [user.id]
-    );
+    const checkDb = await client.query(`SELECT id FROM progress_photos WHERE user_id = $1`, [
+      user.id
+    ]);
     expect(checkDb.rows.length).toBe(0);
   });
 });

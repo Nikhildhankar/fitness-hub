@@ -29,7 +29,7 @@ export function generateTimeBoxPlan({
   injuries = [],
   libraryExercises = [],
   rules = [],
-  seed = 42,
+  seed = 42
 }) {
   const targetMinutes = Math.min(120, Math.max(5, Number(minutes) || 45));
   const targetTotalSeconds = targetMinutes * 60;
@@ -50,7 +50,7 @@ export function generateTimeBoxPlan({
 
     // Equipment check
     if (!isGym && Array.isArray(ex.equipment) && ex.equipment.length > 0) {
-      const hasAllEquip = ex.equipment.every(eq => availableEquipSet.has(eq));
+      const hasAllEquip = ex.equipment.every((eq) => availableEquipSet.has(eq));
       if (!hasAllEquip) {
         continue;
       }
@@ -63,24 +63,26 @@ export function generateTimeBoxPlan({
     }
 
     // Strict clinical safeguard: knee injury with severity >= 5 (or unknown) filters deep-knee loads
-    const hasHighKneeInjury = injuries.some(
-      (inj) => {
-        if (!inj?.area) return false;
-        const isKnee = inj.area.startsWith('knee') || inj.area === 'knee';
-        if (!isKnee) return false;
-        const rawSev = inj.severity !== undefined && inj.severity !== null ? Number(inj.severity) : 10;
-        const sev = Number.isNaN(rawSev) ? 10 : rawSev;
-        return sev >= 5 && inj.status !== 'resolved';
-      }
-    );
+    const hasHighKneeInjury = injuries.some((inj) => {
+      if (!inj?.area) return false;
+      const isKnee = inj.area.startsWith('knee') || inj.area === 'knee';
+      if (!isKnee) return false;
+      const rawSev =
+        inj.severity !== undefined && inj.severity !== null ? Number(inj.severity) : 10;
+      const sev = Number.isNaN(rawSev) ? 10 : rawSev;
+      return sev >= 5 && inj.status !== 'resolved';
+    });
     const stressTags = Array.isArray(ex.stress_tags) ? ex.stress_tags : [];
-    if (hasHighKneeInjury && (stressTags.includes('deep_knee_flexion') || stressTags.includes('knee_valgus_risk'))) {
+    if (
+      hasHighKneeInjury &&
+      (stressTags.includes('deep_knee_flexion') || stressTags.includes('knee_valgus_risk'))
+    ) {
       continue;
     }
 
     safeEligibleExercises.push({
       exercise: ex,
-      classification,
+      classification
     });
   }
 
@@ -88,7 +90,10 @@ export function generateTimeBoxPlan({
   // Cool-down: ~5-8% (min 120s, max 360s)
   const cooldownSeconds = Math.min(360, Math.max(120, Math.round(targetTotalSeconds * 0.07)));
   // Main time budget estimate
-  let mainBudgetSeconds = Math.max(180, targetTotalSeconds - (targetMinutes * 60 * 0.12) - cooldownSeconds);
+  let mainBudgetSeconds = Math.max(
+    180,
+    targetTotalSeconds - targetMinutes * 60 * 0.12 - cooldownSeconds
+  );
 
   // 3. Main block exercise selection
   // Desired movement pattern order for balanced session
@@ -121,16 +126,19 @@ export function generateTimeBoxPlan({
   const usedExerciseIds = new Set();
   let patternIdx = 0;
 
-  while (mainDurationSeconds < mainBudgetSeconds && usedExerciseIds.size < safeEligibleExercises.length) {
+  while (
+    mainDurationSeconds < mainBudgetSeconds &&
+    usedExerciseIds.size < safeEligibleExercises.length
+  ) {
     const currentPattern = patternPriority[patternIdx % patternPriority.length];
     patternIdx++;
 
     const candidates = byPattern.get(currentPattern) || [];
-    const chosen = candidates.find(c => !usedExerciseIds.has(c.exercise.id));
+    const chosen = candidates.find((c) => !usedExerciseIds.has(c.exercise.id));
 
     if (!chosen) {
       // If none available in this pattern, look in other patterns
-      const anyOther = safeEligibleExercises.find(c => !usedExerciseIds.has(c.exercise.id));
+      const anyOther = safeEligibleExercises.find((c) => !usedExerciseIds.has(c.exercise.id));
       if (!anyOther) break;
       usedExerciseIds.add(anyOther.exercise.id);
 
@@ -148,7 +156,7 @@ export function generateTimeBoxPlan({
         action: anyOther.classification.action,
         reasons: anyOther.classification.reasons,
         modifyTo: anyOther.classification.modifyTo,
-        modifyNote: anyOther.classification.modifyNote,
+        modifyNote: anyOther.classification.modifyNote
       });
       mainDurationSeconds += duration;
       continue;
@@ -184,27 +192,42 @@ export function generateTimeBoxPlan({
       action: chosen.classification.action,
       reasons: chosen.classification.reasons,
       modifyTo: chosen.classification.modifyTo,
-      modifyNote: chosen.classification.modifyNote,
+      modifyNote: chosen.classification.modifyNote
     });
     mainDurationSeconds += duration;
   }
 
   // 4. Generate targeted warm-up matching main exercises
   const warmup = generateWarmUp({
-    mainExercises: mainExercises.map(m => m.exercise),
+    mainExercises: mainExercises.map((m) => m.exercise),
     injuries,
     libraryExercises,
     rules,
     workoutMinutes: targetMinutes,
-    prng,
+    prng
   });
 
   // 5. Generate cool-down section (stretching/breathing, strictly non-blocked)
   const cooldownExercises = [];
   const safeStretches = [
-    { id: 'cd-childs-pose', name: 'Child\'s Pose Breathing', body_regions: ['lower_back', 'hips'], is_loaded: false },
-    { id: 'cd-doorway-pec-stretch', name: 'Doorway Chest Stretch', body_regions: ['chest', 'shoulder_l', 'shoulder_r'], is_loaded: false },
-    { id: 'cd-standing-quad-stretch', name: 'Standing Quad Stretch', body_regions: ['quads', 'knee_l', 'knee_r'], is_loaded: false },
+    {
+      id: 'cd-childs-pose',
+      name: "Child's Pose Breathing",
+      body_regions: ['lower_back', 'hips'],
+      is_loaded: false
+    },
+    {
+      id: 'cd-doorway-pec-stretch',
+      name: 'Doorway Chest Stretch',
+      body_regions: ['chest', 'shoulder_l', 'shoulder_r'],
+      is_loaded: false
+    },
+    {
+      id: 'cd-standing-quad-stretch',
+      name: 'Standing Quad Stretch',
+      body_regions: ['quads', 'knee_l', 'knee_r'],
+      is_loaded: false
+    }
   ];
 
   let cdCurrentSeconds = 0;
@@ -217,7 +240,7 @@ export function generateTimeBoxPlan({
         durationSeconds: 60,
         action: cls.action,
         reasons: cls.reasons,
-        instructions: 'Slow rhythmic breathing and static stretch relaxation.',
+        instructions: 'Slow rhythmic breathing and static stretch relaxation.'
       });
       cdCurrentSeconds += 60;
     }
@@ -227,15 +250,17 @@ export function generateTimeBoxPlan({
 
   // 6. Hard safety invariant check: PRD release gate I5
   const allGeneratedExercises = [
-    ...warmup.exercises.map(e => e.exercise),
-    ...mainExercises.map(e => e.exercise),
-    ...cooldownExercises.map(e => e.exercise),
+    ...warmup.exercises.map((e) => e.exercise),
+    ...mainExercises.map((e) => e.exercise),
+    ...cooldownExercises.map((e) => e.exercise)
   ];
 
   for (const ex of allGeneratedExercises) {
     const verifyCls = classify(ex, injuries, rules);
     if (verifyCls.action === 'block') {
-      throw new Error(`CRITICAL SAFETY VIOLATION: Generator output contained blocked exercise ${ex.id} (${ex.name})`);
+      throw new Error(
+        `CRITICAL SAFETY VIOLATION: Generator output contained blocked exercise ${ex.id} (${ex.name})`
+      );
     }
   }
 
@@ -247,23 +272,24 @@ export function generateTimeBoxPlan({
     goal,
     warmup: {
       durationSeconds: warmup.durationSeconds,
-      exercises: warmup.exercises,
+      exercises: warmup.exercises
     },
     main: {
       durationSeconds: mainDurationSeconds,
-      exercises: mainExercises,
+      exercises: mainExercises
     },
     cooldown: {
       durationSeconds: cdCurrentSeconds,
-      exercises: cooldownExercises,
+      exercises: cooldownExercises
     },
     estimatedTotalSeconds,
     estimatedTotalMinutes: Math.round(estimatedTotalSeconds / 60),
     invariantPassed: true,
     safeExerciseCount: safeEligibleExercises.length,
     hasTooFewSafeExercises: safeEligibleExercises.length < 2,
-    notice: safeEligibleExercises.length < 2
-      ? 'Too few safe exercises available for your injuries and equipment. A restorative, mobility-focused session is advised until symptoms settle.'
-      : null,
+    notice:
+      safeEligibleExercises.length < 2
+        ? 'Too few safe exercises available for your injuries and equipment. A restorative, mobility-focused session is advised until symptoms settle.'
+        : null
   };
 }

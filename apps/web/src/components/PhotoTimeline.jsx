@@ -33,7 +33,7 @@ export function PhotoTimeline({
 
   const toggleWeekSelection = (week) => {
     if (selectedWeeks.includes(week)) {
-      setSelectedWeeks(selectedWeeks.filter(w => w !== week));
+      setSelectedWeeks(selectedWeeks.filter((w) => w !== week));
     } else {
       if (selectedWeeks.length >= 2) {
         setSelectedWeeks([selectedWeeks[1], week]);
@@ -59,7 +59,9 @@ export function PhotoTimeline({
           <span className="text-[10px] font-mono font-bold text-[#D95338] uppercase tracking-widest">
             Private Gallery
           </span>
-          <h2 className="text-xl font-extrabold text-stone-900 tracking-tight">Progress Photo Timeline</h2>
+          <h2 className="text-xl font-extrabold text-stone-900 tracking-tight">
+            Progress Photo Timeline
+          </h2>
           <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
             Encrypted private storage. Select any 2 weeks to compare alignment and posture.
           </p>
@@ -92,11 +94,13 @@ export function PhotoTimeline({
       {sortedWeeks.length === 0 ? (
         <div className="text-center py-12 border-2 border-dashed border-stone-200 rounded-2xl bg-[#FAF8F5]">
           <p className="text-sm text-stone-700 font-bold">No progress photos recorded yet.</p>
-          <p className="text-xs text-stone-500 mt-1">Take front, side, and back photos to track your journey privately.</p>
+          <p className="text-xs text-stone-500 mt-1">
+            Take front, side, and back photos to track your journey privately.
+          </p>
         </div>
       ) : (
         <div className="space-y-6">
-          {sortedWeeks.map(week => {
+          {sortedWeeks.map((week) => {
             const weekPhotos = weeksMap.get(week) || [];
             const isSelected = selectedWeeks.includes(week);
 
@@ -140,8 +144,8 @@ export function PhotoTimeline({
 
                 {/* Photo Angles Grid */}
                 <div className="grid grid-cols-3 gap-3">
-                  {['front', 'side', 'back'].map(angle => {
-                    const photo = weekPhotos.find(p => p.angle === angle);
+                  {['front', 'side', 'back'].map((angle) => {
+                    const photo = weekPhotos.find((p) => p.angle === angle);
 
                     return (
                       <div

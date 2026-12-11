@@ -22,10 +22,8 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
     await ingestRehabProtocols(client);
 
     // Retrieve published seed protocols
-    const protos = await client.query(
-      `SELECT * FROM rehab_protocols WHERE status = 'published'`
-    );
-    lowerBackProtocol = protos.rows.find(p => p.area === 'lower_back') || protos.rows[0];
+    const protos = await client.query(`SELECT * FROM rehab_protocols WHERE status = 'published'`);
+    lowerBackProtocol = protos.rows.find((p) => p.area === 'lower_back') || protos.rows[0];
 
     const pwdHash = await hashPassword('RehabEnginePass123!');
     const runId = Date.now();
@@ -96,9 +94,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
 
   describe('Published Catalog (REHAB-01)', () => {
     it('lists published rehab protocols', async () => {
-      const res = await request(app)
-        .get('/api/v1/rehab/programs')
-        .set('Cookie', cookieA);
+      const res = await request(app).get('/api/v1/rehab/programs').set('Cookie', cookieA);
 
       expect(res.status).toBe(200);
       expect(Array.isArray(res.body)).toBe(true);
@@ -114,7 +110,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
         .set('Cookie', cookieA);
 
       expect(res.status).toBe(200);
-      expect(res.body.every(p => p.area === 'lower_back')).toBe(true);
+      expect(res.body.every((p) => p.area === 'lower_back')).toBe(true);
     });
 
     it('retrieves detailed protocol with phases, exercises, cues, and graduation criteria', async () => {
@@ -145,7 +141,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
         .set('x-csrf-token', csrfA)
         .send({
           injuryId: injuryB.id, // User B's injury
-          protocolId: lowerBackProtocol.id,
+          protocolId: lowerBackProtocol.id
         });
 
       expect(res.status).toBe(404);
@@ -158,7 +154,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
         .set('x-csrf-token', csrfA)
         .send({
           injuryId: injuryA.id,
-          protocolId: lowerBackProtocol.id,
+          protocolId: lowerBackProtocol.id
         });
 
       expect(res.status).toBe(201);
@@ -179,8 +175,8 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
           clinicianProtocol: {
             clinicianName: 'Dr. Jane Smith, PT',
             protocolText: 'Phase 1: Isometric wall sits 3x30s. Avoid deep knee flexion > 90 deg.',
-            currentStage: 'Stage 1 - Isometric loading',
-          },
+            currentStage: 'Stage 1 - Isometric loading'
+          }
         });
 
       expect(res.status).toBe(201);
@@ -195,9 +191,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
     let sampleExerciseId;
 
     beforeAll(async () => {
-      const listRes = await request(app)
-        .get('/api/v1/rehab/plans')
-        .set('Cookie', cookieA);
+      const listRes = await request(app).get('/api/v1/rehab/plans').set('Cookie', cookieA);
       planId = listRes.body[0].id;
     });
 
@@ -227,7 +221,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
           onDate: '2026-09-01',
           completedItems: [{ exerciseId: sampleExerciseId, done: true }],
           painBefore: 2,
-          painAfter: 1,
+          painAfter: 1
         });
 
       expect(res.status).toBe(400);
@@ -242,7 +236,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
         completedItems: [{ exerciseId: sampleExerciseId, done: true, note: 'Felt good' }],
         painBefore: 2,
         painAfter: 1,
-        note: 'Completed all prescribed sets with smooth breathing.',
+        note: 'Completed all prescribed sets with smooth breathing.'
       };
 
       const res = await request(app)
@@ -273,9 +267,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
     let planId;
 
     beforeAll(async () => {
-      const listRes = await request(app)
-        .get('/api/v1/rehab/plans')
-        .set('Cookie', cookieA);
+      const listRes = await request(app).get('/api/v1/rehab/plans').set('Cookie', cookieA);
       planId = listRes.body[0].id;
     });
 
@@ -296,7 +288,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
         .set('x-csrf-token', csrfA)
         .send({
           userConfirms: true,
-          rom_self_report: false,
+          rom_self_report: false
         });
 
       expect(res.status).toBe(400);
@@ -310,10 +302,10 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
       const pastDate = new Date(today.getTime() - 15 * 24 * 60 * 60 * 1000);
       const dateStr = `${pastDate.getFullYear()}-${String(pastDate.getMonth() + 1).padStart(2, '0')}-${String(pastDate.getDate()).padStart(2, '0')}`;
 
-      await client.query(
-        `UPDATE user_rehab_plans SET phase_started_on = $1 WHERE id = $2`,
-        [dateStr, planId]
-      );
+      await client.query(`UPDATE user_rehab_plans SET phase_started_on = $1 WHERE id = $2`, [
+        dateStr,
+        planId
+      ]);
 
       // Seed enough sessions in current phase
       const exRes = await client.query(`SELECT id FROM exercises LIMIT 1`);
@@ -335,7 +327,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
         .send({
           userConfirms: true,
           rom_self_report: true,
-          strength_test_self_report: true,
+          strength_test_self_report: true
         });
 
       expect(res.status).toBe(200);
@@ -348,9 +340,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
     let planId;
 
     beforeAll(async () => {
-      const listRes = await request(app)
-        .get('/api/v1/rehab/plans')
-        .set('Cookie', cookieA);
+      const listRes = await request(app).get('/api/v1/rehab/plans').set('Cookie', cookieA);
       planId = listRes.body[0].id;
     });
 
@@ -369,7 +359,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
           onDate: '2026-11-01',
           completedItems: [{ exerciseId: exId, done: true }],
           painBefore: 4,
-          painAfter: 6,
+          painAfter: 6
         });
 
       expect(res1.status).toBe(200);
@@ -386,7 +376,7 @@ describe('Rehab State Machine, Graduation & Logging Engine (REHAB-01, REHAB-02, 
           onDate: '2026-11-02',
           completedItems: [{ exerciseId: exId, done: true }],
           painBefore: 5,
-          painAfter: 7,
+          painAfter: 7
         });
 
       expect(res2.status).toBe(200);

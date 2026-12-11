@@ -9,10 +9,7 @@ import { ProgressSummaryCard } from '../components/ProgressSummaryCard.jsx';
 import { ReadinessWidget } from '../components/ReadinessWidget.jsx';
 import { WeeklyCheckInModal } from '../components/WeeklyCheckInModal.jsx';
 
-export default function ProgressPage({
-  initialTab = 'checkins',
-  onOpenWeeklyCheckIn,
-}) {
+export default function ProgressPage({ initialTab = 'checkins', onOpenWeeklyCheckIn }) {
   const { navigate } = useRouter();
   const { user, toggleMindsetMode } = useAuth();
   const { showToast } = useToast();
@@ -70,7 +67,7 @@ export default function ProgressPage({
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify(checkInData),
+        body: JSON.stringify(checkInData)
       });
       if (res.ok) {
         const saved = await res.json();
@@ -99,7 +96,7 @@ export default function ProgressPage({
       try {
         const [photosRes, recordsRes] = await Promise.all([
           fetch('/api/v1/photos', { credentials: 'include' }),
-          fetch('/api/v1/records', { credentials: 'include' }),
+          fetch('/api/v1/records', { credentials: 'include' })
         ]);
         if (photosRes.ok) {
           const pData = await photosRes.json();
@@ -127,7 +124,7 @@ export default function ProgressPage({
     setCompareData({
       a: { weekStart: weekA, photos: photosA },
       b: { weekStart: weekB, photos: photosB },
-      notes: { a: `Week of ${weekA}`, b: `Week of ${weekB}` },
+      notes: { a: `Week of ${weekA}`, b: `Week of ${weekB}` }
     });
     setIsCompareModalOpen(true);
   };
@@ -142,7 +139,7 @@ export default function ProgressPage({
       id: `ph-${Date.now()}-${angle}`,
       weekStart,
       angle,
-      createdAt: new Date().toISOString(),
+      createdAt: new Date().toISOString()
     };
 
     setPhotos((prev) => [newPhoto, ...prev]);
@@ -202,7 +199,8 @@ export default function ProgressPage({
             Progress & Check-Ins
           </h2>
           <p className="text-sm text-stone-600 mt-1 max-w-2xl leading-relaxed">
-            Record weekly reflections, joint comfort ratings, and private pose photos. Encrypted at rest.
+            Record weekly reflections, joint comfort ratings, and private pose photos. Encrypted at
+            rest.
           </p>
         </div>
 
@@ -275,7 +273,11 @@ export default function ProgressPage({
           <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
               <div className="flex items-center gap-2.5">
-                <span className={checkIns.length > 0 ? 'badge-allow text-[10px]' : 'badge-modify text-[10px]'}>
+                <span
+                  className={
+                    checkIns.length > 0 ? 'badge-allow text-[10px]' : 'badge-modify text-[10px]'
+                  }
+                >
                   {checkIns.length > 0 ? 'Latest Check-In Logged' : 'Initial Check-In Pending'}
                 </span>
                 <span className="text-xs font-mono text-stone-500">Weekly Cadence</span>
@@ -308,9 +310,13 @@ export default function ProgressPage({
             <div className="bg-emerald-50 border-2 border-emerald-200 rounded-[24px] p-5 flex items-start gap-3.5 text-xs text-emerald-950">
               <span className="text-xl shrink-0">🌱</span>
               <div className="space-y-1">
-                <h4 className="font-bold text-emerald-900 text-sm">Mindset Mode Active (Body Neutrality)</h4>
+                <h4 className="font-bold text-emerald-900 text-sm">
+                  Mindset Mode Active (Body Neutrality)
+                </h4>
                 <p className="text-stone-700 leading-relaxed">
-                  Scale weight numbers and circumference measurements are hidden across check-in logs and summaries. Your focus is kept on habit consistency, joint stability, and progressive healing.
+                  Scale weight numbers and circumference measurements are hidden across check-in
+                  logs and summaries. Your focus is kept on habit consistency, joint stability, and
+                  progressive healing.
                 </p>
               </div>
             </div>
@@ -322,7 +328,10 @@ export default function ProgressPage({
               <ReadinessWidget
                 onSave={async () => {
                   showToast('Daily readiness log saved.');
-                  return { recommendation: 'train_as_planned', reason: 'High energy and low soreness reported' };
+                  return {
+                    recommendation: 'train_as_planned',
+                    reason: 'High energy and low soreness reported'
+                  };
                 }}
               />
             </div>
@@ -335,14 +344,16 @@ export default function ProgressPage({
                   checkIns.length > 0
                     ? {
                         dataSufficient: true,
-                        weightAvg7d: checkIns.map((c) => c.weightKg || c.scaleWeightKg).filter(Boolean),
+                        weightAvg7d: checkIns
+                          .map((c) => c.weightKg || c.scaleWeightKg)
+                          .filter(Boolean),
                         measurements: checkIns[0]?.measurements || {},
                         consistency: { consistencyScore: 100, sessionsCompleted: checkIns.length },
                         painTrend: checkIns.map((c) => c.painScore ?? c.pain ?? 0),
                         statements: [
                           `${checkIns.length} weekly check-in${checkIns.length > 1 ? 's' : ''} recorded in your private ledger.`,
-                          `${primaryInjuryName} monitoring active.`,
-                        ],
+                          `${primaryInjuryName} monitoring active.`
+                        ]
                       }
                     : {
                         dataSufficient: false,
@@ -352,8 +363,8 @@ export default function ProgressPage({
                         painTrend: [],
                         statements: [
                           'Complete your first weekly check-in to start calculating trend analytics.',
-                          'Your health data is sealed with row-level security and envelope encryption.',
-                        ],
+                          'Your health data is sealed with row-level security and envelope encryption.'
+                        ]
                       }
                 }
               />
@@ -371,7 +382,8 @@ export default function ProgressPage({
                 <span className="text-3xl">📝</span>
                 <h4 className="font-bold text-stone-900 text-sm">No Check-Ins Logged Yet</h4>
                 <p className="text-xs text-stone-500 max-w-sm mx-auto">
-                  Take 90 seconds on your designated check-in day to reflect on your joint health and training energy.
+                  Take 90 seconds on your designated check-in day to reflect on your joint health
+                  and training energy.
                 </p>
                 <div className="pt-2">
                   <button
@@ -395,12 +407,16 @@ export default function ProgressPage({
                     </span>
                     <div className="flex items-center gap-2">
                       {item.energy != null && (
-                        <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border ${getEnergyBadge(item.energy)}`}>
+                        <span
+                          className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border ${getEnergyBadge(item.energy)}`}
+                        >
                           Energy: {item.energy}/5
                         </span>
                       )}
                       {item.pain != null && (
-                        <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border ${getPainBadge(item.pain)}`}>
+                        <span
+                          className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border ${getPainBadge(item.pain)}`}
+                        >
                           Pain: {item.pain}/10
                         </span>
                       )}
@@ -413,9 +429,7 @@ export default function ProgressPage({
                     </div>
                   )}
 
-                  {item.note && (
-                    <p className="text-xs text-stone-600 italic">"{item.note}"</p>
-                  )}
+                  {item.note && <p className="text-xs text-stone-600 italic">"{item.note}"</p>}
                 </div>
               ))
             )}

@@ -122,9 +122,12 @@ describe('Account, Reminders & CSV Import UI Components (PROG-05, PLAT-04, PLAT-
       fireEvent.click(saveBtn);
 
       await waitFor(() => {
-        expect(global.fetch).toHaveBeenCalledWith('/api/v1/reminders', expect.objectContaining({
-          method: 'PUT'
-        }));
+        expect(global.fetch).toHaveBeenCalledWith(
+          '/api/v1/reminders',
+          expect.objectContaining({
+            method: 'PUT'
+          })
+        );
         expect(screen.getByText(/Reminder settings saved successfully/i)).toBeDefined();
         expect(onSaved).toHaveBeenCalledWith(initialSettings);
       });
@@ -147,19 +150,19 @@ describe('Account, Reminders & CSV Import UI Components (PROG-05, PLAT-04, PLAT-
 
       const onImportCommitted = vi.fn();
       render(
-        <CsvImportModal
-          isOpen={true}
-          onClose={vi.fn()}
-          onImportCommitted={onImportCommitted}
-        />
+        <CsvImportModal isOpen={true} onClose={vi.fn()} onImportCommitted={onImportCommitted} />
       );
 
       expect(screen.getByText(/Import Workouts from CSV/i)).toBeDefined();
 
       const fileInput = document.querySelector('input[type="file"]');
-      const fakeFile = new File(['date,exercise_name,set_number,weight_kg,reps\n2026-10-15,Bench,1,80,8'], 'workouts.csv', {
-        type: 'text/csv'
-      });
+      const fakeFile = new File(
+        ['date,exercise_name,set_number,weight_kg,reps\n2026-10-15,Bench,1,80,8'],
+        'workouts.csv',
+        {
+          type: 'text/csv'
+        }
+      );
 
       fireEvent.change(fileInput, { target: { files: [fakeFile] } });
 
@@ -181,7 +184,10 @@ describe('Account, Reminders & CSV Import UI Components (PROG-05, PLAT-04, PLAT-
       fireEvent.click(commitBtn);
 
       await waitFor(() => {
-        expect(global.fetch).toHaveBeenCalledWith('/api/v1/imports/workouts/preview-456/commit', expect.anything());
+        expect(global.fetch).toHaveBeenCalledWith(
+          '/api/v1/imports/workouts/preview-456/commit',
+          expect.anything()
+        );
         expect(screen.getByText(/Import Completed!/i)).toBeDefined();
         expect(onImportCommitted).toHaveBeenCalledWith(mockPreview);
       });

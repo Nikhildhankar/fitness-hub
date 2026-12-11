@@ -4,15 +4,8 @@ import { z } from 'zod';
 import { db, sql } from '../db/db.js';
 import { config } from '../config/env.js';
 import { verifyPassword, dummyHash } from '../auth/password.js';
-import {
-  createSession,
-  revokeSession
-} from '../auth/sessions.js';
-import {
-  requireAuth,
-  setSessionCookie,
-  clearSessionCookie
-} from '../middleware/auth.js';
+import { createSession, revokeSession } from '../auth/sessions.js';
+import { requireAuth, setSessionCookie, clearSessionCookie } from '../middleware/auth.js';
 import { loginLimiter } from '../middleware/rate-limit.js';
 
 export const sessionRouter = Router();
@@ -239,4 +232,3 @@ sessionRouter.delete('/sessions/:id', requireAuth, async (req, res, next) => {
     next(err);
   }
 });
-

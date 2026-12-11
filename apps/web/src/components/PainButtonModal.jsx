@@ -9,28 +9,16 @@ const COMMON_REGIONS = [
   { id: 'knee_r', label: 'Right Knee' },
   { id: 'elbow_l', label: 'Left Elbow' },
   { id: 'elbow_r', label: 'Right Elbow' },
-  { id: 'neck', label: 'Neck' },
+  { id: 'neck', label: 'Neck' }
 ];
 
-const SENSATIONS = [
-  'sharp',
-  'dull',
-  'aching',
-  'tingling',
-  'numbness',
-  'burning',
-  'stiffness',
-];
+const SENSATIONS = ['sharp', 'dull', 'aching', 'tingling', 'numbness', 'burning', 'stiffness'];
 
 /**
  * One-Tap Pain Button and Triage modal.
  * Immediately pauses workout timer upon opening.
  */
-export function PainButtonModal({
-  onEmergencyPause,
-  onSubmitReport,
-  activeExerciseId = null,
-}) {
+export function PainButtonModal({ onEmergencyPause, onSubmitReport, activeExerciseId = null }) {
   const [isOpen, setIsOpen] = useState(false);
   const [painLevel, setPainLevel] = useState(5);
   const [region, setRegion] = useState('lower_back');
@@ -61,11 +49,12 @@ export function PainButtonModal({
       const emergencyGuidance = {
         guidance: 'see_clinician',
         action: 'emergency_stop',
-        summary: 'Emergency red-flag symptom reported. Cease all physical activity immediately and seek emergency medical evaluation (emergency room or immediate physician assessment).',
+        summary:
+          'Emergency red-flag symptom reported. Cease all physical activity immediately and seek emergency medical evaluation (emergency room or immediate physician assessment).',
         pain: painLevel,
         region,
         sensation: selectedSensations,
-        isEmergency: true,
+        isEmergency: true
       };
       setTriageResult(emergencyGuidance);
       if (onSubmitReport) {
@@ -76,7 +65,7 @@ export function PainButtonModal({
           note,
           guidance: 'see_clinician',
           exerciseId: activeExerciseId,
-          redFlag: true,
+          redFlag: true
         });
       }
       return;
@@ -85,7 +74,7 @@ export function PainButtonModal({
     const guidance = evaluatePainGuidance({
       pain: painLevel,
       region,
-      sensation: selectedSensations,
+      sensation: selectedSensations
     });
     setTriageResult(guidance);
 
@@ -96,7 +85,7 @@ export function PainButtonModal({
         sensation: selectedSensations,
         note,
         guidance: guidance.guidance,
-        exerciseId: activeExerciseId,
+        exerciseId: activeExerciseId
       });
     }
   };
@@ -141,8 +130,8 @@ export function PainButtonModal({
                     triageResult.guidance === 'see_clinician'
                       ? 'bg-rose-50 border-rose-300 text-rose-950'
                       : triageResult.guidance === 'modify'
-                      ? 'bg-amber-50 border-amber-300 text-amber-950'
-                      : 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                        ? 'bg-amber-50 border-amber-300 text-amber-950'
+                        : 'bg-emerald-50 border-emerald-300 text-emerald-950'
                   }`}
                 >
                   <div className="text-[10px] font-mono uppercase font-extrabold tracking-wider mb-1">
@@ -168,7 +157,9 @@ export function PainButtonModal({
                     <label className="text-[10px] font-mono font-bold text-stone-500 uppercase tracking-wider">
                       Pain Intensity (0 - 10)
                     </label>
-                    <span className="text-base font-mono font-extrabold text-[#D95338]">{painLevel} / 10</span>
+                    <span className="text-base font-mono font-extrabold text-[#D95338]">
+                      {painLevel} / 10
+                    </span>
                   </div>
                   <input
                     type="range"
@@ -257,12 +248,17 @@ export function PainButtonModal({
                       className="mt-0.5 rounded text-rose-600 focus:ring-rose-500"
                     />
                     <div className="text-[11px] text-rose-950 leading-snug">
-                      Severe sudden trauma, radiating numbness, electric shooting pain, loss of feeling, or acute weakness.
+                      Severe sudden trauma, radiating numbness, electric shooting pain, loss of
+                      feeling, or acute weakness.
                     </div>
                   </label>
                   {hasRedFlagSymptoms && (
                     <div className="fh-still p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-950 text-[11px] leading-relaxed">
-                      <strong>Immediate Emergency Notice:</strong> Stop all exercise immediately. Do not attempt to stretch or push through. If accompanied by loss of bowel/bladder control, severe chest pain, or sudden severe weakness, seek immediate emergency medical attention (call emergency services or proceed to the nearest emergency department).
+                      <strong>Immediate Emergency Notice:</strong> Stop all exercise immediately. Do
+                      not attempt to stretch or push through. If accompanied by loss of
+                      bowel/bladder control, severe chest pain, or sudden severe weakness, seek
+                      immediate emergency medical attention (call emergency services or proceed to
+                      the nearest emergency department).
                     </div>
                   )}
                 </div>

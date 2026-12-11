@@ -118,11 +118,21 @@ function AppContent() {
           />
 
           <MarqueeStrip />
-          <Reveal><HowItWorks /></Reveal>
-          <Reveal><SkipEngineInteractive /></Reveal>
-          <Reveal><PhysioRehabSection onOpenRehabModal={() => navigate('/signup')} /></Reveal>
-          <Reveal><WeeklyCheckinSection onOpenCheckInModal={() => navigate('/signup')} /></Reveal>
-          <Reveal><SafetyPrivacySection onStartApp={() => navigate('/signup')} /></Reveal>
+          <Reveal>
+            <HowItWorks />
+          </Reveal>
+          <Reveal>
+            <SkipEngineInteractive />
+          </Reveal>
+          <Reveal>
+            <PhysioRehabSection onOpenRehabModal={() => navigate('/signup')} />
+          </Reveal>
+          <Reveal>
+            <WeeklyCheckinSection onOpenCheckInModal={() => navigate('/signup')} />
+          </Reveal>
+          <Reveal>
+            <SafetyPrivacySection onStartApp={() => navigate('/signup')} />
+          </Reveal>
           <Footer onOpenAccountDelete={() => navigate('/login')} />
         </main>
       </div>
@@ -141,18 +151,18 @@ function AppContent() {
         currentPath === '/workouts' || currentPath === '/plan'
           ? 'Workout Plan & Builder'
           : currentPath === '/programs'
-          ? 'Workout Plan & Builder'
-          : currentPath === '/history'
-          ? 'Activity & Workout History'
-          : currentPath === '/exercises'
-          ? 'Exercise Library'
-          : currentPath === '/injuries' || currentPath === '/rehab'
-          ? 'Injuries & Physio Rehab'
-          : currentPath === '/progress' || currentPath === '/check-ins'
-          ? 'Progress & Check-Ins'
-          : currentPath === '/settings'
-          ? 'Settings & Data Ownership'
-          : 'Today Dashboard'
+            ? 'Workout Plan & Builder'
+            : currentPath === '/history'
+              ? 'Activity & Workout History'
+              : currentPath === '/exercises'
+                ? 'Exercise Library'
+                : currentPath === '/injuries' || currentPath === '/rehab'
+                  ? 'Injuries & Physio Rehab'
+                  : currentPath === '/progress' || currentPath === '/check-ins'
+                    ? 'Progress & Check-Ins'
+                    : currentPath === '/settings'
+                      ? 'Settings & Data Ownership'
+                      : 'Today Dashboard'
       }
     >
       {/* Route matching */}
@@ -211,8 +221,6 @@ function AppContent() {
         />
       )}
 
-
-
       <FlareUpModal
         isOpen={isFlareUpOpen}
         onClose={() => setIsFlareUpOpen(false)}
@@ -223,7 +231,7 @@ function AppContent() {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               credentials: 'include',
-              body: JSON.stringify(data),
+              body: JSON.stringify(data)
             });
             showToast('⚡ Flare-up recorded. Workouts adjusted to protective stage.');
           } catch {
@@ -258,27 +266,30 @@ function AppContent() {
           items: [
             {
               exercise: { id: 'rehab-item-1', name: 'Scapular Wall Slides / Gentle ROM' },
-              prescription: { sets: 2, reps: '10 controlled' },
+              prescription: { sets: 2, reps: '10 controlled' }
             },
             {
               exercise: { id: 'rehab-item-2', name: 'Isometric Joint Activation Hold' },
-              prescription: { sets: 3, duration: '30s hold' },
+              prescription: { sets: 3, duration: '30s hold' }
             },
             {
               exercise: { id: 'rehab-item-3', name: 'Light Banded Control Drill' },
-              prescription: { sets: 2, reps: '12 slow' },
-            },
-          ],
+              prescription: { sets: 2, reps: '12 slow' }
+            }
+          ]
         }}
         onSubmitLog={async (l) => {
           try {
             const planId = user?.activeInjuries?.[0]?.id || 'proto-knee-1';
-            const clientId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+            const clientId =
+              typeof crypto !== 'undefined' && crypto.randomUUID
+                ? crypto.randomUUID()
+                : String(Date.now());
             await fetch(`/api/v1/rehab/plans/${planId}/log`, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
-                'Idempotency-Key': `rehab-log-${clientId}`,
+                'Idempotency-Key': `rehab-log-${clientId}`
               },
               credentials: 'include',
               body: JSON.stringify({
@@ -287,8 +298,8 @@ function AppContent() {
                 completedItems: l.completedItems || [],
                 painBefore: l.painBefore,
                 painAfter: l.painAfter,
-                note: l.notes || '',
-              }),
+                note: l.notes || ''
+              })
             });
             showToast('✓ Daily physio rehab session logged.');
           } catch {
@@ -311,7 +322,7 @@ function AppContent() {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               credentials: 'include',
-              body: JSON.stringify(payload),
+              body: JSON.stringify(payload)
             });
             showToast('✓ Weekly check-in encrypted and saved!');
           } catch {
@@ -326,10 +337,7 @@ function AppContent() {
         onClose={() => setIsAccountDeleteOpen(false)}
       />
 
-      <CsvImportModal
-        isOpen={isCsvImportOpen}
-        onClose={() => setIsCsvImportOpen(false)}
-      />
+      <CsvImportModal isOpen={isCsvImportOpen} onClose={() => setIsCsvImportOpen(false)} />
     </AppShell>
   );
 }
