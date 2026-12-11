@@ -133,20 +133,6 @@ jobs:
       - name: Apply DB schema & migrations
         run: node apps/api/src/db/migrate.js
 
-      - name: Start MinIO & create bucket
-        run: |
-          docker run -d --name minio -p 9000:9000 \
-            -e MINIO_ROOT_USER=minioadmin \
-            -e MINIO_ROOT_PASSWORD=minioadmin \
-            minio/minio:latest server /data
-          sleep 3
-          pip install awscli --quiet
-          aws --endpoint-url http://localhost:9000 s3 mb s3://fitness-hub-test \
-            --region us-east-1 || true
-        env:
-          AWS_ACCESS_KEY_ID: minioadmin
-          AWS_SECRET_ACCESS_KEY: minioadmin
-
       - name: Run test suite
         run: pnpm test
 
