@@ -144,7 +144,7 @@ describe('Database Backup & Restore Drill (SECURITY S-56, Phase F Gate)', () => 
       client.release();
       await drillPool.end();
       // Drop drill database
-      await execFileAsync('dropdb', [drillDbName]);
+      await execFileAsync('dropdb', [drillDbName], { env: pgCliEnv });
     }
   });
 });
