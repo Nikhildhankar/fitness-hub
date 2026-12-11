@@ -104,13 +104,13 @@ function AppContent() {
       <div className="min-h-screen bg-[#FBF9F5] text-stone-900 flex flex-col font-sans selection:bg-[#D95338] selection:text-white">
         <Navbar
           isAppView={false}
-          onToggleView={() => navigate('/today')}
-          onOpenApp={() => navigate('/login')}
+          onToggleView={() => navigate('/login')}
+          onOpenApp={() => navigate('/signup')}
         />
 
         <main className="flex-1">
           <HeroSection
-            onStartInjury={() => navigate('/login')}
+            onStartInjury={() => navigate('/signup')}
             onSeeSkipping={() => {
               const el = document.getElementById('skip-engine');
               if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -120,8 +120,8 @@ function AppContent() {
           <MarqueeStrip />
           <Reveal><HowItWorks /></Reveal>
           <Reveal><SkipEngineInteractive /></Reveal>
-          <Reveal><PhysioRehabSection onOpenRehabModal={() => setIsRehabLoggerOpen(true)} /></Reveal>
-          <Reveal><WeeklyCheckinSection onOpenCheckInModal={() => setIsWeeklyCheckInOpen(true)} /></Reveal>
+          <Reveal><PhysioRehabSection onOpenRehabModal={() => navigate('/signup')} /></Reveal>
+          <Reveal><WeeklyCheckinSection onOpenCheckInModal={() => navigate('/signup')} /></Reveal>
           <Reveal><SafetyPrivacySection onStartApp={() => navigate('/signup')} /></Reveal>
           <Footer onOpenAccountDelete={() => navigate('/login')} />
         </main>
@@ -216,7 +216,7 @@ function AppContent() {
       <FlareUpModal
         isOpen={isFlareUpOpen}
         onClose={() => setIsFlareUpOpen(false)}
-        onConfirmFlareUp={async (data) => {
+        onSubmitFlareUp={async (data) => {
           try {
             const planId = user?.activeInjuries?.[0]?.id || 'proto-knee-1';
             await fetch(`/api/v1/rehab/plans/${planId}/flare-up`, {
@@ -252,13 +252,25 @@ function AppContent() {
       <RehabLoggerModal
         isOpen={isRehabLoggerOpen}
         onClose={() => setIsRehabLoggerOpen(false)}
-        phase={{
-          name: 'Mobilise & Motor Control',
-          goals: ['Wake the muscles up', 'Light, slow, controlled loading'],
-          frequency: 'Daily (10-15 min)',
-          stopThreshold: { maxPain: 3 },
+        todayData={{
+          phase: 'Mobilise & Motor Control',
+          stopThreshold: { pain_max: 3 },
+          items: [
+            {
+              exercise: { id: 'rehab-item-1', name: 'Scapular Wall Slides / Gentle ROM' },
+              prescription: { sets: 2, reps: '10 controlled' },
+            },
+            {
+              exercise: { id: 'rehab-item-2', name: 'Isometric Joint Activation Hold' },
+              prescription: { sets: 3, duration: '30s hold' },
+            },
+            {
+              exercise: { id: 'rehab-item-3', name: 'Light Banded Control Drill' },
+              prescription: { sets: 2, reps: '12 slow' },
+            },
+          ],
         }}
-        onSaveLog={async (l) => {
+        onSubmitLog={async (l) => {
           try {
             const planId = user?.activeInjuries?.[0]?.id || 'proto-knee-1';
             const clientId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now());

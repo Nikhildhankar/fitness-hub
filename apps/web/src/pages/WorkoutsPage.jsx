@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import WorkoutBuilderModal from '../components/workout/WorkoutBuilderModal.jsx';
 import { COMPREHENSIVE_EXERCISES, evaluateExerciseSafety } from '../data/exerciseLibraryData.js';
+import { createPrng } from '@fitness-hub/rules';
 import { PERIODIZED_PROGRAMS } from './ProgramsPage.jsx';
 
 export const STARTER_ROUTINES = [
@@ -141,6 +142,7 @@ export default function WorkoutsPage({ initialTab = 'my_plans' }) {
   const [genEquipment, setGenEquipment] = useState('Full Gym');
   const [genFocus, setGenFocus] = useState('Full Body');
   const [genGoal, setGenGoal] = useState('General');
+  const [genSeedOffset, setGenSeedOffset] = useState(0);
   const [generatedSession, setGeneratedSession] = useState(null);
 
   useEffect(() => {
@@ -248,9 +250,16 @@ export default function WorkoutsPage({ initialTab = 'my_plans' }) {
     );
   }, [programLevelFilter]);
 
-  // Dynamic Multi-Variable Plan Generator
+  // Dynamic Multi-Variable Plan Generator (100% deterministic seeded selection)
   const handleGenerateTimebox = () => {
     const activeInjuries = user?.activeInjuries || [];
+    const seedStr = `${new Date().toISOString().slice(0, 10)}:${genDuration}:${genFocus}:${genEquipment}:${genSeedOffset}`;
+    let seed = 0;
+    for (let i = 0; i < seedStr.length; i += 1) {
+      seed = (seed * 31 + seedStr.charCodeAt(i)) >>> 0;
+    }
+    const rng = createPrng(seed || 1);
+    setGenSeedOffset((prev) => prev + 1);
 
     // Filter library by equipment
     const equipmentMatches = COMPREHENSIVE_EXERCISES.filter((ex) => {
@@ -275,8 +284,8 @@ export default function WorkoutsPage({ initialTab = 'my_plans' }) {
 
     const selectedList = [];
 
-    // 1. Warm-up
-    const warmupPick = warmups[Math.floor(Math.random() * (warmups.length || 1))] || {
+    // 1. Warm-up (seeded deterministic pick)
+    const warmupPick = warmups[Math.floor(rng.next() * (warmups.length || 1))] || {
       name: 'Cat-Cow Spinal Flow',
       equipment: 'Bodyweight',
       pattern: 'Warm-up',

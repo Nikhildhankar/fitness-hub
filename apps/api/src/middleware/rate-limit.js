@@ -136,3 +136,31 @@ export const resendVerificationLimiter = createRateLimiter({
   windowMs: 60 * 60 * 1000,
   keyGenerator: (req) => `${req.body?.email || 'anon'}:${req.ip || 'ip'}`,
 });
+
+export const loginIpLimiter = createRateLimiter({
+  name: 'login_ip',
+  max: 30, // Prevent password spraying across many emails from one IP
+  windowMs: 15 * 60 * 1000,
+  keyGenerator: (req) => req.ip || 'ip',
+});
+
+export const totpVerifyLimiter = createRateLimiter({
+  name: 'totp_verify',
+  max: 5, // 5 attempts per 15 min per userId:ip (S-15, S-40)
+  windowMs: 15 * 60 * 1000,
+  keyGenerator: (req) => `${req.body?.userId || 'anon'}:${req.ip || 'ip'}`,
+});
+
+export const sensitiveAuthLimiter = createRateLimiter({
+  name: 'sensitive_auth',
+  max: 10, // 10 attempts per 15 min per user/IP for password/token checks
+  windowMs: 15 * 60 * 1000,
+  keyGenerator: (req) => `${req.user?.id || req.ip || 'ip'}`,
+});
+
+export const photoUploadLimiter = createRateLimiter({
+  name: 'photo_upload',
+  max: 30, // 30/day/user (SECURITY S-40)
+  windowMs: 24 * 60 * 60 * 1000,
+  keyGenerator: (req) => req.user?.id || req.ip || 'ip',
+});

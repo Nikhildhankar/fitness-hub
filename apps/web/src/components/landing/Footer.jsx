@@ -11,8 +11,8 @@ export default function Footer({ onOpenAccountDelete }) {
         </p>
 
         <div className="flex items-center space-x-6 font-medium text-stone-700">
-          <a href="#safety" className="hover:text-stone-950 transition">Safety</a>
-          <a href="#safety" className="hover:text-stone-950 transition">Privacy</a>
+          <a href="/safety" className="hover:text-stone-950 transition">Safety</a>
+          <a href="/privacy" className="hover:text-stone-950 transition">Privacy</a>
           <button
             onClick={onOpenAccountDelete}
             className="hover:text-rose-600 transition"

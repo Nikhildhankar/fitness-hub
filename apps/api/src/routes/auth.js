@@ -14,8 +14,10 @@ import { handleLogin, handleLogout, handleCsrfToken } from './session.js';
 import {
   registerLimiter,
   loginLimiter,
+  loginIpLimiter,
   forgotPasswordLimiter,
-  resendVerificationLimiter
+  resendVerificationLimiter,
+  sensitiveAuthLimiter
 } from '../middleware/rate-limit.js';
 
 export const authRouter = Router();
@@ -24,13 +26,13 @@ export const authRouter = Router();
 authRouter.get('/csrf', handleCsrfToken);
 
 // POST /api/v1/auth/login — OpenAPI contract parity
-authRouter.post('/login', loginLimiter, handleLogin);
+authRouter.post('/login', loginIpLimiter, loginLimiter, handleLogin);
 
 // POST /api/v1/auth/logout — OpenAPI contract parity
 authRouter.post('/logout', handleLogout);
 
 // POST /api/v1/auth/reauth — SECURITY S-18: re-authenticate before sensitive actions
-authRouter.post('/reauth', requireAuth, handleReauth);
+authRouter.post('/reauth', requireAuth, sensitiveAuthLimiter, handleReauth);
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1).max(128),
@@ -38,7 +40,7 @@ const changePasswordSchema = z.object({
 });
 
 // POST /api/v1/auth/change-password — SECURITY S-18, S-13
-authRouter.post('/change-password', requireAuth, requireReauth(10), async (req, res, next) => {
+authRouter.post('/change-password', requireAuth, sensitiveAuthLimiter, requireReauth(10), async (req, res, next) => {
   try {
     const parsed = changePasswordSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -292,7 +294,7 @@ authRouter.post('/register', registerLimiter, async (req, res, next) => {
 });
 
 // POST /api/v1/auth/verify-email
-authRouter.post('/verify-email', async (req, res, next) => {
+authRouter.post('/verify-email', sensitiveAuthLimiter, async (req, res, next) => {
   try {
     const parsed = verifyEmailSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -399,7 +401,7 @@ authRouter.post('/forgot-password', forgotPasswordLimiter, async (req, res, next
 });
 
 // POST /api/v1/auth/reset-password
-authRouter.post('/reset-password', async (req, res, next) => {
+authRouter.post('/reset-password', sensitiveAuthLimiter, async (req, res, next) => {
   try {
     const parsed = resetPasswordSchema.safeParse(req.body);
     if (!parsed.success) {

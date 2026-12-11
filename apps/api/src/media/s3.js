@@ -47,6 +47,13 @@ export async function getPresignedUploadUrl({ objectKey, contentType, expiresIn 
 
     return await getSignedUrl(s3Client, command, { expiresIn });
   } catch (err) {
+    if (config.NODE_ENV === 'production') {
+      logger.error({ err }, 'S3 presigned upload URL generation failed in production');
+      const s3Err = new Error('Object storage service unavailable');
+      s3Err.status = 503;
+      s3Err.code = 'STORAGE_UNAVAILABLE';
+      throw s3Err;
+    }
     logger.warn({ err }, 'S3 presigned URL generation failed, falling back to memory storage mock');
     useMemoryFallback = true;
     return `http://localhost:3000/api/v1/mock-s3-upload/${objectKey}`;
@@ -73,6 +80,13 @@ export async function getPresignedDownloadUrl({ objectKey, expiresIn = 600 }) {
 
     return await getSignedUrl(s3Client, command, { expiresIn: cappedExpiresIn });
   } catch (err) {
+    if (config.NODE_ENV === 'production') {
+      logger.error({ err }, 'S3 presigned download URL generation failed in production');
+      const s3Err = new Error('Object storage service unavailable');
+      s3Err.status = 503;
+      s3Err.code = 'STORAGE_UNAVAILABLE';
+      throw s3Err;
+    }
     logger.warn({ err }, 'S3 presigned download URL generation failed, falling back to memory storage mock');
     useMemoryFallback = true;
     return `http://localhost:3000/api/v1/mock-s3-download/${objectKey}?expires=${cappedExpiresIn}`;
@@ -99,6 +113,13 @@ export async function getExportDownloadUrl({ objectKey, expiresIn = 86400 }) {
 
     return await getSignedUrl(s3Client, command, { expiresIn: cappedExpiresIn });
   } catch (err) {
+    if (config.NODE_ENV === 'production') {
+      logger.error({ err }, 'S3 presigned export download URL failed in production');
+      const s3Err = new Error('Object storage service unavailable');
+      s3Err.status = 503;
+      s3Err.code = 'STORAGE_UNAVAILABLE';
+      throw s3Err;
+    }
     logger.warn({ err }, 'S3 presigned export download URL failed, falling back to memory storage mock');
     useMemoryFallback = true;
     return `http://localhost:3000/api/v1/mock-s3-download/${objectKey}?expires=${cappedExpiresIn}`;

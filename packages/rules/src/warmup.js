@@ -53,9 +53,9 @@ export function generateWarmUp({
       continue;
     }
 
-    // Safety check: NEVER include blocked exercises in warm-up
+    // Safety check: NEVER include blocked or review_required exercises in warm-up
     const classification = classify(ex, injuries, rules);
-    if (classification.action === 'block') {
+    if (classification.action === 'block' || classification.action === 'review_required') {
       continue;
     }
 
@@ -110,7 +110,7 @@ export function generateWarmUp({
 
     for (const drill of fallbackDrills) {
       const cls = classify(drill, injuries, rules);
-      if (cls.action !== 'block') {
+      if (cls.action !== 'block' && cls.action !== 'review_required') {
         selected.push({
           exercise: drill,
           durationSeconds: 60,

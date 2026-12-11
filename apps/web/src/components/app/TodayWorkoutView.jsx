@@ -1,12 +1,47 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useRouter } from '../../router/Router.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { evaluateExerciseSafety } from '../../data/exerciseLibraryData.js';
+import { COMPREHENSIVE_EXERCISES, evaluateExerciseSafety } from '../../data/exerciseLibraryData.js';
+import { evaluateReadiness } from '@fitness-hub/rules';
+import { enqueueTask } from '../../db/indexeddb.js';
+import { checkupApi } from '../../api/checkupApi.js';
 import { FastSetLogger } from '../FastSetLogger.jsx';
 import { RestTimer } from '../RestTimer.jsx';
 import { PlateCalculator } from '../PlateCalculator.jsx';
+import { ReadinessWidget } from '../ReadinessWidget.jsx';
 import { Stagger } from '../../lib/animations.jsx';
+
+function getSafeAlternatives(exercise, activeInjuries) {
+  const libMatch = COMPREHENSIVE_EXERCISES.find(
+    (c) => c.name.toLowerCase() === (exercise?.name || '').toLowerCase()
+  );
+  const targetPattern = (exercise?.pattern || libMatch?.pattern || '').toLowerCase();
+  const regressionName = (libMatch?.regression || '').toLowerCase();
+
+  const safe = COMPREHENSIVE_EXERCISES.filter((candidate) => {
+    if (candidate.name.toLowerCase() === (exercise?.name || '').toLowerCase()) return false;
+    const safety = evaluateExerciseSafety(candidate, activeInjuries);
+    return safety.status === 'ALLOW' || safety.status === 'allow';
+  });
+
+  const prioritized = [
+    ...safe.filter((c) => regressionName && c.name.toLowerCase() === regressionName),
+    ...safe.filter(
+      (c) =>
+        (!regressionName || c.name.toLowerCase() !== regressionName) &&
+        targetPattern &&
+        (c.pattern || '').toLowerCase() === targetPattern
+    ),
+    ...safe.filter(
+      (c) =>
+        (!regressionName || c.name.toLowerCase() !== regressionName) &&
+        (!targetPattern || (c.pattern || '').toLowerCase() !== targetPattern)
+    ),
+  ];
+
+  return prioritized.slice(0, 4);
+}
 
 export default function TodayWorkoutView({
   onOpenFlareUpModal,
@@ -127,10 +162,72 @@ export default function TodayWorkoutView({
     return 'Barbell Flat Bench Press';
   });
 
-  const [loggedSets, setLoggedSets] = useState([
-    { id: '1', exerciseName: 'Barbell Flat Bench Press', setNumber: 1, weightKg: 60, reps: 10, rpe: 7, isWarmup: true },
-    { id: '2', exerciseName: 'Barbell Flat Bench Press', setNumber: 2, weightKg: 80, reps: 8, rpe: 8, isWarmup: false },
-  ]);
+  const todayDate = new Date().toISOString().slice(0, 10);
+  const draftSetsKey = user?.id ? `fh_${user.id}_today_draft_sets` : null;
+  const readinessKey = user?.id ? `fh_${user.id}_readiness_${todayDate}` : null;
+  const hydratedDraftKeyRef = useRef(draftSetsKey);
+
+  const [loggedSets, setLoggedSets] = useState(() => {
+    try {
+      if (user?.id) {
+        const stored = localStorage.getItem(`fh_${user.id}_today_draft_sets`);
+        if (stored) return JSON.parse(stored);
+      }
+      return [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    hydratedDraftKeyRef.current = draftSetsKey;
+    try {
+      if (draftSetsKey) {
+        const stored = localStorage.getItem(draftSetsKey);
+        setLoggedSets(stored ? JSON.parse(stored) : []);
+      } else {
+        setLoggedSets([]);
+      }
+    } catch {
+      setLoggedSets([]);
+    }
+  }, [draftSetsKey]);
+
+  useEffect(() => {
+    if (!draftSetsKey || hydratedDraftKeyRef.current !== draftSetsKey) return;
+    try {
+      localStorage.setItem(draftSetsKey, JSON.stringify(loggedSets));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [draftSetsKey, loggedSets]);
+
+  const [swappingIdx, setSwappingIdx] = useState(null);
+  const [isReadinessExpanded, setIsReadinessExpanded] = useState(false);
+  const [todayReadiness, setTodayReadiness] = useState(() => {
+    try {
+      if (user?.id) {
+        const stored = localStorage.getItem(`fh_${user.id}_readiness_${todayDate}`);
+        if (stored) return JSON.parse(stored);
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      if (readinessKey) {
+        const stored = localStorage.getItem(readinessKey);
+        setTodayReadiness(stored ? JSON.parse(stored) : null);
+      } else {
+        setTodayReadiness(null);
+      }
+    } catch {
+      setTodayReadiness(null);
+    }
+  }, [readinessKey]);
 
   // Finish session modal state
   const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
@@ -158,6 +255,14 @@ export default function TodayWorkoutView({
     ]);
   };
 
+  const handleDeleteSet = (setId) => {
+    setLoggedSets((prev) =>
+      prev
+        .filter((s) => s.id !== setId)
+        .map((s, idx) => ({ ...s, setNumber: idx + 1 }))
+    );
+  };
+
   const handleSwapExercise = (index, replacementName) => {
     const updated = [...baseExercises];
     updated[index] = { ...updated[index], name: replacementName };
@@ -167,8 +272,18 @@ export default function TodayWorkoutView({
       if (user?.id) {
         localStorage.setItem(`fh_${user.id}_active_workout`, JSON.stringify(newWorkout));
       }
+    } else if (user?.id) {
+      const customWorkout = {
+        name: 'Daily Injury-Aware Training',
+        durationMinutes: 40,
+        exercises: updated,
+      };
+      setActiveWorkout(customWorkout);
+      localStorage.setItem(`fh_${user.id}_active_workout`, JSON.stringify(customWorkout));
     }
     setSelectedExercise(replacementName);
+    setSwappingIdx(null);
+    showToast(`✓ Swapped to safe alternative: ${replacementName}`);
   };
 
   const handleCompleteWorkout = async () => {
@@ -214,21 +329,54 @@ export default function TodayWorkoutView({
       }
     }
 
-    // 2. Post to backend API if available
-    try {
-      await fetch('/api/v1/sessions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': `finish-${completedSession.id}` },
-        credentials: 'include',
-        body: JSON.stringify({
-          clientId: crypto.randomUUID(),
-          localDate: completedSession.localDate,
-          perceivedEffort: finishRpe,
-        }),
-      });
-    } catch {
-      // Saved in offline ledger
+    // 2. Post to backend API if online, or enqueue in IndexedDB for automatic replay
+    const sessionPayload = {
+      clientId: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `sess-${Date.now()}`,
+      localDate: completedSession.localDate,
+      perceivedEffort: finishRpe,
+    };
+
+    const queueSessionOffline = async () => {
+      if (typeof indexedDB === 'undefined') return;
+      try {
+        await enqueueTask({
+          url: '/api/v1/sessions',
+          method: 'POST',
+          idempotencyKey: `finish-${completedSession.id}`,
+          body: sessionPayload,
+        });
+        window.dispatchEvent(new CustomEvent('fh-sync-updated'));
+      } catch {
+        // Already persisted in localStorage history
+      }
+    };
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      await queueSessionOffline();
+    } else {
+      try {
+        const res = await fetch('/api/v1/sessions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': `finish-${completedSession.id}` },
+          credentials: 'include',
+          body: JSON.stringify(sessionPayload),
+        });
+        if (!res.ok && res.status >= 500) {
+          await queueSessionOffline();
+        }
+      } catch {
+        await queueSessionOffline();
+      }
     }
+
+    if (draftSetsKey) {
+      try {
+        localStorage.removeItem(draftSetsKey);
+      } catch {
+        // Ignore storage error
+      }
+    }
+    setLoggedSets([]);
 
     setIsSubmittingFinish(false);
     setIsFinishModalOpen(false);
@@ -250,6 +398,62 @@ export default function TodayWorkoutView({
         <p className="text-xs sm:text-sm text-stone-600">
           Your active sore spots dynamically steer this routine in real-time. Risky movements are modified or skipped automatically.
         </p>
+      </div>
+
+      {/* Collapsible Daily Readiness Bar */}
+      <div className="bg-white border border-stone-200 rounded-[22px] px-4 py-3 shadow-xs">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center space-x-2.5 min-w-0">
+            <span className="text-sm">⚡</span>
+            <div className="truncate">
+              <span className="text-xs font-extrabold text-stone-900">Daily Readiness</span>
+              <span className="text-xs text-stone-500 ml-2 font-mono">
+                {todayReadiness?.recommendation
+                  ? todayReadiness.recommendation.replace(/_/g, ' ').toUpperCase()
+                  : 'Quick 3-tap check'}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsReadinessExpanded((prev) => !prev)}
+            className="text-xs font-bold text-[#D95338] hover:text-[#C2432B] px-2.5 py-1 rounded-full bg-stone-50 border border-stone-200 shrink-0 transition"
+          >
+            {isReadinessExpanded ? 'Hide' : todayReadiness ? 'Adjust' : 'Check in'}
+          </button>
+        </div>
+
+        {isReadinessExpanded && (
+          <div className="mt-4 pt-3 border-t border-stone-100">
+            <ReadinessWidget
+              todayDate={todayDate}
+              existingReadiness={todayReadiness}
+              onSave={async (data) => {
+                const evaluated = evaluateReadiness({
+                  sleep: data.sleep,
+                  soreness: data.soreness,
+                  energy: data.energy,
+                });
+                const savedRecord = { ...data, ...evaluated };
+                setTodayReadiness(savedRecord);
+                if (readinessKey) {
+                  try {
+                    localStorage.setItem(readinessKey, JSON.stringify(savedRecord));
+                  } catch {
+                    // Ignore storage quota error
+                  }
+                }
+                try {
+                  await checkupApi.readiness.submit(data);
+                } catch {
+                  // Offline / local fallback already saved
+                }
+                showToast('✓ Daily readiness updated.');
+                return evaluated;
+              }}
+            />
+          </div>
+        )}
       </div>
 
       {/* Signature Workout Card Preview */}
@@ -316,26 +520,72 @@ export default function TodayWorkoutView({
 
         {/* Exercise list with skip tags (Staggered entrance) */}
         <Stagger className="divide-y divide-stone-100">
-          {exercises.map((ex, idx) => (
-            <div
-              key={idx}
-              onClick={() => setSelectedExercise(ex.name)}
-              className={`fh-press py-3.5 px-3 flex items-center justify-between rounded-xl cursor-pointer transition ${
-                selectedExercise === ex.name ? 'bg-stone-100/80 font-bold' : 'hover:bg-stone-50'
-              }`}
-            >
-              <div>
-                <div className="font-extrabold text-stone-900 text-sm sm:text-base flex items-center gap-2">
-                  <span>{ex.name}</span>
-                  {selectedExercise === ex.name && (
-                    <span className="text-[10px] font-mono text-[#D95338] uppercase">Selected</span>
-                  )}
+          {exercises.map((ex, idx) => {
+            const isFlagged = ex.status !== 'ALLOW' && ex.status !== 'allow';
+            const alternatives = isFlagged && swappingIdx === idx ? getSafeAlternatives(ex, activeInjuries) : [];
+            return (
+              <div key={idx} className="py-1">
+                <div
+                  onClick={() => setSelectedExercise(ex.name)}
+                  className={`fh-press py-3 px-3 flex items-center justify-between gap-2 rounded-xl cursor-pointer transition ${
+                    selectedExercise === ex.name ? 'bg-stone-100/80 font-bold' : 'hover:bg-stone-50'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="font-extrabold text-stone-900 text-sm sm:text-base flex items-center gap-2 flex-wrap">
+                      <span>{ex.name}</span>
+                      {selectedExercise === ex.name && (
+                        <span className="text-[10px] font-mono text-[#D95338] uppercase">Selected</span>
+                      )}
+                    </div>
+                    <div className="text-xs text-stone-500 mt-0.5">{ex.note}</div>
+                  </div>
+                  <div className="flex items-center space-x-2 shrink-0">
+                    {isFlagged && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSwappingIdx(swappingIdx === idx ? null : idx);
+                        }}
+                        data-testid={`swap-safe-${idx}`}
+                        className="px-2.5 py-1 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-[10px] font-mono font-bold transition"
+                      >
+                        {swappingIdx === idx ? 'Close' : 'Swap Safe'}
+                      </button>
+                    )}
+                    <span className={`fh-still ${ex.tagClass}`}>{ex.status}</span>
+                  </div>
                 </div>
-                <div className="text-xs text-stone-500 mt-0.5">{ex.note}</div>
+
+                {isFlagged && swappingIdx === idx && (
+                  <div className="mx-3 mb-2 p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
+                    <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500">
+                      Safe ALLOW Alternatives
+                    </div>
+                    {alternatives.length === 0 ? (
+                      <div className="text-xs text-stone-500">
+                        No automatic ALLOW alternative found for this pattern. Check Library for custom options.
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap gap-1.5">
+                        {alternatives.map((alt) => (
+                          <button
+                            key={alt.id || alt.name}
+                            type="button"
+                            onClick={() => handleSwapExercise(idx, alt.name)}
+                            className="px-3 py-1.5 rounded-full bg-white hover:bg-emerald-50 border border-stone-300 hover:border-emerald-400 text-xs font-bold text-stone-800 transition"
+                          >
+                            {alt.name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
-              <span className={`fh-still ${ex.tagClass}`}>{ex.status}</span>
-            </div>
-          ))}
+            );
+          })}
         </Stagger>
 
         {/* Dark Rehab Block Card */}
@@ -385,6 +635,7 @@ export default function TodayWorkoutView({
                   <th className="p-2">Weight</th>
                   <th className="p-2">Reps</th>
                   <th className="p-2">RPE</th>
+                  <th className="p-2 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
@@ -394,6 +645,16 @@ export default function TodayWorkoutView({
                     <td className="p-2 font-semibold text-[#D95338]">{s.weightKg} kg</td>
                     <td className="p-2">{s.reps}</td>
                     <td className="p-2 text-stone-500">{s.rpe ?? '-'}</td>
+                    <td className="p-2 text-right">
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSet(s.id)}
+                        aria-label={`Remove set ${s.setNumber}`}
+                        className="text-stone-400 hover:text-rose-600 font-bold px-1.5 py-0.5 rounded transition"
+                      >
+                        ✕
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

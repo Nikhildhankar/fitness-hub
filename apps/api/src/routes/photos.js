@@ -5,6 +5,7 @@ import { pool } from '../db/db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { requireReauth } from '../middleware/reauth.js';
 import { requireConsent } from '../middleware/consent.js';
+import { photoUploadLimiter } from '../middleware/rate-limit.js';
 import {
   getPresignedUploadUrl,
   getPresignedDownloadUrl,
@@ -62,7 +63,7 @@ function formatDateOnly(val) {
  * Returns short-lived presigned upload URL for a progress photo.
  * Rate limit: 30/day/user (SECURITY S-40).
  */
-router.post(['/upload-url', '/photos/upload-url'], requireAuth, requireConsent('photos'), async (req, res, next) => {
+router.post(['/upload-url', '/photos/upload-url'], requireAuth, photoUploadLimiter, requireConsent('photos'), async (req, res, next) => {
   try {
     const body = photoUploadRequestSchema.parse(req.body);
 

@@ -33,9 +33,9 @@ export default function Navbar({ onOpenApp, isAppView, onToggleView }) {
       <div className="flex items-center space-x-3">
         <button
           onClick={onToggleView}
-          className="text-xs font-semibold px-3 py-1.5 rounded-full border border-stone-300 hover:border-stone-400 text-stone-700 transition"
+          className="text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 hover:border-stone-400 text-stone-700 transition"
         >
-          {isAppView ? 'Show Landing' : 'Preview App'}
+          {isAppView ? 'Show Landing' : 'Sign in'}
         </button>
 
         <button

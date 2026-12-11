@@ -211,7 +211,7 @@ export function generateTimeBoxPlan({
   for (const stretch of safeStretches) {
     if (cdCurrentSeconds >= cooldownSeconds) break;
     const cls = classify(stretch, injuries, rules);
-    if (cls.action !== 'block') {
+    if (cls.action !== 'block' && cls.action !== 'review_required') {
       cooldownExercises.push({
         exercise: stretch,
         durationSeconds: 60,

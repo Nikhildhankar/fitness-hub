@@ -125,6 +125,14 @@ router.post('/complete', async (req, res, next) => {
       });
     }
 
+    // Require explicit health_data consent before storing injury records (SECURITY S-60)
+    if (body.injury?.area && body.consents?.health_data !== true) {
+      return res.status(403).json({
+        code: 'CONSENT_REQUIRED',
+        message: 'Health data consent is required before recording an injury.',
+      });
+    }
+
     await client.query('BEGIN');
 
     // 1. Record individual consents in append-only consent ledger

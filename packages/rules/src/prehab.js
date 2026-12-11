@@ -98,9 +98,9 @@ export function generatePrehabBlock({
     if (seenIds.has(item.id)) continue;
     seenIds.add(item.id);
 
-    // Strict safety check: Never include blocked movements
+    // Strict safety check: Never include blocked or review_required movements
     const classification = classify(item, normalizedInjuries, rules);
-    if (classification.action === 'block') {
+    if (classification.action === 'block' || classification.action === 'review_required') {
       continue;
     }
 

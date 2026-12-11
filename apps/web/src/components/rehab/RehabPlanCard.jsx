@@ -104,7 +104,7 @@ export default function RehabPlanCard({
       </div>
 
       {/* Stop Threshold Rule Warning */}
-      <div className="bg-orange-50 border border-orange-200/90 rounded-2xl p-4 mb-5 flex items-start gap-3">
+      <div className="fh-still bg-orange-50 border border-orange-200/90 rounded-2xl p-4 mb-5 flex items-start gap-3">
         <span className="w-5 h-5 rounded-full bg-[#D95338] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
           !
         </span>

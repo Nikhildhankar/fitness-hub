@@ -8,13 +8,13 @@ export default defineConfig({
     // SECURITY A6: PWA install + offline session logging
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
+      includeAssets: ['apple-touch-icon.png', 'mask-icon.svg'],
       manifest: {
         name: 'Fitness Hub',
         short_name: 'FitnessHub',
         description: 'Injury-aware training, reviewed physio rehab, and deterministic safety rules.',
-        theme_color: '#1a1a2e',
-        background_color: '#1a1a2e',
+        theme_color: '#FBF9F5',
+        background_color: '#FBF9F5',
         display: 'standalone',
         start_url: '/',
         icons: [

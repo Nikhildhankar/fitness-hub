@@ -500,7 +500,7 @@ export default function OnboardingWizard() {
                 </label>
 
                 {/* Red Flags Check (REHAB-07, SAFETY S-20) */}
-                <div className="p-3.5 rounded-2xl border border-stone-200 bg-white space-y-2">
+                <div className="fh-still p-3.5 rounded-2xl border border-stone-200 bg-white space-y-2">
                   <label className="flex items-start space-x-2.5 cursor-pointer">
                     <input
                       type="checkbox"
@@ -514,7 +514,7 @@ export default function OnboardingWizard() {
                   </label>
 
                   {hasRedFlags && (
-                    <div className="mt-3 p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-950 text-xs space-y-2">
+                    <div className="fh-still mt-3 p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-950 text-xs space-y-2">
                       <div className="font-bold flex items-center gap-1.5 text-rose-800">
                         <span>🚨</span>
                         <span>Clinical Safety Gate Active & Emergency Guidance</span>

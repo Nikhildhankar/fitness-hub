@@ -205,7 +205,7 @@ export default function ExerciseLibraryPage() {
                     {ex.category} • {ex.pattern}
                   </span>
                   <span
-                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
+                    className={`fh-still text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
                       (safety.status || '').toLowerCase() === 'block' ||
                       (safety.status || '').toLowerCase() === 'skip'
                         ? 'bg-rose-100 text-rose-800 border border-rose-200'

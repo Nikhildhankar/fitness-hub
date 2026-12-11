@@ -117,7 +117,7 @@ export function generateMobilityRoutine({
     seenIds.add(item.id);
 
     const classification = classify(item, normalizedInjuries, rules);
-    if (classification.action === 'block') {
+    if (classification.action === 'block' || classification.action === 'review_required') {
       continue;
     }
 

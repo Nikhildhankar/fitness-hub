@@ -36,7 +36,9 @@ const envSchema = z.object({
   // Mailer (Supports local Mailpit or production AWS SES / Postmark / Resend)
   SMTP_HOST: z.string().default('localhost'),
   SMTP_PORT: z.coerce.number().default(1025),
-  SMTP_SECURE: z.coerce.boolean().default(false),
+  SMTP_SECURE: z
+    .preprocess((v) => (typeof v === 'string' ? v.toLowerCase() === 'true' : Boolean(v)), z.boolean())
+    .default(false),
   SMTP_USER: z.string().default(''),
   SMTP_PASS: z.string().default(''),
   EMAIL_FROM: z.string().default('no-reply@fitnesshub.local'),
@@ -79,5 +81,14 @@ if (config.NODE_ENV === 'production') {
     throw new Error(
       'FATAL: Default or dev ENCRYPTION_MASTER_KEY detected in production environment.'
     );
+  }
+  if (config.DATABASE_URL.includes('postgres:postgres@localhost')) {
+    throw new Error('FATAL: Default localhost DATABASE_URL detected in production environment.');
+  }
+  if (config.WEB_ORIGIN.includes('localhost:5173')) {
+    throw new Error('FATAL: Default localhost WEB_ORIGIN detected in production environment.');
+  }
+  if (config.S3_ACCESS_KEY_ID === 'minioadmin' || config.S3_SECRET_ACCESS_KEY === 'minioadmin') {
+    throw new Error('FATAL: Default MinIO S3 credentials detected in production environment.');
   }
 }

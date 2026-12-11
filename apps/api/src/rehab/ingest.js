@@ -58,13 +58,7 @@ async function resolveExerciseId(client, exerciseSlugOrId) {
     `SELECT id FROM exercises WHERE slug = $1 OR name ILIKE $1 LIMIT 1`,
     [exerciseSlugOrId]
   );
-  if (res.rows.length > 0) {
-    return res.rows[0].id;
-  }
-
-  // Fallback to any published exercise if in test/mock environment
-  const fallback = await client.query(`SELECT id FROM exercises WHERE status = 'published' LIMIT 1`);
-  return fallback.rows[0]?.id || null;
+  return res.rows[0]?.id || null;
 }
 
 /**

@@ -35,7 +35,7 @@ export default function CustomExerciseModal({ isOpen, onClose, onExerciseCreated
     };
 
     try {
-      await fetch('/api/v1/exercises/custom', {
+      await fetch('/api/v1/custom-exercises', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

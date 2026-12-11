@@ -20,6 +20,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export const app = express();
 
+// Trust first reverse proxy (Render, Cloudflare, etc.) for accurate client IP & HTTPS detection
+app.set('trust proxy', 1);
+
 // Security headers (SECURITY S-33, S-50)
 app.use(
   helmet({
@@ -27,7 +30,7 @@ app.use(
       directives: {
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'"],
-        styleSrc: ["'self'"],
+        styleSrc: ["'self'", 'https://fonts.googleapis.com'],
         imgSrc: ["'self'", 'data:', config.S3_ENDPOINT],
         connectSrc: ["'self'", config.WEB_ORIGIN],
         fontSrc: ["'self'", 'https:', 'data:'],

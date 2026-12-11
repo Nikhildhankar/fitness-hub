@@ -137,7 +137,7 @@ export function PainButtonModal({
               /* Triage Guidance Card */
               <div className="space-y-4">
                 <div
-                  className={`p-4 rounded-2xl border-2 ${
+                  className={`fh-still p-4 rounded-2xl border-2 ${
                     triageResult.guidance === 'see_clinician'
                       ? 'bg-rose-50 border-rose-300 text-rose-950'
                       : triageResult.guidance === 'modify'

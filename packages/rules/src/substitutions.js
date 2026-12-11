@@ -41,9 +41,9 @@ export function rankSubstitutions({
       }
     }
 
-    // Classification check: STRICTLY OMIT ANY BLOCKED EXERCISE
+    // Classification check: STRICTLY OMIT ANY BLOCKED OR REVIEW_REQUIRED EXERCISE
     const classification = classify(candidate, injuries, rules);
-    if (classification.action === 'block') {
+    if (classification.action === 'block' || classification.action === 'review_required') {
       continue;
     }
 

@@ -14,6 +14,7 @@ import { encryptEnvelope, decryptEnvelope } from '../crypto/envelope.js';
 import { createSession } from '../auth/sessions.js';
 import { requireAuth, setSessionCookie } from '../middleware/auth.js';
 import { requireReauth } from '../middleware/reauth.js';
+import { totpVerifyLimiter, sensitiveAuthLimiter } from '../middleware/rate-limit.js';
 
 export const totpRouter = Router();
 
@@ -100,7 +101,7 @@ totpRouter.post('/enable', requireAuth, async (req, res, next) => {
 });
 
 // POST /api/v1/totp/verify (Used during 2FA login challenge)
-totpRouter.post('/verify', async (req, res, next) => {
+totpRouter.post('/verify', totpVerifyLimiter, async (req, res, next) => {
   try {
     const parsed = verifySchema.safeParse(req.body);
     if (!parsed.success) {
@@ -188,7 +189,7 @@ totpRouter.post('/verify', async (req, res, next) => {
 });
 
 // POST /api/v1/totp/disable — SECURITY S-18: requires recent re-auth
-totpRouter.post('/disable', requireAuth, requireReauth(10), async (req, res, next) => {
+totpRouter.post('/disable', requireAuth, sensitiveAuthLimiter, requireReauth(10), async (req, res, next) => {
   try {
     const parsed = disableSchema.safeParse(req.body);
     if (!parsed.success) {

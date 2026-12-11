@@ -1,12 +1,67 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from '../../router/Router.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { getPendingTasks } from '../../db/indexeddb.js';
+import { drainSyncQueue } from '../../sync/engine.js';
 
 export default function AppShell({ children, pageTitle, primaryAction }) {
   const { currentPath, navigate } = useRouter();
   const { user, logout } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [pendingCount, setPendingCount] = useState(0);
+  const [isSyncing, setIsSyncing] = useState(false);
+
+  const refreshPendingCount = useCallback(async () => {
+    if (typeof indexedDB === 'undefined') return;
+    try {
+      const tasks = await getPendingTasks();
+      setPendingCount(Array.isArray(tasks) ? tasks.length : 0);
+    } catch {
+      // IndexedDB unavailable in restricted/test contexts
+    }
+  }, []);
+
+  const handleSyncNow = useCallback(async () => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+    setIsSyncing(true);
+    try {
+      await drainSyncQueue(fetch);
+    } catch {
+      // Remain queued until connectivity stabilizes
+    } finally {
+      await refreshPendingCount();
+      setIsSyncing(false);
+    }
+  }, [refreshPendingCount]);
+
+  useEffect(() => {
+    refreshPendingCount();
+
+    const onOnline = () => {
+      setIsOnline(true);
+      handleSyncNow();
+    };
+    const onOffline = () => {
+      setIsOnline(false);
+      refreshPendingCount();
+    };
+    const onSyncUpdated = () => {
+      refreshPendingCount();
+    };
+
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('fh-sync-updated', onSyncUpdated);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('fh-sync-updated', onSyncUpdated);
+    };
+  }, [refreshPendingCount, handleSyncNow, user?.id]);
 
   // 7 Consolidated Navigation Items (Phase 6 Architecture)
   const navItems = [
@@ -148,6 +203,39 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
 
           {/* Header Actions */}
           <div className="flex items-center space-x-3">
+            {(!isOnline || pendingCount > 0) && (
+              <button
+                type="button"
+                onClick={isOnline ? handleSyncNow : undefined}
+                disabled={!isOnline || isSyncing}
+                data-testid="sync-status-pill"
+                aria-live="polite"
+                title={
+                  !isOnline
+                    ? 'Offline mode: workouts are saved locally and will sync when back online'
+                    : 'Click to sync pending offline items'
+                }
+                className={`px-3 py-1.5 rounded-full text-[11px] font-mono font-bold border flex items-center space-x-1.5 transition ${
+                  !isOnline
+                    ? 'bg-amber-50 border-amber-300 text-amber-900 cursor-default'
+                    : 'bg-stone-100 hover:bg-stone-200 border-stone-300 text-stone-800 cursor-pointer'
+                }`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    !isOnline ? 'bg-amber-500' : isSyncing ? 'bg-emerald-500' : 'bg-stone-600'
+                  }`}
+                />
+                <span>
+                  {!isOnline
+                    ? `Offline${pendingCount > 0 ? ` · ${pendingCount} pending` : ''}`
+                    : isSyncing
+                    ? 'Syncing…'
+                    : `Sync ${pendingCount} pending ↻`}
+                </span>
+              </button>
+            )}
+
             {primaryAction}
 
             {/* Profile Dropdown for mobile or quick actions */}

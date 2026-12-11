@@ -275,7 +275,7 @@ export default function InjuryIntakeModal({ isOpen, onClose, onInjurySaved }) {
           </div>
 
           {/* Red-Flag Safety Triage (PRD 5.1) */}
-          <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-2.5">
+          <div className="fh-still p-4 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-2.5">
             <div className="flex items-center space-x-2">
               <span className="text-base">🚨</span>
               <h4 className="text-xs font-extrabold text-rose-950 uppercase tracking-wider">

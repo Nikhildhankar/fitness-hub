@@ -5,6 +5,7 @@ import { ZipArchive } from 'archiver';
 import { pool } from '../db/db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { requireReauth } from '../middleware/reauth.js';
+import { sensitiveAuthLimiter } from '../middleware/rate-limit.js';
 import { verifyPassword } from '../auth/password.js';
 import { verifyTotpCode } from '../auth/totp.js';
 import { getUserKey } from '../crypto/user-keys.js';
@@ -450,7 +451,7 @@ router.get(['/jobs/:id', '/:id'], requireAuth, async (req, res, next) => {
  * DELETE /api/v1/me
  * Requests account deletion with 7-day grace window
  */
-router.delete(['/', '/me'], requireAuth, requireReauth(10), async (req, res, next) => {
+router.delete(['/', '/me'], requireAuth, sensitiveAuthLimiter, requireReauth(10), async (req, res, next) => {
   try {
     const parsed = deletionRequestSchema.safeParse(req.body);
     if (!parsed.success) {

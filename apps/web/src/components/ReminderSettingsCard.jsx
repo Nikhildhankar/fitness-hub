@@ -56,7 +56,26 @@ export default function ReminderSettingsCard({ initialSettings, onSaved }) {
   useEffect(() => {
     if (initialSettings && initialSettings.length > 0) {
       setSettings(initialSettings);
+      return;
     }
+    let cancelled = false;
+    setLoading(true);
+    fetch('/api/v1/reminders', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && Array.isArray(data?.reminders) && data.reminders.length > 0) {
+          setSettings(data.reminders);
+        }
+      })
+      .catch(() => {
+        // Keep DEFAULT_SETTINGS offline fallback
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [initialSettings]);
 
   const updateItem = (kind, field, value) => {

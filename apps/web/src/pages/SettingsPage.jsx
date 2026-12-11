@@ -124,7 +124,7 @@ export default function SettingsPage({
       {/* 4. Reminder Settings & Data Export Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <ReminderSettingsCard
-          onSave={async (s) => {
+          onSaved={async (s) => {
             showToast('Reminder schedule updated.');
             return s;
           }}
