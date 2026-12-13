@@ -5,24 +5,18 @@ import ProfileSettingsCard from '../components/profile/ProfileSettingsCard.jsx';
 import SecuritySettingsCard from '../components/profile/SecuritySettingsCard.jsx';
 import ReminderSettingsCard from '../components/ReminderSettingsCard.jsx';
 import DataExportCard from '../components/DataExportCard.jsx';
+import { applyTheme, getStoredTheme } from '../lib/theme.js';
 
 export default function SettingsPage({ onOpenCsvImport, onOpenAccountDelete }) {
   const { user, updateConsents } = useAuth();
   const { showToast } = useToast();
-  const [isDark, setIsDark] = useState(() =>
-    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
-  );
+  const [themeMode, setThemeMode] = useState(() => getStoredTheme());
 
-  const handleToggleTheme = () => {
-    const next = !isDark;
-    setIsDark(next);
-    if (typeof document !== 'undefined') {
-      document.documentElement.classList.toggle('dark', next);
-    }
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('fh_theme', next ? 'dark' : 'light');
-    }
-    showToast(next ? 'Dark mode enabled.' : 'Light mode enabled.');
+  const handleSelectTheme = (nextMode) => {
+    const applied = applyTheme(nextMode);
+    setThemeMode(applied);
+    const label = applied === 'system' ? 'System default' : applied === 'dark' ? 'Dark' : 'Light';
+    showToast(`Theme set to ${label}.`);
   };
 
   const [consents, setConsents] = useState(
@@ -76,31 +70,47 @@ export default function SettingsPage({ onOpenCsvImport, onOpenAccountDelete }) {
       <ProfileSettingsCard />
 
       {/* 1b. Appearance & Dark Mode (PRD Phase 2) */}
-      <div className="bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-700 rounded-3xl p-6 sm:p-8 shadow-sm flex items-center justify-between gap-4">
+      <div className="bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-700 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
             Appearance
           </span>
           <h3 className="font-extrabold text-stone-900 dark:text-stone-100 text-base">
-            Dark Mode Theme
+            Theme Preference
           </h3>
           <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-            Switch between warm paper light mode and charcoal dark mode. Saved on this device.
+            Choose Light, Dark, or follow your device System default.
           </p>
         </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={isDark}
-          onClick={handleToggleTheme}
-          className={`px-4 py-2 rounded-full text-xs font-bold transition shrink-0 ${
-            isDark
-              ? 'bg-[#D95338] text-white'
-              : 'bg-stone-100 text-stone-800 border border-stone-300 hover:bg-stone-200'
-          }`}
+        <div
+          role="radiogroup"
+          aria-label="Theme Preference"
+          className="inline-flex items-center rounded-full bg-stone-100 dark:bg-charcoal-800 p-1 border border-stone-200 dark:border-stone-700 shrink-0"
         >
-          {isDark ? 'Dark On' : 'Light On'}
-        </button>
+          {[
+            { id: 'system', label: 'System' },
+            { id: 'light', label: 'Light' },
+            { id: 'dark', label: 'Dark' }
+          ].map((opt) => {
+            const active = themeMode === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => handleSelectTheme(opt.id)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+                  active
+                    ? 'bg-[#D95338] text-white shadow-sm'
+                    : 'text-stone-700 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white'
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* 2. Password & 2FA Security */}

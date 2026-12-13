@@ -5,17 +5,13 @@ import App from './App.jsx';
 import './index.css';
 import './styles/animations.css';
 import { setupFetchCsrfInterceptor } from './api/csrf.js';
+import { initThemeListener } from './lib/theme.js';
 
 // Setup global fetch interceptor to attach X-CSRF-Token on state-changing requests
 setupFetchCsrfInterceptor();
 
-// Restore persisted dark/light theme preference (Tailwind class strategy)
-if (typeof document !== 'undefined' && typeof localStorage !== 'undefined') {
-  const savedTheme = localStorage.getItem('fh_theme');
-  if (savedTheme === 'dark') {
-    document.documentElement.classList.add('dark');
-  }
-}
+// Restore persisted theme preference (light | dark | system default)
+initThemeListener();
 
 const queryClient = new QueryClient({
   defaultOptions: {

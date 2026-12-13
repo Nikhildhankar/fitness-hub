@@ -10,6 +10,25 @@
   html.dark body {
     @apply bg-charcoal-950 text-stone-100;
   }
+  html.dark .bg-white {
+    background-color: #111827;
+  }
+  html.dark .bg-\[\#FBF9F5\],
+  html.dark .bg-\[\#FAF8F5\] {
+    background-color: #0b0f19;
+  }
+  html.dark .border-stone-200,
+  html.dark .border-stone-100 {
+    border-color: #1f2937;
+  }
+  html.dark .text-stone-900,
+  html.dark .text-stone-800 {
+    color: #f3f4f6;
+  }
+  html.dark .text-stone-600,
+  html.dark .text-stone-500 {
+    color: #9ca3af;
+  }
 }
 
 /* Custom subtle scrollbar */

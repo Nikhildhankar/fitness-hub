@@ -39,26 +39,46 @@ describe('Phase 2 Core Features', () => {
     expect(screen.getByRole('img', { name: /Pain score trend across 2 logs/i })).toBeTruthy();
   });
 
-  it('SettingsPage toggles dark mode class and persists preference', () => {
+  it('SettingsPage supports System default, Light, and Dark theme preferences', () => {
     document.documentElement.classList.remove('dark');
     localStorage.removeItem('fh_theme');
 
-    render(
-      <ToastProvider>
-        <SettingsPage onOpenCsvImport={vi.fn()} onOpenAccountDelete={vi.fn()} />
-      </ToastProvider>
-    );
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation(() => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn()
+    }));
 
-    const toggle = screen.getByRole('switch');
-    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    try {
+      render(
+        <ToastProvider>
+          <SettingsPage onOpenCsvImport={vi.fn()} onOpenAccountDelete={vi.fn()} />
+        </ToastProvider>
+      );
 
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-checked')).toBe('true');
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
-    expect(localStorage.getItem('fh_theme')).toBe('dark');
+      const systemRadio = screen.getByRole('radio', { name: 'System' });
+      const lightRadio = screen.getByRole('radio', { name: 'Light' });
+      const darkRadio = screen.getByRole('radio', { name: 'Dark' });
 
-    fireEvent.click(toggle);
-    expect(document.documentElement.classList.contains('dark')).toBe(false);
-    expect(localStorage.getItem('fh_theme')).toBe('light');
+      expect(systemRadio.getAttribute('aria-checked')).toBe('true');
+
+      fireEvent.click(darkRadio);
+      expect(darkRadio.getAttribute('aria-checked')).toBe('true');
+      expect(document.documentElement.classList.contains('dark')).toBe(true);
+      expect(localStorage.getItem('fh_theme')).toBe('dark');
+
+      fireEvent.click(lightRadio);
+      expect(lightRadio.getAttribute('aria-checked')).toBe('true');
+      expect(document.documentElement.classList.contains('dark')).toBe(false);
+      expect(localStorage.getItem('fh_theme')).toBe('light');
+
+      fireEvent.click(systemRadio);
+      expect(systemRadio.getAttribute('aria-checked')).toBe('true');
+      expect(document.documentElement.classList.contains('dark')).toBe(true);
+      expect(localStorage.getItem('fh_theme')).toBe('system');
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
   });
 });
