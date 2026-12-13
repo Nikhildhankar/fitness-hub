@@ -57,6 +57,12 @@ describe('Phase 2 Core Features', () => {
         </ToastProvider>
       );
 
+      // Expand Appearance & Theme section first
+      const appearanceBtn = screen.getByRole('button', { name: /Appearance & Theme/i });
+      expect(appearanceBtn.getAttribute('aria-expanded')).toBe('false');
+      fireEvent.click(appearanceBtn);
+      expect(appearanceBtn.getAttribute('aria-expanded')).toBe('true');
+
       const systemRadio = screen.getByRole('radio', { name: 'System' });
       const lightRadio = screen.getByRole('radio', { name: 'Light' });
       const darkRadio = screen.getByRole('radio', { name: 'Dark' });

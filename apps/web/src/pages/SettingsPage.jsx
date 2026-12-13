@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import ProfileSettingsCard from '../components/profile/ProfileSettingsCard.jsx';
@@ -7,10 +7,85 @@ import ReminderSettingsCard from '../components/ReminderSettingsCard.jsx';
 import DataExportCard from '../components/DataExportCard.jsx';
 import { applyTheme, getStoredTheme } from '../lib/theme.js';
 
+function SettingsSection({ id, icon, title, subtitle, badge, isOpen, onToggle, danger, children }) {
+  return (
+    <div
+      className={`rounded-2xl border transition overflow-hidden ${
+        danger
+          ? 'bg-red-50/60 border-red-200 dark:border-red-900/50'
+          : 'bg-white border-stone-200 dark:border-stone-700'
+      }`}
+    >
+      <button
+        type="button"
+        id={`settings-toggle-${id}`}
+        aria-expanded={isOpen}
+        aria-controls={`settings-panel-${id}`}
+        onClick={onToggle}
+        className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-stone-50/70 dark:hover:bg-slate-800/40 transition"
+      >
+        <div className="flex items-center gap-3.5 min-w-0">
+          <span className="w-9 h-9 rounded-xl bg-stone-100 border border-stone-200 flex items-center justify-center text-base shrink-0">
+            {icon}
+          </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span
+                className={`font-extrabold text-sm sm:text-base ${
+                  danger ? 'text-red-950' : 'text-stone-900'
+                }`}
+              >
+                {title}
+              </span>
+              {badge && (
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200">
+                  {badge}
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-stone-500 truncate mt-0.5">{subtitle}</p>
+          </div>
+        </div>
+
+        <span
+          aria-hidden="true"
+          className="text-xs font-mono font-bold text-stone-500 shrink-0 px-2"
+        >
+          {isOpen ? '▾' : '▸'}
+        </span>
+      </button>
+
+      {isOpen && (
+        <div
+          id={`settings-panel-${id}`}
+          role="region"
+          aria-labelledby={`settings-toggle-${id}`}
+          className="px-5 pb-5 pt-2 border-t border-stone-100"
+        >
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function SettingsPage({ onOpenCsvImport, onOpenAccountDelete }) {
   const { user, updateConsents } = useAuth();
   const { showToast } = useToast();
+  const [openSection, setOpenSection] = useState(null);
   const [themeMode, setThemeMode] = useState(() => getStoredTheme());
+
+  useEffect(() => {
+    const onThemeUpdated = (e) => {
+      setThemeMode(e?.detail || getStoredTheme());
+    };
+    window.addEventListener('fh-theme-updated', onThemeUpdated);
+    return () => window.removeEventListener('fh-theme-updated', onThemeUpdated);
+  }, []);
+
+  const toggleSection = (id) => {
+    setOpenSection((prev) => (prev === id ? null : id));
+  };
 
   const handleSelectTheme = (nextMode) => {
     const applied = applyTheme(nextMode);
@@ -51,185 +126,225 @@ export default function SettingsPage({ onOpenCsvImport, onOpenAccountDelete }) {
   };
 
   return (
-    <div className="space-y-8 max-w-4xl mx-auto pb-12">
+    <div className="space-y-6 max-w-3xl mx-auto pb-12">
       {/* Header */}
       <div>
         <div className="text-xs font-mono font-bold tracking-widest text-[#D95338] uppercase mb-1">
-          Account & Privacy
+          Account &amp; Privacy
         </div>
         <h2 className="text-3xl font-extrabold text-stone-900 tracking-tight">
-          Settings & Profile
+          Settings &amp; Profile
         </h2>
         <p className="text-sm text-stone-600 mt-1">
-          Customize your athlete profile, training equipment, security credentials, and data
-          privacy.
+          Select any category below to configure your profile, appearance, security, or data.
         </p>
       </div>
 
-      {/* 1. Athlete Profile & Training Setup */}
-      <ProfileSettingsCard />
-
-      {/* 1b. Appearance & Dark Mode (PRD Phase 2) */}
-      <div className="bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-700 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
-            Appearance
-          </span>
-          <h3 className="font-extrabold text-stone-900 dark:text-stone-100 text-base">
-            Theme Preference
-          </h3>
-          <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-            Choose Light, Dark, or follow your device System default.
-          </p>
-        </div>
-        <div
-          role="radiogroup"
-          aria-label="Theme Preference"
-          className="inline-flex items-center rounded-full bg-stone-100 dark:bg-charcoal-800 p-1 border border-stone-200 dark:border-stone-700 shrink-0"
+      {/* Systematic Expandable Settings List */}
+      <div className="space-y-3">
+        {/* 1. Athlete Profile & Equipment */}
+        <SettingsSection
+          id="profile"
+          icon="🏋️"
+          title="Athlete Profile &amp; Equipment"
+          subtitle="Goal, experience, available gear, timezone, and language"
+          badge={user?.goal ? user.goal : 'Profile'}
+          isOpen={openSection === 'profile'}
+          onToggle={() => toggleSection('profile')}
         >
-          {[
-            { id: 'system', label: 'System' },
-            { id: 'light', label: 'Light' },
-            { id: 'dark', label: 'Dark' }
-          ].map((opt) => {
-            const active = themeMode === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => handleSelectTheme(opt.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
-                  active
-                    ? 'bg-[#D95338] text-white shadow-sm'
-                    : 'text-stone-700 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white'
-                }`}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+          <ProfileSettingsCard />
+        </SettingsSection>
 
-      {/* 2. Password & 2FA Security */}
-      <SecuritySettingsCard />
+        {/* 2. Appearance & Theme */}
+        <SettingsSection
+          id="appearance"
+          icon="🌓"
+          title="Appearance &amp; Theme"
+          subtitle="Switch between System default, Light, and Dark mode"
+          badge={themeMode === 'system' ? 'Auto' : themeMode === 'dark' ? 'Dark' : 'Light'}
+          isOpen={openSection === 'appearance'}
+          onToggle={() => toggleSection('appearance')}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+            <p className="text-xs text-stone-600">
+              Choose Light, Dark, or follow your device System default. Saved locally on this
+              device.
+            </p>
+            <div
+              role="radiogroup"
+              aria-label="Theme Preference"
+              className="inline-flex items-center rounded-full bg-stone-100 p-1 border border-stone-200 shrink-0"
+            >
+              {[
+                { id: 'system', label: 'System' },
+                { id: 'light', label: 'Light' },
+                { id: 'dark', label: 'Dark' }
+              ].map((opt) => {
+                const active = themeMode === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => handleSelectTheme(opt.id)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+                      active
+                        ? 'bg-[#D95338] text-white shadow-sm'
+                        : 'text-stone-700 hover:text-stone-950'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </SettingsSection>
 
-      {/* 3. Append-only Consent Ledger (PRD A2, 7.3) */}
-      <div className="bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
-        <div className="flex justify-between items-center pb-3 border-b border-stone-100">
-          <div>
-            <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
-              Privacy Ledger
-            </span>
-            <h3 className="font-extrabold text-stone-900 text-lg">
-              Append-Only Consent Ledger (PLAT-02)
-            </h3>
+        {/* 3. Security & 2FA */}
+        <SettingsSection
+          id="security"
+          icon="🔐"
+          title="Security &amp; 2FA"
+          subtitle="Password, TOTP authenticator, backup codes, and active sessions"
+          isOpen={openSection === 'security'}
+          onToggle={() => toggleSection('security')}
+        >
+          <SecuritySettingsCard />
+        </SettingsSection>
+
+        {/* 4. Privacy & Consent Ledger */}
+        <SettingsSection
+          id="privacy"
+          icon="🛡️"
+          title="Privacy &amp; Consent Ledger"
+          subtitle="Manage health data, progress photos, and reminder permissions"
+          badge="DPDP"
+          isOpen={openSection === 'privacy'}
+          onToggle={() => toggleSection('privacy')}
+        >
+          <div className="space-y-3 pt-2">
             <p className="text-xs text-stone-500">
               Each consent is recorded with timestamp and version. Withdrawable at any time; takes
               effect on next request.
             </p>
+            <div className="divide-y divide-stone-100 space-y-3">
+              {[
+                {
+                  key: 'health_data',
+                  title: 'Health & Injury Data',
+                  desc: 'Permits storing pain ratings, injury updates, and rehab logs. Encrypted at rest.'
+                },
+                {
+                  key: 'photos',
+                  title: 'Private Progress Photos',
+                  desc: 'Allows uploading private check-in photos. Signed links expire in 10 minutes. Never shared or analysed.'
+                },
+                {
+                  key: 'reminders',
+                  title: 'Workout & Check-In Reminders',
+                  desc: 'Enables email reminders for scheduled training sessions and weekly reviews.'
+                }
+              ].map((item) => (
+                <div key={item.key} className="pt-3 flex items-center justify-between gap-4">
+                  <div>
+                    <div className="font-bold text-stone-900 text-xs sm:text-sm">{item.title}</div>
+                    <div className="text-xs text-stone-500">{item.desc}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleConsent(item.key)}
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition shrink-0 ${
+                      consents[item.key]
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : 'bg-stone-200 text-stone-600'
+                    }`}
+                  >
+                    {consents[item.key] ? 'Granted' : 'Revoked'}
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
-          <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
-            DPDP Compliant
-          </span>
-        </div>
+        </SettingsSection>
 
-        <div className="divide-y divide-stone-100 space-y-3">
-          {[
-            {
-              key: 'health_data',
-              title: 'Health & Injury Data',
-              desc: 'Permits storing pain ratings, injury updates, and rehab logs. Encrypted at rest.'
-            },
-            {
-              key: 'photos',
-              title: 'Private Progress Photos',
-              desc: 'Allows uploading private check-in photos. Signed links expire in 10 minutes. Never shared or analysed.'
-            },
-            {
-              key: 'reminders',
-              title: 'Workout & Check-In Reminders',
-              desc: 'Enables email reminders for scheduled training sessions and weekly reviews.'
-            }
-          ].map((item) => (
-            <div key={item.key} className="pt-3 flex items-center justify-between">
+        {/* 5. Reminders & Notifications */}
+        <SettingsSection
+          id="reminders"
+          icon="🔔"
+          title="Reminders &amp; Cadence"
+          subtitle="Scheduled workout and weekly check-in reminder timing"
+          isOpen={openSection === 'reminders'}
+          onToggle={() => toggleSection('reminders')}
+        >
+          <div className="pt-2">
+            <ReminderSettingsCard
+              onSaved={async (s) => {
+                showToast('Reminder schedule updated.');
+                return s;
+              }}
+            />
+          </div>
+        </SettingsSection>
+
+        {/* 6. Data Export & CSV Import */}
+        <SettingsSection
+          id="data"
+          icon="📦"
+          title="Data Export &amp; CSV Import"
+          subtitle="Download your JSON/CSV archive or import past workout logs"
+          isOpen={openSection === 'data'}
+          onToggle={() => toggleSection('data')}
+        >
+          <div className="space-y-4 pt-2">
+            <DataExportCard
+              onExportRequested={() => {
+                showToast('Export initiated! Download will be available shortly.');
+              }}
+            />
+            <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div className="font-bold text-stone-900 text-xs sm:text-sm">{item.title}</div>
-                <div className="text-xs text-stone-500">{item.desc}</div>
+                <div className="font-bold text-stone-900 text-sm">Workout CSV Import</div>
+                <p className="text-xs text-stone-500">
+                  Import past workout logs from Strong, Hevy, or custom CSV spreadsheets.
+                </p>
               </div>
               <button
                 type="button"
-                onClick={() => handleToggleConsent(item.key)}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold transition ${
-                  consents[item.key]
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'bg-stone-200 text-stone-600'
-                }`}
+                onClick={onOpenCsvImport}
+                className="px-4 py-2 rounded-full border border-stone-300 text-stone-800 text-xs font-bold transition shrink-0"
               >
-                {consents[item.key] ? 'Granted' : 'Revoked'}
+                Import CSV File →
               </button>
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
+        </SettingsSection>
 
-      {/* 4. Reminder Settings & Data Export Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <ReminderSettingsCard
-          onSaved={async (s) => {
-            showToast('Reminder schedule updated.');
-            return s;
-          }}
-        />
-        <DataExportCard
-          onExportRequested={() => {
-            showToast('Export initiated! Download will be available shortly.');
-          }}
-        />
-      </div>
-
-      {/* 5. Workout CSV Import (PRD W10) */}
-      <div className="bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <span className="text-[10px] font-mono font-bold tracking-widest text-stone-400 uppercase">
-            Data Portability
-          </span>
-          <h3 className="font-extrabold text-stone-900 text-base">Workout CSV Import (PLAT-07)</h3>
-          <p className="text-xs text-stone-500 mt-0.5">
-            Import past workout logs from Strong, Hevy, or custom CSV spreadsheets with automatic
-            schema verification.
-          </p>
-        </div>
-        <button
-          onClick={onOpenCsvImport}
-          className="px-5 py-2.5 rounded-full border border-stone-300 hover:border-stone-400 text-stone-800 text-xs font-bold transition"
+        {/* 7. Account Deletion */}
+        <SettingsSection
+          id="danger"
+          icon="⚠️"
+          title="Delete Account"
+          subtitle="7-day grace window followed by 30-day crypto-shredding purge"
+          danger
+          isOpen={openSection === 'danger'}
+          onToggle={() => toggleSection('danger')}
         >
-          Import CSV File →
-        </button>
-      </div>
-
-      {/* 6. Account Deletion & Crypto-Shredding (PRD A4, 7.3) */}
-      <div className="bg-red-50/60 border border-red-200 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <span className="text-[10px] font-mono font-bold tracking-widest text-red-600 uppercase">
-            Irreversible Action
-          </span>
-          <h3 className="font-extrabold text-red-950 text-base">
-            Account Deletion & Crypto-Shredding
-          </h3>
-          <p className="text-xs text-red-800/80 mt-0.5">
-            7-day grace window before 30-day crypto-shredding purge of all encryption keys, photos,
-            and records.
-          </p>
-        </div>
-        <button
-          onClick={onOpenAccountDelete}
-          className="px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shadow-sm"
-        >
-          Delete Account
-        </button>
+          <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-xs text-red-800/80">
+              Permanently schedule account deletion. Your encryption keys, progress photos, and
+              records will be purged after the grace period.
+            </p>
+            <button
+              type="button"
+              onClick={onOpenAccountDelete}
+              className="px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shadow-sm shrink-0"
+            >
+              Delete Account
+            </button>
+          </div>
+        </SettingsSection>
       </div>
     </div>
   );
