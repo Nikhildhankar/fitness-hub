@@ -35,6 +35,10 @@ export function applyTheme(mode) {
     // Ignore storage quota / privacy-mode errors
   }
 
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    window.dispatchEvent(new CustomEvent('fh-theme-updated', { detail: normalized }));
+  }
+
   return normalized;
 }
 

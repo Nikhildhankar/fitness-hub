@@ -3,6 +3,7 @@ import { useRouter } from '../../router/Router.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { getPendingTasks } from '../../db/indexeddb.js';
 import { drainSyncQueue } from '../../sync/engine.js';
+import { applyTheme, getStoredTheme } from '../../lib/theme.js';
 
 export default function AppShell({ children, pageTitle, primaryAction }) {
   const { currentPath, navigate } = useRouter();
@@ -15,6 +16,11 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
   const [pendingCount, setPendingCount] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
+  const [themeMode, setThemeMode] = useState(() => getStoredTheme());
+
+  const handleSelectTheme = (mode) => {
+    setThemeMode(applyTheme(mode));
+  };
 
   const refreshPendingCount = useCallback(async () => {
     if (typeof indexedDB === 'undefined') return;
@@ -61,12 +67,17 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
       e.preventDefault();
       setInstallPrompt(e);
     };
+    const onThemeUpdated = (e) => {
+      setThemeMode(e?.detail || getStoredTheme());
+    };
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('fh-theme-updated', onThemeUpdated);
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
       window.removeEventListener('fh-sync-updated', onSyncUpdated);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('fh-theme-updated', onThemeUpdated);
     };
   }, [refreshPendingCount, handleSyncNow, user?.id]);
 
@@ -157,39 +168,71 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
           </nav>
         </div>
 
-        {/* Bottom User Profile Card & Sign out */}
-        <div className="pt-4 border-t border-stone-100 flex items-center justify-between">
+        {/* Bottom Theme Switcher, User Profile Card & Sign out */}
+        <div className="pt-3 border-t border-stone-100 space-y-3">
           <div
-            onClick={() => navigate('/settings')}
-            className="flex items-center space-x-2.5 overflow-hidden cursor-pointer hover:opacity-80 transition"
+            role="radiogroup"
+            aria-label="Quick Theme Switcher"
+            className="grid grid-cols-3 gap-1 rounded-xl bg-stone-100 p-1 border border-stone-200"
           >
-            <div className="w-8 h-8 rounded-full bg-stone-900 border border-stone-900 flex items-center justify-center text-white font-bold text-xs shrink-0">
-              {user?.displayName?.slice(0, 1).toUpperCase() ||
-                user?.email?.slice(0, 1).toUpperCase() ||
-                'U'}
-            </div>
-            <div className="overflow-hidden">
-              <div className="text-xs font-bold text-stone-900 truncate">
-                {user?.displayName || user?.email?.split('@')[0] || 'Athlete'}
-              </div>
-              <div className="text-[10px] font-mono text-stone-400 truncate">
-                {user?.activeInjuries?.length
-                  ? `${user.activeInjuries[0].name}`
-                  : '⚙ Profile & Settings'}
-              </div>
-            </div>
+            {[
+              { id: 'system', label: 'Auto' },
+              { id: 'light', label: 'Light' },
+              { id: 'dark', label: 'Dark' }
+            ].map((opt) => {
+              const active = themeMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => handleSelectTheme(opt.id)}
+                  className={`py-1 rounded-lg text-[11px] font-bold transition ${
+                    active
+                      ? 'bg-[#D95338] text-white shadow-sm'
+                      : 'text-stone-600 hover:text-stone-900'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
           </div>
 
-          <button
-            onClick={() => {
-              logout();
-              navigate('/');
-            }}
-            title="Sign out"
-            className="text-xs font-bold text-stone-400 hover:text-rose-600 transition p-1.5"
-          >
-            ↪
-          </button>
+          <div className="flex items-center justify-between">
+            <div
+              onClick={() => navigate('/settings')}
+              className="flex items-center space-x-2.5 overflow-hidden cursor-pointer hover:opacity-80 transition"
+            >
+              <div className="w-8 h-8 rounded-full bg-stone-900 border border-stone-900 flex items-center justify-center text-white font-bold text-xs shrink-0">
+                {user?.displayName?.slice(0, 1).toUpperCase() ||
+                  user?.email?.slice(0, 1).toUpperCase() ||
+                  'U'}
+              </div>
+              <div className="overflow-hidden">
+                <div className="text-xs font-bold text-stone-900 truncate">
+                  {user?.displayName || user?.email?.split('@')[0] || 'Athlete'}
+                </div>
+                <div className="text-[10px] font-mono text-stone-400 truncate">
+                  {user?.activeInjuries?.length
+                    ? `${user.activeInjuries[0].name}`
+                    : '⚙ Profile & Settings'}
+                </div>
+              </div>
+            </div>
+
+            <button
+              onClick={() => {
+                logout();
+                navigate('/');
+              }}
+              title="Sign out"
+              className="text-xs font-bold text-stone-400 hover:text-rose-600 transition p-1.5"
+            >
+              ↪
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -274,9 +317,34 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
               </button>
 
               {isProfileDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-white border border-stone-200 rounded-2xl shadow-xl p-2 z-50 text-xs space-y-1">
+                <div className="absolute right-0 mt-2 w-52 bg-white border border-stone-200 rounded-2xl shadow-xl p-2 z-50 text-xs space-y-1">
                   <div className="px-3 py-2 border-b border-stone-100 font-medium text-stone-500 truncate">
                     {user?.email}
+                  </div>
+                  <div className="px-2 py-1.5 border-b border-stone-100">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-stone-400 mb-1 px-1">
+                      Theme
+                    </div>
+                    <div className="grid grid-cols-3 gap-1">
+                      {[
+                        { id: 'system', label: 'Auto' },
+                        { id: 'light', label: 'Light' },
+                        { id: 'dark', label: 'Dark' }
+                      ].map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => handleSelectTheme(opt.id)}
+                          className={`py-1 rounded-md text-[11px] font-bold transition ${
+                            themeMode === opt.id
+                              ? 'bg-[#D95338] text-white'
+                              : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                   <button
                     onClick={() => {
