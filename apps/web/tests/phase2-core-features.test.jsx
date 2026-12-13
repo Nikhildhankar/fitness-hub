@@ -83,6 +83,13 @@ describe('Phase 2 Core Features', () => {
       expect(systemRadio.getAttribute('aria-checked')).toBe('true');
       expect(document.documentElement.classList.contains('dark')).toBe(true);
       expect(localStorage.getItem('fh_theme')).toBe('system');
+
+      // Live status badges & Units selector in Athlete Profile
+      expect(screen.getByText('2FA Off')).toBeTruthy();
+      expect(screen.getByText('3/3 granted')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: /Athlete Profile & Equipment/i }));
+      expect(screen.getByRole('option', { name: 'Metric (kg / cm)' })).toBeTruthy();
+      expect(screen.getByRole('option', { name: 'Imperial (lb / in)' })).toBeTruthy();
     } finally {
       window.matchMedia = origMatchMedia;
     }

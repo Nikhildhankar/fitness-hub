@@ -43,7 +43,7 @@ const EQUIPMENT_OPTIONS = [
   { id: 'bodyweight', label: 'Bodyweight Only', icon: '🤸' }
 ];
 
-export default function ProfileSettingsCard() {
+export default function ProfileSettingsCard({ embedded = false }) {
   const { user, updateProfile } = useAuth();
   const { showToast } = useToast();
 
@@ -57,6 +57,7 @@ export default function ProfileSettingsCard() {
   const [mindsetMode, setMindsetMode] = useState(Boolean(user?.mindsetMode));
   const [timezone, setTimezone] = useState(user?.timezone || 'Asia/Kolkata');
   const [locale, setLocale] = useState(user?.locale || 'en');
+  const [units, setUnits] = useState(user?.units || 'metric');
   const [isSaving, setIsSaving] = useState(false);
 
   const toggleEquipment = (id) => {
@@ -79,7 +80,8 @@ export default function ProfileSettingsCard() {
         checkInDay: Number(checkInDay),
         mindsetMode,
         timezone,
-        locale
+        locale,
+        units
       });
       showToast('Profile and preferences updated successfully!');
     } catch {
@@ -90,27 +92,35 @@ export default function ProfileSettingsCard() {
   };
 
   return (
-    <div className="bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-5 border-b border-stone-100">
-        <div>
-          <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
-            Account Profile
+    <div
+      className={
+        embedded
+          ? 'space-y-6 pt-2'
+          : 'bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6'
+      }
+    >
+      {!embedded && (
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-5 border-b border-stone-100">
+          <div>
+            <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
+              Account Profile
+            </span>
+            <h3 className="text-xl font-extrabold text-stone-900 tracking-tight">
+              Athlete Profile & Training Setup
+            </h3>
+            <p className="text-xs text-stone-500 mt-0.5">
+              Configures your name, equipment owned, and workout generation parameters.
+            </p>
+          </div>
+          <span className="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-stone-100 text-stone-700">
+            {user?.email}
           </span>
-          <h3 className="text-xl font-extrabold text-stone-900 tracking-tight">
-            Athlete Profile & Training Setup
-          </h3>
-          <p className="text-xs text-stone-500 mt-0.5">
-            Configures your name, equipment owned, and workout generation parameters.
-          </p>
         </div>
-        <span className="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-stone-100 text-stone-700">
-          {user?.email}
-        </span>
-      </div>
+      )}
 
       <form onSubmit={handleSave} className="space-y-6">
-        {/* Name, Locale and Timezone */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {/* Name, Language, Timezone and Units */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-stone-700">Display Name / Athlete Name</label>
             <input
@@ -123,7 +133,7 @@ export default function ProfileSettingsCard() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-stone-700">Language / भाषा (PRD F1.1)</label>
+            <label className="text-xs font-bold text-stone-700">Language / भाषा</label>
             <select
               value={locale}
               onChange={(e) => setLocale(e.target.value)}
@@ -131,6 +141,18 @@ export default function ProfileSettingsCard() {
             >
               <option value="en">English (US/UK)</option>
               <option value="hi">हिंदी (Hindi)</option>
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-stone-700">Units</label>
+            <select
+              value={units}
+              onChange={(e) => setUnits(e.target.value)}
+              className="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-stone-900 focus:outline-none bg-white"
+            >
+              <option value="metric">Metric (kg / cm)</option>
+              <option value="imperial">Imperial (lb / in)</option>
             </select>
           </div>
 

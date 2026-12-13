@@ -44,7 +44,7 @@ const DEFAULT_SETTINGS = [
  * ReminderSettingsCard
  * Configurable reminders with quiet hours and multi-channel delivery (PLAT-04).
  */
-export default function ReminderSettingsCard({ initialSettings, onSaved }) {
+export default function ReminderSettingsCard({ initialSettings, onSaved, embedded = false }) {
   const [settings, setSettings] = useState(
     initialSettings && initialSettings.length > 0 ? initialSettings : DEFAULT_SETTINGS
   );
@@ -131,20 +131,28 @@ export default function ReminderSettingsCard({ initialSettings, onSaved }) {
   };
 
   return (
-    <div className="bg-white border-2 border-stone-200 hover:border-stone-900 rounded-[28px] p-6 sm:p-7 shadow-sm text-stone-900 transition-all">
-      <div className="flex items-center justify-between pb-4 border-b border-stone-100">
-        <div>
-          <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
-            Notifications
-          </span>
-          <h3 className="text-lg font-extrabold text-stone-900 flex items-center gap-2 mt-1">
-            <span>⏰</span> Reminder & Notification Preferences
-          </h3>
-          <p className="text-xs text-stone-500 mt-0.5">
-            Configure multi-channel alerts with respect for quiet hours (PLAT-04).
-          </p>
+    <div
+      className={
+        embedded
+          ? 'text-stone-900'
+          : 'bg-white border-2 border-stone-200 hover:border-stone-900 rounded-[28px] p-6 sm:p-7 shadow-sm text-stone-900 transition-all'
+      }
+    >
+      {!embedded && (
+        <div className="flex items-center justify-between pb-4 border-b border-stone-100">
+          <div>
+            <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
+              Notifications
+            </span>
+            <h3 className="text-lg font-extrabold text-stone-900 flex items-center gap-2 mt-1">
+              <span>⏰</span> Reminder &amp; Notification Preferences
+            </h3>
+            <p className="text-xs text-stone-500 mt-0.5">
+              Configure reminders while respecting your quiet hours.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       {error && (
         <div className="mt-4 p-3.5 bg-rose-50 border-2 border-rose-300 rounded-2xl text-xs text-rose-800 font-medium">

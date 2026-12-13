@@ -12,7 +12,7 @@ function SettingsSection({ id, icon, title, subtitle, badge, isOpen, onToggle, d
     <div
       className={`rounded-2xl border transition overflow-hidden ${
         danger
-          ? 'bg-red-50/60 border-red-200 dark:border-red-900/50'
+          ? 'bg-white border-stone-200 hover:border-red-300 dark:border-stone-700 dark:hover:border-red-800'
           : 'bg-white border-stone-200 dark:border-stone-700'
       }`}
     >
@@ -32,7 +32,7 @@ function SettingsSection({ id, icon, title, subtitle, badge, isOpen, onToggle, d
             <div className="flex items-center gap-2 flex-wrap">
               <span
                 className={`font-extrabold text-sm sm:text-base ${
-                  danger ? 'text-red-950' : 'text-stone-900'
+                  danger ? 'text-rose-600' : 'text-stone-900'
                 }`}
               >
                 {title}
@@ -80,6 +80,10 @@ export default function SettingsPage({ onOpenCsvImport, onOpenAccountDelete }) {
       setThemeMode(e?.detail || getStoredTheme());
     };
     window.addEventListener('fh-theme-updated', onThemeUpdated);
+    const grantedConsentCount = ['health_data', 'photos', 'reminders'].filter(
+      (k) => consents[k]
+    ).length;
+
     return () => window.removeEventListener('fh-theme-updated', onThemeUpdated);
   }, []);
 
@@ -125,6 +129,10 @@ export default function SettingsPage({ onOpenCsvImport, onOpenAccountDelete }) {
     }
   };
 
+  const grantedConsentCount = ['health_data', 'photos', 'reminders'].filter(
+    (k) => consents[k]
+  ).length;
+
   return (
     <div className="space-y-6 max-w-3xl mx-auto pb-12">
       {/* Header */}
@@ -147,12 +155,12 @@ export default function SettingsPage({ onOpenCsvImport, onOpenAccountDelete }) {
           id="profile"
           icon="🏋️"
           title="Athlete Profile &amp; Equipment"
-          subtitle="Goal, experience, available gear, timezone, and language"
+          subtitle="Goal, experience, available gear, units, timezone, and language"
           badge={user?.goal ? user.goal : 'Profile'}
           isOpen={openSection === 'profile'}
           onToggle={() => toggleSection('profile')}
         >
-          <ProfileSettingsCard />
+          <ProfileSettingsCard embedded />
         </SettingsSection>
 
         {/* 2. Appearance & Theme */}
@@ -181,6 +189,10 @@ export default function SettingsPage({ onOpenCsvImport, onOpenAccountDelete }) {
                 { id: 'dark', label: 'Dark' }
               ].map((opt) => {
                 const active = themeMode === opt.id;
+                const grantedConsentCount = ['health_data', 'photos', 'reminders'].filter(
+                  (k) => consents[k]
+                ).length;
+
                 return (
                   <button
                     key={opt.id}
@@ -208,10 +220,11 @@ export default function SettingsPage({ onOpenCsvImport, onOpenAccountDelete }) {
           icon="🔐"
           title="Security &amp; 2FA"
           subtitle="Password, TOTP authenticator, backup codes, and active sessions"
+          badge={user?.totpEnabled ? '2FA On' : '2FA Off'}
           isOpen={openSection === 'security'}
           onToggle={() => toggleSection('security')}
         >
-          <SecuritySettingsCard />
+          <SecuritySettingsCard embedded />
         </SettingsSection>
 
         {/* 4. Privacy & Consent Ledger */}
@@ -220,7 +233,7 @@ export default function SettingsPage({ onOpenCsvImport, onOpenAccountDelete }) {
           icon="🛡️"
           title="Privacy &amp; Consent Ledger"
           subtitle="Manage health data, progress photos, and reminder permissions"
-          badge="DPDP"
+          badge={`${grantedConsentCount}/3 granted`}
           isOpen={openSection === 'privacy'}
           onToggle={() => toggleSection('privacy')}
         >
@@ -280,6 +293,7 @@ export default function SettingsPage({ onOpenCsvImport, onOpenAccountDelete }) {
         >
           <div className="pt-2">
             <ReminderSettingsCard
+              embedded
               onSaved={async (s) => {
                 showToast('Reminder schedule updated.');
                 return s;
@@ -299,6 +313,7 @@ export default function SettingsPage({ onOpenCsvImport, onOpenAccountDelete }) {
         >
           <div className="space-y-4 pt-2">
             <DataExportCard
+              embedded
               onExportRequested={() => {
                 showToast('Export initiated! Download will be available shortly.');
               }}

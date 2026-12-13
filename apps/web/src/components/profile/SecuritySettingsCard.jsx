@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 
-export default function SecuritySettingsCard() {
+export default function SecuritySettingsCard({ embedded = false }) {
   const { user, updateProfile } = useAuth();
   const { showToast } = useToast();
+  const [showEmailForm, setShowEmailForm] = useState(false);
+  const [showDobForm, setShowDobForm] = useState(false);
 
   // Password Change State
   const [currentPassword, setCurrentPassword] = useState('');
@@ -292,20 +294,27 @@ export default function SecuritySettingsCard() {
   };
 
   return (
-    <div className="bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-8">
+    <div
+      className={
+        embedded
+          ? 'space-y-6 pt-2'
+          : 'bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-8'
+      }
+    >
       {/* Header */}
-      <div className="pb-5 border-b border-stone-100">
-        <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
-          Security & Access (Module 1)
-        </span>
-        <h3 className="text-xl font-extrabold text-stone-900 tracking-tight">
-          Credentials, 2FA & Active Sessions
-        </h3>
-        <p className="text-xs text-stone-500 mt-0.5">
-          High-entropy Argon2id credentials, RFC 6238 TOTP protection, and re-authenticated profile
-          fields.
-        </p>
-      </div>
+      {!embedded && (
+        <div className="pb-5 border-b border-stone-100">
+          <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
+            Security & Access
+          </span>
+          <h3 className="text-xl font-extrabold text-stone-900 tracking-tight">
+            Credentials, 2FA & Active Sessions
+          </h3>
+          <p className="text-xs text-stone-500 mt-0.5">
+            Password protection, two-factor authentication, and active device sessions.
+          </p>
+        </div>
+      )}
 
       {/* 2FA Status Card */}
       <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -344,14 +353,14 @@ export default function SecuritySettingsCard() {
             disabled={isSettingUpTotp}
             className="px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition shadow-sm shrink-0"
           >
-            {isSettingUpTotp ? 'Loading setup...' : 'Enable 2FA (RFC 6238) →'}
+            {isSettingUpTotp ? 'Loading setup...' : 'Enable 2FA →'}
           </button>
         )}
       </div>
 
       {/* Password Change Section */}
       <form onSubmit={handleChangePassword} className="space-y-4 pt-2 border-t border-stone-100">
-        <h4 className="text-sm font-bold text-stone-900">Change Password (Argon2id)</h4>
+        <h4 className="text-sm font-bold text-stone-900">Change Password</h4>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-1">
@@ -404,87 +413,111 @@ export default function SecuritySettingsCard() {
         </div>
       </form>
 
-      {/* Email & Date of Birth Updates (PRD F1.3 & F1.5 with re-auth) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2 border-t border-stone-100">
-        {/* Email Change */}
-        <form
-          onSubmit={handleChangeEmail}
-          className="space-y-3 bg-stone-50/50 p-4 rounded-2xl border border-stone-200"
-        >
-          <h4 className="text-xs font-bold text-stone-900">Change Account Email (PRD F1.3)</h4>
-          <p className="text-[11px] text-stone-500">
-            Sends a verification link to your new address. Old email keeps working until verified.
-          </p>
-          <div className="space-y-2">
-            <input
-              type="email"
-              required
-              placeholder="new.email@example.com"
-              value={newEmail}
-              onChange={(e) => setNewEmail(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:ring-2 focus:ring-stone-900 focus:outline-none bg-white"
-            />
-            <input
-              type="password"
-              required
-              placeholder="Current password (to confirm)"
-              value={emailPassword}
-              onChange={(e) => setEmailPassword(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:ring-2 focus:ring-stone-900 focus:outline-none bg-white"
-            />
-          </div>
+      {/* Secondary Account Updates (Collapsed by default) */}
+      <div className="pt-2 border-t border-stone-100 space-y-3">
+        <div className="flex flex-wrap gap-2">
           <button
-            type="submit"
-            disabled={isChangingEmail || !newEmail || !emailPassword}
-            className="w-full py-2 rounded-xl bg-stone-900 hover:bg-stone-800 disabled:opacity-50 text-white text-xs font-bold transition"
+            type="button"
+            onClick={() => setShowEmailForm((v) => !v)}
+            aria-expanded={showEmailForm}
+            className="px-3.5 py-1.5 rounded-xl border border-stone-300 text-xs font-bold text-stone-700 hover:border-stone-900 transition"
           >
-            {isChangingEmail ? 'Sending verification...' : 'Send Email Verification Link'}
+            {showEmailForm ? 'Hide Email Change' : 'Change Account Email'}
           </button>
-        </form>
+          <button
+            type="button"
+            onClick={() => setShowDobForm((v) => !v)}
+            aria-expanded={showDobForm}
+            className="px-3.5 py-1.5 rounded-xl border border-stone-300 text-xs font-bold text-stone-700 hover:border-stone-900 transition"
+          >
+            {showDobForm ? 'Hide Date of Birth' : 'Update Date of Birth'}
+          </button>
+        </div>
 
-        {/* Date of Birth Update */}
-        <form
-          onSubmit={handleChangeDob}
-          className="space-y-3 bg-stone-50/50 p-4 rounded-2xl border border-stone-200"
-        >
-          <h4 className="text-xs font-bold text-stone-900">Update Date of Birth (PRD F1.5)</h4>
-          <p className="text-[11px] text-stone-500">
-            Re-runs strict 18+ age verification. Encrypted at rest using your personal envelope key.
-          </p>
-          <div className="space-y-2">
-            <input
-              type="date"
-              required
-              value={newDob}
-              onChange={(e) => setNewDob(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:ring-2 focus:ring-stone-900 focus:outline-none bg-white"
-            />
-            <input
-              type="password"
-              required
-              placeholder="Current password (to confirm)"
-              value={dobPassword}
-              onChange={(e) => setDobPassword(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:ring-2 focus:ring-stone-900 focus:outline-none bg-white"
-            />
+        {(showEmailForm || showDobForm) && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {showEmailForm && (
+              <form
+                onSubmit={handleChangeEmail}
+                className="space-y-3 bg-stone-50/50 p-4 rounded-2xl border border-stone-200"
+              >
+                <h4 className="text-xs font-bold text-stone-900">Change Account Email</h4>
+                <p className="text-[11px] text-stone-500">
+                  Sends a verification link to your new address. Old email keeps working until
+                  verified.
+                </p>
+                <div className="space-y-2">
+                  <input
+                    type="email"
+                    required
+                    placeholder="new.email@example.com"
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:ring-2 focus:ring-stone-900 focus:outline-none bg-white"
+                  />
+                  <input
+                    type="password"
+                    required
+                    placeholder="Current password (to confirm)"
+                    value={emailPassword}
+                    onChange={(e) => setEmailPassword(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:ring-2 focus:ring-stone-900 focus:outline-none bg-white"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={isChangingEmail || !newEmail || !emailPassword}
+                  className="w-full py-2 rounded-xl bg-stone-900 hover:bg-stone-800 disabled:opacity-50 text-white text-xs font-bold transition"
+                >
+                  {isChangingEmail ? 'Sending verification...' : 'Send Email Verification Link'}
+                </button>
+              </form>
+            )}
+
+            {showDobForm && (
+              <form
+                onSubmit={handleChangeDob}
+                className="space-y-3 bg-stone-50/50 p-4 rounded-2xl border border-stone-200"
+              >
+                <h4 className="text-xs font-bold text-stone-900">Update Date of Birth</h4>
+                <p className="text-[11px] text-stone-500">
+                  Re-runs 18+ age verification. Encrypted at rest using your personal key.
+                </p>
+                <div className="space-y-2">
+                  <input
+                    type="date"
+                    required
+                    value={newDob}
+                    onChange={(e) => setNewDob(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:ring-2 focus:ring-stone-900 focus:outline-none bg-white"
+                  />
+                  <input
+                    type="password"
+                    required
+                    placeholder="Current password (to confirm)"
+                    value={dobPassword}
+                    onChange={(e) => setDobPassword(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:ring-2 focus:ring-stone-900 focus:outline-none bg-white"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={isChangingDob || !newDob || !dobPassword}
+                  className="w-full py-2 rounded-xl bg-stone-900 hover:bg-stone-800 disabled:opacity-50 text-white text-xs font-bold transition"
+                >
+                  {isChangingDob ? 'Updating date of birth...' : 'Update Date of Birth (18+)'}
+                </button>
+              </form>
+            )}
           </div>
-          <button
-            type="submit"
-            disabled={isChangingDob || !newDob || !dobPassword}
-            className="w-full py-2 rounded-xl bg-stone-900 hover:bg-stone-800 disabled:opacity-50 text-white text-xs font-bold transition"
-          >
-            {isChangingDob ? 'Updating date of birth...' : 'Update Date of Birth (18+)'}
-          </button>
-        </form>
+        )}
       </div>
 
-      {/* Active Devices & Sessions List (PRD F1.7) */}
+      {/* Active Devices & Sessions List */}
       <div className="pt-2 border-t border-stone-100 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h4 className="text-sm font-bold text-stone-900">
-              Active Devices & Sessions (PRD F1.7)
-            </h4>
+            <h4 className="text-sm font-bold text-stone-900">Active Devices &amp; Sessions</h4>
             <p className="text-xs text-stone-500">
               Manage your logged-in browsers and revoke suspicious or inactive devices.
             </p>

@@ -1,13 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 
 /**
  * DataExportCard
- * Self-service full data export requester and download status (PROG-05, S-63).
- *
- * Packages profile, injuries, workouts, check-ins, and photos into a ZIP archive.
- * Presigned download link is signed and valid for 24 hours.
+ * Self-service full data export requester and automatic job status poller.
  */
-export default function DataExportCard({ onExportRequested }) {
+export default function DataExportCard({ onExportRequested, embedded = false }) {
   const [loading, setLoading] = useState(false);
   const [job, setJob] = useState(null);
   const [error, setError] = useState(null);
@@ -36,7 +33,7 @@ export default function DataExportCard({ onExportRequested }) {
     }
   };
 
-  const handleCheckStatus = async () => {
+  const handleCheckStatus = useCallback(async () => {
     if (!job || !job.id) return;
     setLoading(true);
     try {
@@ -51,16 +48,32 @@ export default function DataExportCard({ onExportRequested }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [job]);
+
+  useEffect(() => {
+    if (!job?.id || job.status === 'done' || job.status === 'failed') return;
+    const timer = setInterval(() => {
+      handleCheckStatus();
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [job?.id, job?.status, handleCheckStatus]);
 
   return (
-    <div className="bg-white border-2 border-stone-200 hover:border-stone-900 rounded-[28px] p-6 sm:p-7 shadow-sm text-stone-900 transition-all">
-      <div className="flex items-start justify-between">
+    <div
+      className={
+        embedded
+          ? 'text-stone-900'
+          : 'bg-white border-2 border-stone-200 hover:border-stone-900 rounded-[28px] p-6 sm:p-7 shadow-sm text-stone-900 transition-all'
+      }
+    >
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
-            Data Portability
-          </span>
-          <h3 className="text-lg font-extrabold text-stone-900 flex items-center gap-2 mt-1">
+          {!embedded && (
+            <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
+              Data Portability
+            </span>
+          )}
+          <h3 className="text-base sm:text-lg font-extrabold text-stone-900 flex items-center gap-2 mt-0.5">
             <span>📦</span> Export Your Data
           </h3>
           <p className="text-xs text-stone-600 mt-1 max-w-xl leading-relaxed">
@@ -68,7 +81,7 @@ export default function DataExportCard({ onExportRequested }) {
             sets, pain logs, check-ins, and original progress photos in a ZIP bundle.
           </p>
         </div>
-        <span className="badge-allow text-[10px]">24h Signed Link</span>
+        <span className="badge-allow text-[10px] shrink-0">24h Signed Link</span>
       </div>
 
       {error && (
