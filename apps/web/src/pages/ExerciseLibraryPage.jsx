@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { COMPREHENSIVE_EXERCISES, evaluateExerciseSafety } from '../data/exerciseLibraryData.js';
 import ExerciseDetailModal from '../components/exercise/ExerciseDetailModal.jsx';
 import CustomExerciseModal from '../components/exercise/CustomExerciseModal.jsx';
+import BodyMap from '../components/BodyMap.jsx';
 
 const CATEGORIES = [
   'ALL',
@@ -30,6 +31,8 @@ export default function ExerciseLibraryPage() {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedSafety, setSelectedSafety] = useState('ALL');
   const [selectedEquipment, setSelectedEquipment] = useState('ALL');
+  const [selectedRegion, setSelectedRegion] = useState(null);
+  const [showBodyMap, setShowBodyMap] = useState(false);
 
   // Modals state
   const [activeExerciseModal, setActiveExerciseModal] = useState(null);
@@ -46,6 +49,25 @@ export default function ExerciseLibraryPage() {
       // 2. Equipment
       if (selectedEquipment !== 'ALL' && ex.equipment !== selectedEquipment) {
         return false;
+      }
+
+      // 2b. Body Map Region
+      if (selectedRegion) {
+        const regions = [
+          ...(ex.bodyRegions || []),
+          ...(ex.regions || []),
+          ...(ex.muscles || [])
+        ].map((r) => String(r).toLowerCase());
+        const normalized = selectedRegion.toLowerCase();
+        const regionMatch = regions.some(
+          (r) =>
+            r.includes(normalized) ||
+            (normalized === 'lower_back' && (r.includes('back') || r.includes('lumbar'))) ||
+            (normalized === 'hip' && (r.includes('glute') || r.includes('hip'))) ||
+            (normalized === 'knee' &&
+              (r.includes('quad') || r.includes('hamstring') || r.includes('knee')))
+        );
+        if (!regionMatch) return false;
       }
 
       // 3. Safety Evaluation
@@ -77,6 +99,7 @@ export default function ExerciseLibraryPage() {
     selectedCategory,
     selectedSafety,
     selectedEquipment,
+    selectedRegion,
     user?.activeInjuries
   ]);
 
@@ -101,13 +124,27 @@ export default function ExerciseLibraryPage() {
           </p>
         </div>
 
-        <button
-          onClick={() => setIsCustomModalOpen(true)}
-          className="px-5 py-2.5 rounded-full bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs sm:text-sm shadow-md transition shrink-0"
-        >
-          + Add Custom Movement
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowBodyMap((v) => !v)}
+            aria-expanded={showBodyMap}
+            className="px-4 py-2.5 rounded-full bg-white border border-stone-300 hover:border-stone-900 text-stone-800 font-bold text-xs sm:text-sm transition"
+          >
+            {showBodyMap ? 'Hide Body Map' : 'Body Map Filter'}
+          </button>
+          <button
+            onClick={() => setIsCustomModalOpen(true)}
+            className="px-5 py-2.5 rounded-full bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs sm:text-sm shadow-md transition"
+          >
+            + Add Custom Movement
+          </button>
+        </div>
       </div>
+
+      {showBodyMap && (
+        <BodyMap selectedRegion={selectedRegion} onSelectRegion={setSelectedRegion} />
+      )}
 
       {/* Search and Filters Bar */}
       <div className="bg-white border-2 border-stone-900 rounded-[28px] p-6 shadow-md space-y-4">

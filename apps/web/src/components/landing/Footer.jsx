@@ -10,7 +10,13 @@ export default function Footer({ onOpenAccountDelete }) {
           checked.
         </p>
 
-        <div className="flex items-center space-x-6 font-medium text-stone-700">
+        <div className="flex flex-wrap items-center gap-4 sm:gap-6 font-medium text-stone-700">
+          <a href="/about" className="hover:text-stone-950 transition">
+            About
+          </a>
+          <a href="/changelog" className="hover:text-stone-950 transition">
+            Changelog
+          </a>
           <a href="/safety" className="hover:text-stone-950 transition">
             Safety
           </a>

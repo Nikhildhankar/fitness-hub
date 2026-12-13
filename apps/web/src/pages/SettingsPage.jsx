@@ -9,6 +9,21 @@ import DataExportCard from '../components/DataExportCard.jsx';
 export default function SettingsPage({ onOpenCsvImport, onOpenAccountDelete }) {
   const { user, updateConsents } = useAuth();
   const { showToast } = useToast();
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
+  );
+
+  const handleToggleTheme = () => {
+    const next = !isDark;
+    setIsDark(next);
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('dark', next);
+    }
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('fh_theme', next ? 'dark' : 'light');
+    }
+    showToast(next ? 'Dark mode enabled.' : 'Light mode enabled.');
+  };
 
   const [consents, setConsents] = useState(
     user?.consents || {
@@ -59,6 +74,34 @@ export default function SettingsPage({ onOpenCsvImport, onOpenAccountDelete }) {
 
       {/* 1. Athlete Profile & Training Setup */}
       <ProfileSettingsCard />
+
+      {/* 1b. Appearance & Dark Mode (PRD Phase 2) */}
+      <div className="bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-700 rounded-3xl p-6 sm:p-8 shadow-sm flex items-center justify-between gap-4">
+        <div>
+          <span className="text-[10px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
+            Appearance
+          </span>
+          <h3 className="font-extrabold text-stone-900 dark:text-stone-100 text-base">
+            Dark Mode Theme
+          </h3>
+          <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+            Switch between warm paper light mode and charcoal dark mode. Saved on this device.
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={isDark}
+          onClick={handleToggleTheme}
+          className={`px-4 py-2 rounded-full text-xs font-bold transition shrink-0 ${
+            isDark
+              ? 'bg-[#D95338] text-white'
+              : 'bg-stone-100 text-stone-800 border border-stone-300 hover:bg-stone-200'
+          }`}
+        >
+          {isDark ? 'Dark On' : 'Light On'}
+        </button>
+      </div>
 
       {/* 2. Password & 2FA Security */}
       <SecuritySettingsCard />

@@ -50,6 +50,7 @@ export default function TodayWorkoutView({
 }) {
   const { user } = useAuth();
   const activeInjuries = user?.activeInjuries || [];
+  const [isFocusMode, setIsFocusMode] = useState(false);
 
   const [activeWorkout, setActiveWorkout] = useState(() => {
     try {
@@ -395,76 +396,96 @@ export default function TodayWorkoutView({
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 pb-28">
-      {/* Editorial Headline */}
+      {/* Editorial Headline + Live Focus Mode Toggle */}
       <div className="space-y-1">
         <div className="flex justify-between items-center text-[11px] font-mono font-bold tracking-widest text-[#D95338] uppercase">
           <span>Active Session · {activeWorkout?.name || 'Daily Injury-Aware Training'}</span>
-          <span>{activeWorkout?.durationMinutes || 40} min</span>
+          <div className="flex items-center gap-2">
+            <span>{activeWorkout?.durationMinutes || 40} min</span>
+            <button
+              type="button"
+              onClick={() => setIsFocusMode((v) => !v)}
+              aria-pressed={isFocusMode}
+              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition ${
+                isFocusMode
+                  ? 'bg-stone-900 text-white border-stone-900'
+                  : 'bg-white text-stone-700 border-stone-300 hover:border-stone-900'
+              }`}
+            >
+              {isFocusMode ? 'Exit Focus' : 'Focus Mode'}
+            </button>
+          </div>
         </div>
-        <h1 className="text-4xl sm:text-5xl font-extrabold text-stone-900 tracking-tight leading-tight">
-          Train around it. <span className="text-[#D95338]">Today.</span>
-        </h1>
-        <p className="text-xs sm:text-sm text-stone-600">
-          Your active sore spots dynamically steer this routine in real-time. Risky movements are
-          modified or skipped automatically.
-        </p>
+        {!isFocusMode && (
+          <>
+            <h1 className="text-4xl sm:text-5xl font-extrabold text-stone-900 tracking-tight leading-tight">
+              Train around it. <span className="text-[#D95338]">Today.</span>
+            </h1>
+            <p className="text-xs sm:text-sm text-stone-600">
+              Your active sore spots dynamically steer this routine in real-time. Risky movements
+              are modified or skipped automatically.
+            </p>
+          </>
+        )}
       </div>
 
       {/* Collapsible Daily Readiness Bar */}
-      <div className="bg-white border border-stone-200 rounded-[22px] px-4 py-3 shadow-xs">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center space-x-2.5 min-w-0">
-            <span className="text-sm">⚡</span>
-            <div className="truncate">
-              <span className="text-xs font-extrabold text-stone-900">Daily Readiness</span>
-              <span className="text-xs text-stone-500 ml-2 font-mono">
-                {todayReadiness?.recommendation
-                  ? todayReadiness.recommendation.replace(/_/g, ' ').toUpperCase()
-                  : 'Quick 3-tap check'}
-              </span>
+      {!isFocusMode && (
+        <div className="bg-white border border-stone-200 rounded-[22px] px-4 py-3 shadow-xs">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center space-x-2.5 min-w-0">
+              <span className="text-sm">⚡</span>
+              <div className="truncate">
+                <span className="text-xs font-extrabold text-stone-900">Daily Readiness</span>
+                <span className="text-xs text-stone-500 ml-2 font-mono">
+                  {todayReadiness?.recommendation
+                    ? todayReadiness.recommendation.replace(/_/g, ' ').toUpperCase()
+                    : 'Quick 3-tap check'}
+                </span>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => setIsReadinessExpanded((prev) => !prev)}
+              className="text-xs font-bold text-[#D95338] hover:text-[#C2432B] px-2.5 py-1 rounded-full bg-stone-50 border border-stone-200 shrink-0 transition"
+            >
+              {isReadinessExpanded ? 'Hide' : todayReadiness ? 'Adjust' : 'Check in'}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setIsReadinessExpanded((prev) => !prev)}
-            className="text-xs font-bold text-[#D95338] hover:text-[#C2432B] px-2.5 py-1 rounded-full bg-stone-50 border border-stone-200 shrink-0 transition"
-          >
-            {isReadinessExpanded ? 'Hide' : todayReadiness ? 'Adjust' : 'Check in'}
-          </button>
-        </div>
 
-        {isReadinessExpanded && (
-          <div className="mt-4 pt-3 border-t border-stone-100">
-            <ReadinessWidget
-              todayDate={todayDate}
-              existingReadiness={todayReadiness}
-              onSave={async (data) => {
-                const evaluated = evaluateReadiness({
-                  sleep: data.sleep,
-                  soreness: data.soreness,
-                  energy: data.energy
-                });
-                const savedRecord = { ...data, ...evaluated };
-                setTodayReadiness(savedRecord);
-                if (readinessKey) {
-                  try {
-                    localStorage.setItem(readinessKey, JSON.stringify(savedRecord));
-                  } catch {
-                    // Ignore storage quota error
+          {isReadinessExpanded && (
+            <div className="mt-4 pt-3 border-t border-stone-100">
+              <ReadinessWidget
+                todayDate={todayDate}
+                existingReadiness={todayReadiness}
+                onSave={async (data) => {
+                  const evaluated = evaluateReadiness({
+                    sleep: data.sleep,
+                    soreness: data.soreness,
+                    energy: data.energy
+                  });
+                  const savedRecord = { ...data, ...evaluated };
+                  setTodayReadiness(savedRecord);
+                  if (readinessKey) {
+                    try {
+                      localStorage.setItem(readinessKey, JSON.stringify(savedRecord));
+                    } catch {
+                      // Ignore storage quota error
+                    }
                   }
-                }
-                try {
-                  await checkupApi.readiness.submit(data);
-                } catch {
-                  // Offline / local fallback already saved
-                }
-                showToast('✓ Daily readiness updated.');
-                return evaluated;
-              }}
-            />
-          </div>
-        )}
-      </div>
+                  try {
+                    await checkupApi.readiness.submit(data);
+                  } catch {
+                    // Offline / local fallback already saved
+                  }
+                  showToast('✓ Daily readiness updated.');
+                  return evaluated;
+                }}
+              />
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Signature Workout Card Preview */}
       <div className="fh-lift bg-white border-2 border-stone-900 rounded-[28px] p-6 sm:p-7 shadow-2xl relative space-y-5">

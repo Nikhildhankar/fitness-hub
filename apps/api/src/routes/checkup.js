@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { pool } from '../db/db.js';
+import { config } from '../config/env.js';
 
 export const checkupRouter = Router();
 
@@ -19,21 +20,30 @@ checkupRouter.get('/healthz', (_req, res) => {
  * Confirms application dependencies and services are ready.
  */
 checkupRouter.get('/readyz', async (_req, res) => {
-  let dbStatus = 'ok';
+  let dbOk = true;
   let client;
   try {
     client = await pool.connect();
+    await client.query('SELECT 1');
   } catch {
-    dbStatus = 'degraded';
+    dbOk = false;
   } finally {
     if (client) client.release();
   }
 
-  res.status(200).json({
+  const statusCode = dbOk ? 200 : 503;
+  if (config.NODE_ENV === 'production') {
+    return res.status(statusCode).json({
+      status: dbOk ? 'ok' : 'not ok'
+    });
+  }
+
+  return res.status(200).json({
+    status: dbOk ? 'ok' : 'not ok',
     ready: true,
     services: {
       api: 'ok',
-      db: dbStatus
+      db: dbOk ? 'ok' : 'degraded'
     },
     timestamp: new Date().toISOString()
   });
@@ -41,9 +51,15 @@ checkupRouter.get('/readyz', async (_req, res) => {
 
 /**
  * Detailed System Checkup (GET /checkup & GET /api/v1/checkup)
- * Returns comprehensive health diagnostics, memory, uptime, and component status.
+ * Restricted in production (PRD Section 6); returns diagnostics in dev/test.
  */
 const handleSystemCheckup = async (_req, res) => {
+  if (config.NODE_ENV === 'production') {
+    return res.status(404).json({
+      code: 'NOT_FOUND',
+      message: 'The requested resource was not found'
+    });
+  }
   let dbConnected = true;
   let dbLatencyMs = null;
   let client;

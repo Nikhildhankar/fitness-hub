@@ -1,8 +1,9 @@
-import React, { useState, Suspense, lazy } from 'react';
+import React, { useState, useEffect, Suspense, lazy, Component } from 'react';
 import { RouterProvider, useRouter } from './router/Router.jsx';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
 import { Reveal } from './lib/animations.jsx';
+import { privateApi } from './api/privateApi.js';
 
 // Layout & Onboarding
 import AppShell from './components/layout/AppShell.jsx';
@@ -52,9 +53,26 @@ function AppContent() {
   const [isFlareUpOpen, setIsFlareUpOpen] = useState(false);
   const [isClinicianProtocolOpen, setIsClinicianProtocolOpen] = useState(false);
   const [isRehabLoggerOpen, setIsRehabLoggerOpen] = useState(false);
+  const [activeRehabData, setActiveRehabData] = useState(null);
   const [isWeeklyCheckInOpen, setIsWeeklyCheckInOpen] = useState(false);
   const [isAccountDeleteOpen, setIsAccountDeleteOpen] = useState(false);
   const [isCsvImportOpen, setIsCsvImportOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isRehabLoggerOpen || !isAuthenticated) return;
+    let cancelled = false;
+    privateApi.rehab
+      .getActivePlan()
+      .then((res) => {
+        if (!cancelled && res) setActiveRehabData(res);
+      })
+      .catch(() => {
+        // Offline or no active plan yet — modal falls back safely
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isRehabLoggerOpen, isAuthenticated]);
 
   // Route Guard: Onboarding check
   if (isAuthenticated && !isOnboarded) {
@@ -96,6 +114,14 @@ function AppContent() {
 
   if (currentPath === '/disclaimer') {
     return <PublicContentPage pageType="disclaimer" />;
+  }
+
+  if (currentPath === '/about') {
+    return <PublicContentPage pageType="about" />;
+  }
+
+  if (currentPath === '/changelog') {
+    return <PublicContentPage pageType="changelog" />;
   }
 
   // 2. ROOT / LANDING PAGE (Pages 1-4)
@@ -144,6 +170,23 @@ function AppContent() {
   if (!isAuthenticated) {
     return <AuthForm mode="login" />;
   }
+
+  const knownPrivatePaths = [
+    '/today',
+    '/app',
+    '/',
+    '/workouts',
+    '/plan',
+    '/programs',
+    '/history',
+    '/exercises',
+    '/injuries',
+    '/rehab',
+    '/check-ins',
+    '/progress',
+    '/settings'
+  ];
+  const isKnownPrivatePath = knownPrivatePaths.includes(currentPath);
 
   return (
     <AppShell
@@ -221,6 +264,24 @@ function AppContent() {
         />
       )}
 
+      {!isKnownPrivatePath && (
+        <div className="max-w-lg mx-auto my-12 bg-white border border-stone-200 rounded-2xl p-8 text-center space-y-4">
+          <div className="text-xs font-mono font-bold tracking-widest text-[#D95338] uppercase">
+            404 — Page Not Found
+          </div>
+          <h2 className="text-2xl font-extrabold text-stone-900">We could not find that page</h2>
+          <p className="text-sm text-stone-600">
+            The route <span className="font-mono">{currentPath}</span> does not exist.
+          </p>
+          <button
+            onClick={() => navigate('/today')}
+            className="px-5 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800 transition"
+          >
+            Back to Today
+          </button>
+        </div>
+      )}
+
       <FlareUpModal
         isOpen={isFlareUpOpen}
         onClose={() => setIsFlareUpOpen(false)}
@@ -260,27 +321,21 @@ function AppContent() {
       <RehabLoggerModal
         isOpen={isRehabLoggerOpen}
         onClose={() => setIsRehabLoggerOpen(false)}
-        todayData={{
-          phase: 'Mobilise & Motor Control',
-          stopThreshold: { pain_max: 3 },
-          items: [
-            {
-              exercise: { id: 'rehab-item-1', name: 'Scapular Wall Slides / Gentle ROM' },
-              prescription: { sets: 2, reps: '10 controlled' }
-            },
-            {
-              exercise: { id: 'rehab-item-2', name: 'Isometric Joint Activation Hold' },
-              prescription: { sets: 3, duration: '30s hold' }
-            },
-            {
-              exercise: { id: 'rehab-item-3', name: 'Light Banded Control Drill' },
-              prescription: { sets: 2, reps: '12 slow' }
-            }
-          ]
-        }}
+        todayData={
+          activeRehabData?.today ||
+          activeRehabData || {
+            phase: 'Mobilise & Motor Control',
+            stopThreshold: { pain_max: 3 },
+            items: []
+          }
+        }
         onSubmitLog={async (l) => {
           try {
-            const planId = user?.activeInjuries?.[0]?.id || 'proto-knee-1';
+            const planId =
+              activeRehabData?.plan?.id ||
+              activeRehabData?.id ||
+              user?.activeInjuries?.[0]?.id ||
+              'active';
             const clientId =
               typeof crypto !== 'undefined' && crypto.randomUUID
                 ? crypto.randomUUID()
@@ -342,22 +397,61 @@ function AppContent() {
   );
 }
 
+class AppErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-[#FBF9F5] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-white border border-stone-200 rounded-2xl p-8 text-center space-y-4">
+            <div className="text-xs font-mono font-bold tracking-widest text-[#D95338] uppercase">
+              500 — Unexpected Error
+            </div>
+            <h1 className="text-2xl font-extrabold text-stone-900">Something went wrong</h1>
+            <p className="text-sm text-stone-600">
+              Please reload the page. Your offline workout queue remains safely stored on this
+              device.
+            </p>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-5 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800 transition"
+            >
+              Reload App
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   return (
-    <RouterProvider>
-      <ToastProvider>
-        <AuthProvider>
-          <Suspense
-            fallback={
-              <div className="min-h-screen bg-[#FBF9F5] flex items-center justify-center text-xs font-mono text-stone-500">
-                Loading Fitness Hub…
-              </div>
-            }
-          >
-            <AppContent />
-          </Suspense>
-        </AuthProvider>
-      </ToastProvider>
-    </RouterProvider>
+    <AppErrorBoundary>
+      <RouterProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <Suspense
+              fallback={
+                <div className="min-h-screen bg-[#FBF9F5] flex items-center justify-center text-xs font-mono text-stone-500">
+                  Loading Fitness Hub…
+                </div>
+              }
+            >
+              <AppContent />
+            </Suspense>
+          </AuthProvider>
+        </ToastProvider>
+      </RouterProvider>
+    </AppErrorBoundary>
   );
 }

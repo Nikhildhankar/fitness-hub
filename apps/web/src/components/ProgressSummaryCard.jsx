@@ -2,6 +2,43 @@ import React from 'react';
 import { CountUp, Stagger } from '../lib/animations.jsx';
 
 /**
+ * Lightweight accessible SVG trend sparkline (PRD Phase 2)
+ */
+function TrendSparkline({ points, label, strokeColor = '#D95338' }) {
+  if (!Array.isArray(points) || points.length < 2) return null;
+  const min = Math.min(...points);
+  const max = Math.max(...points);
+  const span = max - min || 1;
+  const width = 180;
+  const height = 44;
+  const coords = points
+    .map((val, idx) => {
+      const x = (idx / (points.length - 1)) * (width - 8) + 4;
+      const y = height - 6 - ((val - min) / span) * (height - 12);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      className="w-full h-11 mt-2"
+      role="img"
+      aria-label={label}
+    >
+      <polyline
+        fill="none"
+        stroke={strokeColor}
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        points={coords}
+      />
+    </svg>
+  );
+}
+
+/**
  * Objective Progress Summary Card ("Is it working?").
  * (PRD P5, P6, PROG-04)
  *
@@ -98,6 +135,11 @@ export function ProgressSummaryCard({ summary, mindsetMode = false, onToggleMind
                 ? `${weightAvg7d.length} check-ins recorded`
                 : 'Needs 2+ check-ins'}
             </div>
+            <TrendSparkline
+              points={weightAvg7d.map((w) => Number(w.kg)).filter((n) => Number.isFinite(n))}
+              label={`Weight trend across ${weightAvg7d.length} check-ins`}
+              strokeColor="#1F2937"
+            />
           </div>
         ) : (
           <div className="bg-[#FAF8F5] border border-stone-200 rounded-2xl p-4">
@@ -126,6 +168,11 @@ export function ProgressSummaryCard({ summary, mindsetMode = false, onToggleMind
                 : 'Monitored'
               : 'No active flare'}
           </div>
+          <TrendSparkline
+            points={painTrend.map((p) => Number(p.pain)).filter((n) => Number.isFinite(n))}
+            label={`Pain score trend across ${painTrend.length} logs`}
+            strokeColor="#D95338"
+          />
         </div>
       </div>
 

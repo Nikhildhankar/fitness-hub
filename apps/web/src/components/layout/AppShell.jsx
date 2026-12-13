@@ -14,6 +14,7 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
   );
   const [pendingCount, setPendingCount] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState(null);
 
   const refreshPendingCount = useCallback(async () => {
     if (typeof indexedDB === 'undefined') return;
@@ -56,12 +57,28 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
     window.addEventListener('fh-sync-updated', onSyncUpdated);
+    const onBeforeInstall = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
       window.removeEventListener('fh-sync-updated', onSyncUpdated);
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
     };
   }, [refreshPendingCount, handleSyncNow, user?.id]);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    try {
+      await installPrompt.prompt();
+      await installPrompt.userChoice;
+    } finally {
+      setInstallPrompt(null);
+    }
+  };
 
   // 7 Consolidated Navigation Items (Phase 6 Architecture)
   const navItems = [
@@ -203,6 +220,15 @@ export default function AppShell({ children, pageTitle, primaryAction }) {
 
           {/* Header Actions */}
           <div className="flex items-center space-x-3">
+            {installPrompt && (
+              <button
+                type="button"
+                onClick={handleInstallApp}
+                className="px-3 py-1.5 rounded-full bg-[#D95338] hover:bg-[#C2432B] text-white text-xs font-bold transition"
+              >
+                Install App
+              </button>
+            )}
             {(!isOnline || pendingCount > 0) && (
               <button
                 type="button"

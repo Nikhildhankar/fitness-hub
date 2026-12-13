@@ -204,6 +204,79 @@ export default function PublicContentPage({ pageType }) {
             </div>
           </div>
         )}
+
+        {pageType === 'about' && (
+          <div className="space-y-8">
+            <div>
+              <div className="text-xs font-mono font-bold tracking-widest text-[#D95338] uppercase mb-1">
+                About Fitness Hub
+              </div>
+              <h1 className="text-4xl sm:text-5xl font-extrabold text-stone-900 tracking-tight">
+                Deterministic, Injury-Aware Training
+              </h1>
+              <p className="text-stone-600 text-base sm:text-lg mt-2">
+                Built for lifters managing or returning from injuries, with zero AI black boxes,
+                zero subscriptions, and zero nutrition tracking.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="bg-white border border-stone-200 rounded-2xl p-6 space-y-2">
+                <h3 className="font-bold text-stone-900 text-base">How the Safety Engine Works</h3>
+                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                  Every exercise carries verified body-region and mechanical stress tags. Your
+                  active injuries and pain levels are evaluated through deterministic rule tables
+                  that produce transparent BLOCK, MODIFY, WARN, REVIEW, or ALLOW outcomes with
+                  stored rule versions.
+                </p>
+              </div>
+              <div className="bg-white border border-stone-200 rounded-2xl p-6 space-y-2">
+                <h3 className="font-bold text-stone-900 text-base">Contact & Security</h3>
+                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                  Questions, feedback, or security disclosures:{' '}
+                  <a
+                    href="mailto:security@fitnesshub.app"
+                    className="text-[#D95338] font-semibold underline"
+                  >
+                    security@fitnesshub.app
+                  </a>
+                  . See also{' '}
+                  <a href="/.well-known/security.txt" className="underline">
+                    security.txt
+                  </a>
+                  .
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {pageType === 'changelog' && (
+          <div className="space-y-8">
+            <div>
+              <div className="text-xs font-mono font-bold tracking-widest text-[#D95338] uppercase mb-1">
+                Release History
+              </div>
+              <h1 className="text-4xl sm:text-5xl font-extrabold text-stone-900 tracking-tight">
+                Changelog
+              </h1>
+            </div>
+
+            <div className="space-y-4">
+              <div className="bg-white border border-stone-200 rounded-2xl p-6 space-y-2">
+                <div className="text-xs font-mono font-bold text-[#D95338]">
+                  Phase 0 &amp; Phase 1 — Hardening &amp; Trust Polish
+                </div>
+                <ul className="list-disc pl-5 text-xs sm:text-sm text-stone-700 space-y-1">
+                  <li>Production /checkup restriction, strict /readyz, and Permissions-Policy</li>
+                  <li>Service worker API exclusion and RFC 9116 security.txt</li>
+                  <li>Interactive accessible Body Map filter, About &amp; Changelog pages</li>
+                  <li>Friendly 404/500 boundaries and PWA install/offline indicators</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
 
       <Footer onOpenAccountDelete={() => navigate('/settings')} />

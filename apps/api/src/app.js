@@ -51,6 +51,12 @@ app.use(
   })
 );
 
+// Restrict sensitive browser features (PRD Section 6)
+app.use((_req, res, next) => {
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
+  next();
+});
+
 // CORS configuration
 app.use(
   cors({

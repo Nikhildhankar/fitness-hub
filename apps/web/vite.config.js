@@ -24,7 +24,8 @@ export default defineConfig({
         ]
       },
       workbox: {
-        // Exclude authenticated API responses from service worker cache (PRD S-12, Brief Section 4)
+        // Exclude authenticated API and health endpoints from service worker navigation & cache (PRD S-12, Section 6)
+        navigateFallbackDenylist: [/^\/api/, /^\/healthz/, /^\/readyz/, /^\/checkup/],
         runtimeCaching: [
           {
             urlPattern: /\.(js|css|woff2?|png|webp|svg|ico)$/i,

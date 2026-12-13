@@ -9,6 +9,14 @@ import { setupFetchCsrfInterceptor } from './api/csrf.js';
 // Setup global fetch interceptor to attach X-CSRF-Token on state-changing requests
 setupFetchCsrfInterceptor();
 
+// Restore persisted dark/light theme preference (Tailwind class strategy)
+if (typeof document !== 'undefined' && typeof localStorage !== 'undefined') {
+  const savedTheme = localStorage.getItem('fh_theme');
+  if (savedTheme === 'dark') {
+    document.documentElement.classList.add('dark');
+  }
+}
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
